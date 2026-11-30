@@ -116,8 +116,13 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   8ee9894 (`f1_train.py --pm_commit`). Trained so far (historical candidates): E3 (E1 library,
   TASK_20261130_181) and E6 (unified, TASK_20261130_295) reproduce flight on trained run clips (5-7 %);
   E2 (`--v_guard 0`) changes nothing; E4 (no-plant walk library) is worse (plant is a necessary step).
-  Run tracker on the validated e1b library: TASK_20261130_312 (running); walk/run gates remain unmet
-  (dance 4/4). Report §9 (§9.8 for the data gate).
+  Run tracker on the validated e1b library (E3b, TASK_20261130_320): flight on 2/4 trained run clips
+  (R9 4.5 / 5.6 %), R4/R6 unchanged -> 0/6. GMR backup data (contract fallback; UMR needs SMPL-X, the
+  remaining local sources are LAFAN1 BVH): 4 LAFAN1 run clips -> 15 s segments -> same recipe -> nine gates:
+  6/24 segments (46 s) -> `data/motions/f1_run_e1g` 39 clips / 161 s (travelling run 137 s >= budget).
+  **Unified candidate on the validated pipeline: `f1_all_e6b_s0`** (TASK_20261130_339, walk v7 70 + run e1g 39
+  + dance 49): dance 4/4, walk 2/6, run 0/6 (flight 1.4-3.9 %). Walk/run gates remain unmet; videos
+  `videos/f1_all_e6b_compare_*.mp4`. Report §9.8-9.9.
 
 ## Dance line status (2026-11-28)
 

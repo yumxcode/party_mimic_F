@@ -1,0 +1,603 @@
+{
+ "tag": "f1_all_e6b_s0",
+ "onnx_dir": "eval/f1_all_e6b_s0",
+ "plan": "docs/walk_run_accept_clips.json",
+ "thresholds": {
+  "body_trained_mm": 50.0,
+  "body_heldout_mm": 80.0,
+  "joint_rad": 0.2,
+  "flat_pct": 90.0,
+  "adduct_pct": 3.0,
+  "slip_mid_p50_cm": 4.0,
+  "slip_mid_p90_cm": 12.0,
+  "slip_mid_ref_factor": 2.0,
+  "clear_walk_mm": 30.0,
+  "clear_run_mm": 40.0,
+  "clear_ratio": [
+   0.6,
+   1.4
+  ],
+  "cadence_ratio": [
+   0.8,
+   1.25
+  ],
+  "speed_abs_mps": 0.15,
+  "speed_rel": 0.15,
+  "speed_min_ref": 0.3,
+  "walk_flight_max_pct": 3.0,
+  "run_flight_min_pct": 3.5
+ },
+ "clips": [
+  {
+   "clip": "LAFAN_run_moderate_s2_weichai_f1_29",
+   "skill": "run",
+   "kind": "trained",
+   "frames_played": 148,
+   "frames_total": 148,
+   "fell_at": null,
+   "min_base_z": 0.559619553801946,
+   "max_tilt_rad": 0.13404121615230535,
+   "body_err_mm": 13.126074483544476,
+   "body_err_limit_mm": 50.0,
+   "joint_err_rad": 0.036909574873431876,
+   "world_body_err_m": 0.33201109262210915,
+   "flat_pct": [
+    66.66666666666666,
+    76.62337662337663
+   ],
+   "flat_limit": 90.0,
+   "stance_frames": [
+    66,
+    77
+   ],
+   "flat_valid": true,
+   "flat_sensitivity_smf5": [
+    66.66666666666666,
+    76.62337662337663
+   ],
+   "adduct_pct": 0.0,
+   "adduct_limit": 3.0,
+   "slip_mid_drift_cm": [
+    0.31016014968800565,
+    0.8363478563716276
+   ],
+   "slip_speed_p50_mps": 0.1184964585399481,
+   "slip_limits": [
+    4.0,
+    12.0,
+    2.0
+   ],
+   "slip_ref_mid_drift_cm": [
+    3.0632555504455916,
+    4.703892548635927
+   ],
+   "clearance_m": [
+    0.11343180244183583,
+    0.13703415286939002
+   ],
+   "clearance_min_mm": 40.0,
+   "cadence": [
+    1.3513513513513513,
+    1.1824324324324325
+   ],
+   "speed_mps": [
+    1.3866202109481782,
+    1.6434992799762433
+   ],
+   "flight_pct": [
+    1.3513513513513513,
+    27.027027027027028
+   ],
+   "gates": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": false,
+    "R5": true,
+    "R6": true,
+    "R7": true,
+    "R8": false,
+    "R9": false
+   },
+   "gate_order": [
+    "fall",
+    "body_err",
+    "joint_err",
+    "foot_flat",
+    "hiproll_adduct",
+    "slip",
+    "stepping",
+    "speed",
+    "flight"
+   ],
+   "gate_names": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9"
+   ],
+   "pass": false
+  },
+  {
+   "clip": "M2_C13_run_turn_left_135_weichai_f1_29",
+   "skill": "run",
+   "kind": "trained",
+   "frames_played": 154,
+   "frames_total": 154,
+   "fell_at": null,
+   "min_base_z": 0.4669459484511658,
+   "max_tilt_rad": 0.5548440151290389,
+   "body_err_mm": 20.36465441674517,
+   "body_err_limit_mm": 50.0,
+   "joint_err_rad": 0.053570723432961806,
+   "world_body_err_m": 0.26884313023929673,
+   "flat_pct": [
+    88.57142857142857,
+    80.68181818181817
+   ],
+   "flat_limit": 90.0,
+   "stance_frames": [
+    105,
+    88
+   ],
+   "flat_valid": true,
+   "flat_sensitivity_smf5": [
+    88.57142857142857,
+    80.68181818181817
+   ],
+   "adduct_pct": 0.0,
+   "adduct_limit": 3.0,
+   "slip_mid_drift_cm": [
+    2.306813408895615,
+    13.784580909222225
+   ],
+   "slip_speed_p50_mps": 0.2386373427919123,
+   "slip_limits": [
+    4.0,
+    12.0,
+    2.0
+   ],
+   "slip_ref_mid_drift_cm": [
+    3.830241703012564,
+    9.000371758752951
+   ],
+   "clearance_m": [
+    0.06183791021807008,
+    0.08258743712395239
+   ],
+   "clearance_min_mm": 40.0,
+   "cadence": [
+    1.2987012987012987,
+    1.2987012987012987
+   ],
+   "speed_mps": [
+    1.5260348862433255,
+    1.7544838339129336
+   ],
+   "flight_pct": [
+    3.896103896103896,
+    8.441558441558442
+   ],
+   "gates": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": false,
+    "R5": true,
+    "R6": false,
+    "R7": true,
+    "R8": true,
+    "R9": true
+   },
+   "gate_order": [
+    "fall",
+    "body_err",
+    "joint_err",
+    "foot_flat",
+    "hiproll_adduct",
+    "slip",
+    "stepping",
+    "speed",
+    "flight"
+   ],
+   "gate_names": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9"
+   ],
+   "pass": false
+  },
+  {
+   "clip": "M2_C4_run_to_walk_weichai_f1_29",
+   "skill": "run",
+   "kind": "trained",
+   "frames_played": 193,
+   "frames_total": 193,
+   "fell_at": null,
+   "min_base_z": 0.5448097083036026,
+   "max_tilt_rad": 0.19274472308199256,
+   "body_err_mm": 13.484484762877408,
+   "body_err_limit_mm": 50.0,
+   "joint_err_rad": 0.03098542843573733,
+   "world_body_err_m": 0.40812821215730993,
+   "flat_pct": [
+    75.49019607843137,
+    78.29457364341084
+   ],
+   "flat_limit": 90.0,
+   "stance_frames": [
+    102,
+    129
+   ],
+   "flat_valid": true,
+   "flat_sensitivity_smf5": [
+    75.49019607843137,
+    79.1044776119403
+   ],
+   "adduct_pct": 0.0,
+   "adduct_limit": 3.0,
+   "slip_mid_drift_cm": [
+    1.9385029902708852,
+    2.9334547691297037
+   ],
+   "slip_speed_p50_mps": 0.15025727627163926,
+   "slip_limits": [
+    4.0,
+    12.0,
+    2.0
+   ],
+   "slip_ref_mid_drift_cm": [
+    2.811883918830282,
+    4.728254247197657
+   ],
+   "clearance_m": [
+    0.06306508752643772,
+    0.09118021114338129
+   ],
+   "clearance_min_mm": 40.0,
+   "cadence": [
+    1.0362694300518136,
+    1.0362694300518136
+   ],
+   "speed_mps": [
+    1.2697941954583023,
+    1.3986192484306486
+   ],
+   "flight_pct": [
+    0.0,
+    12.953367875647666
+   ],
+   "gates": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": false,
+    "R5": true,
+    "R6": true,
+    "R7": true,
+    "R8": true,
+    "R9": false
+   },
+   "gate_order": [
+    "fall",
+    "body_err",
+    "joint_err",
+    "foot_flat",
+    "hiproll_adduct",
+    "slip",
+    "stepping",
+    "speed",
+    "flight"
+   ],
+   "gate_names": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9"
+   ],
+   "pass": false
+  },
+  {
+   "clip": "F1_C14_run_turn_right__90_weichai_f1_29",
+   "skill": "run",
+   "kind": "trained",
+   "frames_played": 213,
+   "frames_total": 213,
+   "fell_at": null,
+   "min_base_z": 0.5284682927023208,
+   "max_tilt_rad": 0.3380027853166645,
+   "body_err_mm": 11.974041349916144,
+   "body_err_limit_mm": 50.0,
+   "joint_err_rad": 0.031880886617565836,
+   "world_body_err_m": 0.15534687805325464,
+   "flat_pct": [
+    82.44274809160305,
+    84.15300546448088
+   ],
+   "flat_limit": 90.0,
+   "stance_frames": [
+    131,
+    183
+   ],
+   "flat_valid": true,
+   "flat_sensitivity_smf5": [
+    81.88405797101449,
+    84.15300546448088
+   ],
+   "adduct_pct": 0.0,
+   "adduct_limit": 3.0,
+   "slip_mid_drift_cm": [
+    0.6765245020056514,
+    47.98753175364621
+   ],
+   "slip_speed_p50_mps": 0.05072184874851056,
+   "slip_limits": [
+    4.0,
+    12.0,
+    2.0
+   ],
+   "slip_ref_mid_drift_cm": [
+    2.7447713685804933,
+    12.153501113964245
+   ],
+   "clearance_m": [
+    0.07572637180558009,
+    0.07828040979582228
+   ],
+   "clearance_min_mm": 40.0,
+   "cadence": [
+    0.9389671361502347,
+    1.0563380281690142
+   ],
+   "speed_mps": [
+    1.0486036936507632,
+    1.2161644384528292
+   ],
+   "flight_pct": [
+    3.286384976525822,
+    17.370892018779344
+   ],
+   "gates": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": false,
+    "R5": true,
+    "R6": false,
+    "R7": true,
+    "R8": true,
+    "R9": false
+   },
+   "gate_order": [
+    "fall",
+    "body_err",
+    "joint_err",
+    "foot_flat",
+    "hiproll_adduct",
+    "slip",
+    "stepping",
+    "speed",
+    "flight"
+   ],
+   "gate_names": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9"
+   ],
+   "pass": false
+  },
+  {
+   "clip": "CMU_run_accM_C4_weichai_f1_29",
+   "skill": "run",
+   "kind": "held-out",
+   "frames_played": 178,
+   "frames_total": 178,
+   "fell_at": null,
+   "min_base_z": 0.5516722836714963,
+   "max_tilt_rad": 0.11232026773037591,
+   "body_err_mm": 18.015247484538513,
+   "body_err_limit_mm": 80.0,
+   "joint_err_rad": 0.03276790949613679,
+   "world_body_err_m": 0.4621897750383354,
+   "flat_pct": [
+    80.43478260869566,
+    70.08547008547008
+   ],
+   "flat_limit": 90.0,
+   "stance_frames": [
+    92,
+    117
+   ],
+   "flat_valid": true,
+   "flat_sensitivity_smf5": [
+    81.44329896907216,
+    70.08547008547008
+   ],
+   "adduct_pct": 0.0,
+   "adduct_limit": 3.0,
+   "slip_mid_drift_cm": [
+    1.777339219640032,
+    5.939996086934514
+   ],
+   "slip_speed_p50_mps": 0.11284070539384831,
+   "slip_limits": [
+    4.0,
+    12.0,
+    2.0
+   ],
+   "slip_ref_mid_drift_cm": [
+    2.732179143035792,
+    3.4871178467669206
+   ],
+   "clearance_m": [
+    0.05580703167003452,
+    0.0910533040829001
+   ],
+   "clearance_min_mm": 40.0,
+   "cadence": [
+    1.2640449438202248,
+    0.9831460674157303
+   ],
+   "speed_mps": [
+    1.2444045056649515,
+    1.465667247616642
+   ],
+   "flight_pct": [
+    0.0,
+    17.415730337078653
+   ],
+   "gates": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": false,
+    "R5": true,
+    "R6": true,
+    "R7": false,
+    "R8": false,
+    "R9": false
+   },
+   "gate_order": [
+    "fall",
+    "body_err",
+    "joint_err",
+    "foot_flat",
+    "hiproll_adduct",
+    "slip",
+    "stepping",
+    "speed",
+    "flight"
+   ],
+   "gate_names": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9"
+   ],
+   "pass": false
+  },
+  {
+   "clip": "C7_run_backwards_weichai_f1_29",
+   "skill": "run",
+   "kind": "held-out",
+   "frames_played": 155,
+   "frames_total": 155,
+   "fell_at": null,
+   "min_base_z": 0.5608081368767244,
+   "max_tilt_rad": 0.20885206006999235,
+   "body_err_mm": 19.574677283501487,
+   "body_err_limit_mm": 80.0,
+   "joint_err_rad": 0.04253446963984238,
+   "world_body_err_m": 0.31413375228814505,
+   "flat_pct": [
+    72.15189873417721,
+    59.34959349593496
+   ],
+   "flat_limit": 90.0,
+   "stance_frames": [
+    79,
+    123
+   ],
+   "flat_valid": true,
+   "flat_sensitivity_smf5": [
+    72.15189873417721,
+    58.59375
+   ],
+   "adduct_pct": 0.0,
+   "adduct_limit": 3.0,
+   "slip_mid_drift_cm": [
+    3.211563772262628,
+    33.38060677840225
+   ],
+   "slip_speed_p50_mps": 0.3534004887094485,
+   "slip_limits": [
+    4.0,
+    12.0,
+    2.0
+   ],
+   "slip_ref_mid_drift_cm": [
+    2.0704037254060266,
+    4.6119337086320265
+   ],
+   "clearance_m": [
+    0.054624311454021024,
+    0.07866616006235139
+   ],
+   "clearance_min_mm": 40.0,
+   "cadence": [
+    1.7741935483870968,
+    1.6129032258064515
+   ],
+   "speed_mps": [
+    1.7379228310926678,
+    1.9659011778392015
+   ],
+   "flight_pct": [
+    0.0,
+    32.903225806451616
+   ],
+   "gates": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": false,
+    "R5": true,
+    "R6": false,
+    "R7": true,
+    "R8": true,
+    "R9": false
+   },
+   "gate_order": [
+    "fall",
+    "body_err",
+    "joint_err",
+    "foot_flat",
+    "hiproll_adduct",
+    "slip",
+    "stepping",
+    "speed",
+    "flight"
+   ],
+   "gate_names": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9"
+   ],
+   "pass": false
+  }
+ ],
+ "pass": false
+}
