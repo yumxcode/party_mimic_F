@@ -243,6 +243,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--motion_dir", default=None)
     ap.add_argument("--extra", default="", help="extra train.py flags, space separated")
+    ap.add_argument("--pm_commit", default="", help="check out this upstream PartyMimic commit after the clone (empty = the moving main; the walk/run/unified baseline is 8ee98945a36b4c4bd4288ba686989ec2029b3112)")
     ap.add_argument("--export_dirs", default="",
                     help="comma-separated extra dirs (relative to the repo) copied into the task tree; every npz in "
                          "them gets an ONNX export (e.g. walk/run acceptance clip dirs). Default: dance set only")
@@ -278,6 +279,8 @@ def main() -> None:
 def _main(args, summary: dict) -> None:
     pm = WS / "PartyMimic"
     clone_partyMimic(pm)
+    if args.pm_commit:
+        run(["git", "checkout", "-q", args.pm_commit], cwd=pm, check=False)
     head = run(["git", "rev-parse", "HEAD"], cwd=pm, check=False).stdout.strip()
     blog(f"PartyMimic HEAD: {head}")
     summary["pm_head"] = head

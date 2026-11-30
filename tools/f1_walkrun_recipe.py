@@ -38,6 +38,7 @@ sys.path.insert(0, str(REPO / "tools"))
 import check_motion_f1 as C  # noqa: E402
 
 MJCF = REPO / "assets/f1/f1_party.xml"
+G = 9.81  # m/s^2, ballistic bridge of --plant_flight
 MJ = C.F1_MJCF_ORDER  # legs -> lumbar -> arms (PartyMimic npz order)
 J = {n: i for i, n in enumerate(MJ)}
 
@@ -188,6 +189,11 @@ def main() -> None:
     ap.add_argument("--no_plant", dest="plant", action="store_false", help="disable the per-frame root grounding")
     ap.add_argument("--plant_h", type=float, default=0.06, help="a foot within this height of the floor counts as near (m)")
     ap.add_argument("--plant_smooth", type=int, default=5)
+    ap.add_argument("--plant_flight", choices=("hold", "bridge"), default="hold",
+                    help="root height through flight runs: hold = last grounded offset (v1..v7); bridge = ballistic parabola (a_z = -g) "
+                         "between the planted root heights at take-off and landing (E1 single-variable change)")
+    ap.add_argument("--bridge_max_frames", type=int, default=10, help="--plant_flight bridge: longest flight run bridged (frames @50 Hz)")
+    ap.add_argument("--bridge_max_rise", type=float, default=0.08, help="--plant_flight bridge: largest apex rise accepted (m)")
     args = ap.parse_args()
 
     src = np.load(args.npz)
@@ -244,7 +250,14 @@ def main() -> None:
     # ---- B2. plant: per-frame root grounding so the stance foot touches the floor ---------------
     # UMR's trajectory filter flattens the pelvis bob; with the leg angles fixed the stance sole then
     # hovers 1-4 cm at mid-stance and dips at double support. Lower the root per frame by the lowest
-    # sole corner of any foot within --plant_h of the floor (hold the last value through flight), smooth.
+    # sole corner of any foot within --plant_h of the floor, smooth.
+    # --plant_flight hold (v1..v7): frames with no near foot keep the last grounded offset. E0/E1 showed
+    # that this and the 5-frame smoothing flatten the ballistic arcs of running (flight a_z -5 m/s^2
+    # instead of -9.8, 23/104 arcs consistent), so the policy never leaves the ground.
+    # --plant_flight bridge: only the flight runs (both soles above --contact_h for >= 2 frames) differ
+    # from `hold`: their root height is replaced by a ballistic parabola (a_z = -g) between the planted
+    # root heights at take-off and landing, so the reference flight is dynamically consistent. Stance
+    # frames, the smoothing and every other step are identical to `hold`.
     ground_report = None
     if args.plant:
         soles_g = all_soles(pos, quat, j)
@@ -260,9 +273,40 @@ def main() -> None:
         first = int(np.argmax(near)) if near.any() else 0
         dzg[:first] = dzg[first] if first < T else 0.0
         dzg = smooth(dzg[:, None], args.plant_smooth)[:, 0]
+        n_bridge = 0
+        if args.plant_flight == "bridge":
+            lowL = soles_g["left"][:, :, 2].min(1) - C.FOOT_SPHERE_R
+            lowR = soles_g["right"][:, :, 2].min(1) - C.FOOT_SPHERE_R
+            fl = (lowL > args.contact_h) & (lowR > args.contact_h)
+            z_root = pos[:, 2] - dzg  # planted root height per frame (hold semantics)
+            i = 0
+            while i < T:
+                if fl[i]:
+                    k = i
+                    while k < T and fl[k]:
+                        k += 1
+                    # only running flight phases are bridged (<= --bridge_max_frames); longer "flight"
+                    # stretches (floating clip starts, hops) keep the hold semantics, as does a bridge whose
+                    # apex rise would exceed --bridge_max_rise (an implausible take-off velocity)
+                    if 2 <= k - i <= args.bridge_max_frames:
+                        a, b = i, k
+                        z0 = z_root[a - 1] if a >= 1 else z_root[a]
+                        z1 = z_root[b] if b < T else z_root[b - 1]
+                        tau = (b - a + 1) / fps
+                        v0 = (z1 - z0 + 0.5 * G * tau ** 2) / tau
+                        if v0 > 0 and v0 ** 2 / (2 * G) <= args.bridge_max_rise:
+                            for f in range(a, b):
+                                t = (f - (a - 1)) / fps
+                                z_root[f] = z0 + v0 * t - 0.5 * G * t ** 2
+                            n_bridge += 1
+                    i = k
+                else:
+                    i += 1
+            dzg = pos[:, 2] - z_root
         pos[:, 2] -= dzg
         ground_report = {"lowered_m": {"mean": float(dzg.mean()), "max": float(dzg.max()), "min": float(dzg.min())},
-                         "near_frames_pct": float(near.mean() * 100)}
+                         "near_frames_pct": float(near.mean() * 100), "flight_mode": args.plant_flight,
+                         "bridged_flight_runs": n_bridge}
     j_lo, j_hi = fk.lo.copy(), fk.hi.copy()
     # keep everything inside the joint ranges after the offset
     for k, n in enumerate(MJ):
