@@ -121,7 +121,8 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   remaining local sources are LAFAN1 BVH): 4 LAFAN1 run clips -> 15 s segments -> same recipe -> nine gates:
   6/24 segments (46 s) -> `data/motions/f1_run_e1g` 39 clips / 161 s (travelling run 137 s >= budget).
   **Unified candidate on the validated pipeline: `f1_all_e6b_s0`** (TASK_20261130_339, walk v7 70 + run e1g 39
-  + dance 49): dance 4/4, walk 2/6, run 0/6 (flight 1.4-3.9 %). Walk/run gates remain unmet; videos
+  + dance 49; judged at the training-side-selected ckpt 8000, TASK_20261201_004): dance 4/4, walk 2/6, run 0/6
+  (no flight at the selected checkpoint; last.pt 1/4). Walk/run gates remain unmet; videos
   `videos/f1_all_e6b_compare_*.mp4`. Report §9.8-9.9.
 
 ## Dance line status (2026-11-28)
