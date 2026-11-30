@@ -201,6 +201,10 @@ def main():
                     help="gate 7: stance |sole roll| limit (deg)")
     ap.add_argument("--flat_min_pct", type=float, default=90.0,
                     help="gate 7: min flat stance frames (%%)")
+    ap.add_argument("--gate7_mode", choices=("stance", "loaded"), default="stance",
+                    help="gate 7: 'stance' = all stance frames (dance line); 'loaded' = loaded phase of each stance run "
+                         "without the heel-strike (first 15 %%) and roll-off (last 25 %%) frames, for walk/run with "
+                         "heel-toe roll (acceptance plan rev v4; use with --pitch_lim 15 --roll_lim 10)")
     ap.add_argument("--arm_sat_margin", type=float, default=0.05,
                     help="gate 8: within this of a limit = saturated (rad)")
     ap.add_argument("--arm_sat_max_pct", type=float, default=10.0,
@@ -369,6 +373,24 @@ def main():
                     i += 1
             use = stance if stance.sum() >= 10 else contact
             phase = "stance" if stance.sum() >= 10 else "contact"
+            if args.gate7_mode == "loaded" and stance.sum() >= 10:
+                # loaded phase of each stance run: exclude the heel-strike (first 15 %) and roll-off (last 25 %)
+                # of every contact run (>= 2 frames each) so heel-toe roll is allowed where it belongs
+                # (acceptance plan rev v4, user-authorized); the limits come from --pitch_lim/--roll_lim
+                loaded = np.zeros(n_frames, dtype=bool)
+                i = 0
+                while i < n_frames:
+                    if stance[i]:
+                        j = i
+                        while j < n_frames and stance[j]:
+                            j += 1
+                        n = j - i
+                        loaded[i + max(2, int(round(0.15 * n))):j - max(2, int(round(0.25 * n)))] = True
+                        i = j
+                    else:
+                        i += 1
+                use = loaded if loaded.sum() >= 10 else use
+                phase = "loaded"
             heel = cz[:, [0, 2]].mean(axis=1)
             toe = cz[:, [1, 3]].mean(axis=1)
             medial = cz[:, [2, 3]].mean(axis=1)
@@ -385,7 +407,7 @@ def main():
                 "pass": flat_pct >= args.flat_min_pct and use.sum() >= 10,
             }
         foot_rep.update({
-            "thresholds": {"pitch_deg": args.pitch_lim, "roll_deg": args.roll_lim,
+            "thresholds": {"pitch_deg": args.pitch_lim, "roll_deg": args.roll_lim, "mode": args.gate7_mode,
                            "flat_min_pct": args.flat_min_pct, "contact_h": args.contact_h},
             "left": side_flat["left"], "right": side_flat["right"],
             "pass": side_flat["left"]["pass"] and side_flat["right"]["pass"],

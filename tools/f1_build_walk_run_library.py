@@ -34,6 +34,7 @@ import mujoco
 import numpy as np
 
 REPO = Path(__file__).resolve().parent.parent
+CLI_ARGS = {}
 sys.path.insert(0, str(REPO / "tools"))
 import check_motion_f1 as G  # noqa: E402
 import f1_gate_windows as W  # noqa: E402
@@ -169,13 +170,17 @@ def evaluate(rep: dict, category: str, pinned: set) -> tuple[bool, list, list]:
 def gate_args():
     ap = argparse.ArgumentParser()
     for k, v in [("penetration_tol", 0.015), ("self_clearance", 0.005), ("vel_margin", 1.5), ("contact_h", 0.03),
-                 ("stance_min_frames", 5), ("pitch_lim", 10.0), ("roll_lim", 8.0), ("flat_min_pct", 90.0),
+                 ("stance_min_frames", 5), ("pitch_lim", 10.0), ("roll_lim", 8.0), ("flat_min_pct", 90.0), ("gate7_mode", "stance"),
                  ("arm_sat_margin", 0.05), ("arm_sat_max_pct", 10.0), ("arm_dead_rom_pct", 2.0),
                  ("stance_gap_min", 1.15), ("stance_gap_p5_min", 0.70), ("adduct_deg", 3.0), ("adduct_max_pct", 3.0)]:
         ap.add_argument(f"--{k}", type=type(v), default=v)
     ap.add_argument("--height_range", type=float, nargs=2, default=(0.35, 1.0))
     ap.add_argument("--ignore_gates", default="")
-    return ap.parse_args([])
+    args = ap.parse_args([])
+    for k in ("gate7_mode", "pitch_lim", "roll_lim", "flat_min_pct", "stance_min_frames"):
+        if k in CLI_ARGS:
+            setattr(args, k, CLI_ARGS[k])
+    return args
 
 
 def write_clip(src_npz: Path, out: Path, a: int, b: int, j_mj_order):
@@ -198,7 +203,12 @@ def main() -> None:
     ap.add_argument("--min_win", type=int, default=125)
     ap.add_argument("--v_mean_cap", type=float, default=2.4)
     ap.add_argument("--v_p95_cap", type=float, default=2.7)
+    ap.add_argument("--gate7_mode", choices=("stance", "loaded"), default="stance", help="gate 7 flatness phase (plan rev v4: loaded with --pitch_lim 15 --roll_lim 10)")
+    ap.add_argument("--pitch_lim", type=float, default=10.0)
+    ap.add_argument("--roll_lim", type=float, default=8.0)
     args = ap.parse_args()
+    global CLI_ARGS
+    CLI_ARGS = {k: getattr(args, k) for k in ("gate7_mode", "pitch_lim", "roll_lim")}
 
     model = W.build_model()
     data = mujoco.MjData(model)

@@ -143,6 +143,23 @@ def flatness(m, a, b, args):
             else:
                 i += 1
         use = stance if stance.sum() >= 10 else contact
+        phase = "stance" if stance.sum() >= 10 else "contact"
+        if getattr(args, "gate7_mode", "stance") == "loaded" and stance.sum() >= 10:
+            # loaded phase of each stance run (heel-strike first 15 % / roll-off last 25 % excluded), plan rev v4
+            loaded = np.zeros(b - a, bool)
+            i = 0
+            while i < b - a:
+                if stance[i]:
+                    j = i
+                    while j < b - a and stance[j]:
+                        j += 1
+                    n = j - i
+                    loaded[i + max(2, int(round(0.15 * n))):j - max(2, int(round(0.25 * n)))] = True
+                    i = j
+                else:
+                    i += 1
+            use = loaded if loaded.sum() >= 10 else use
+            phase = "loaded"
         heel = cz[:, [0, 2]].mean(axis=1)
         toe = cz[:, [1, 3]].mean(axis=1)
         medial = cz[:, [2, 3]].mean(axis=1)
@@ -151,7 +168,7 @@ def flatness(m, a, b, args):
         roll = np.degrees(np.arctan2(medial - lateral, G.FOOT_WID))
         flat = (np.abs(pitch[use]) <= args.pitch_lim) & (np.abs(roll[use]) <= args.roll_lim)
         flat_pct = float(flat.mean() * 100) if use.any() else 0.0
-        out[side] = dict(phase="stance" if stance.sum() >= 10 else "contact", frames=int(use.sum()),
+        out[side] = dict(phase=phase, frames=int(use.sum()),
                          flat_pct=flat_pct)
         out[side]["pass"] = bool(flat_pct >= args.flat_min_pct and use.sum() >= 10)
     return out
@@ -242,6 +259,8 @@ def main():
     ap.add_argument("--pitch_lim", type=float, default=10.0)
     ap.add_argument("--roll_lim", type=float, default=8.0)
     ap.add_argument("--flat_min_pct", type=float, default=90.0)
+    ap.add_argument("--gate7_mode", choices=("stance", "loaded"), default="stance",
+                    help="gate 7 flatness phase: stance (all stance frames) or loaded (without heel-strike/roll-off); plan rev v4")
     ap.add_argument("--arm_sat_margin", type=float, default=0.05)
     ap.add_argument("--arm_sat_max_pct", type=float, default=10.0)
     ap.add_argument("--arm_dead_rom_pct", type=float, default=2.0)

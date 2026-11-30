@@ -76,6 +76,7 @@ def sole_corners(npz: Path, contact_h: float = 0.03, stride: int = 1):
     q = np.zeros(model_.nq)
     sole_min = {s: np.full(T, np.nan) for s in ("left", "right")}
     sole_c = {s: np.full((T, 3), np.nan) for s in ("left", "right")}
+    sole_pitch = {s: np.full(T, np.nan) for s in ("left", "right")}  # heel-toe sole pitch (deg, + = heel up)
     for f in range(0, T, stride):
         mujoco.mj_resetData(model_, data)
         q[:] = data.qpos
@@ -90,20 +91,23 @@ def sole_corners(npz: Path, contact_h: float = 0.03, stride: int = 1):
             cs = np.array([data.xpos[bid[s]] + Rm @ np.array(c) for c in G.FOOT_CORNERS[s]])
             sole_min[s][f] = cs[:, 2].min() - G.FOOT_SPHERE_R
             sole_c[s][f] = cs.mean(0)
-    return dict(sole_min=sole_min, sole_c=sole_c, root=rp, fps=fps, T=T, stride=stride)
+            sole_pitch[s][f] = np.degrees(np.arctan2(cs[[0, 2], 2].mean() - cs[[1, 3], 2].mean(), G.FOOT_LEN))
+    return dict(sole_min=sole_min, sole_c=sole_c, sole_pitch=sole_pitch, root=rp, fps=fps, T=T, stride=stride)
 
 
 def gait_metrics(npz: Path, contact_h: float = 0.03, stance_min_frames: int = 5, flight_min_frames: int = 2) -> dict:
     m = sole_corners(npz, contact_h)
     fps, T = m["fps"], m["T"]
     out = {"frames": T, "fps": fps, "feet": {}}
-    all_slip, all_slip_int, apexes, steps, drifts, drifts_cm, mid_cm = [], [], [], [], [], [], []
+    all_slip, all_slip_int, apexes, steps, drifts, drifts_cm, mid_cm, exc = [], [], [], [], [], [], [], []
     contact = {}
     stance_any = np.zeros(T, bool)
     for s in ("left", "right"):
         c = m["sole_min"][s] < contact_h
         contact[s] = c
         st = runs_of(c, stance_min_frames)
+        for a_, b_ in st:
+            exc.append(float(np.nanmax(m["sole_pitch"][s][a_:b_]) - np.nanmin(m["sole_pitch"][s][a_:b_])))
         stance_any |= np.isin(np.arange(T), np.concatenate([np.arange(a, b) for a, b in st])) if st else stance_any
         sc_s = m["sole_c"][s]
         # jitter-robust frame speed: sole centre smoothed with a 5-frame moving average before differencing
@@ -158,6 +162,7 @@ def gait_metrics(npz: Path, contact_h: float = 0.03, stance_min_frames: int = 5,
         "swing_apex_median_m": float(np.median(apexes)) if apexes else None,
         "swing_apex_p25_m": float(np.percentile(apexes, 25)) if apexes else None,
         "swing_apexes_m": [round(a, 4) for a in apexes],
+        "roll_excursion_deg": float(np.median(exc)) if exc else None,
         "cadence_steps_per_s": float(np.mean(steps) / dur),
         "flight_pct": float(flight_frames / T * 100),
         "flight_runs": len(fr),
