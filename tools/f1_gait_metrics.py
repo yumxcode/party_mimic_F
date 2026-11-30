@@ -8,7 +8,8 @@ length are those of gate 7 in tools/check_motion_f1.py):
   stance      : contact runs >= stance_min_frames (5 @ 50 Hz = 0.1 s)
   slip        : horizontal speed of the sole centre (mean of the 4 corners, 5-frame smoothed) on stance
                 frames, m/s (p50 / p95; interior = excluding the first/last 2 frames of each run), and the
-                net drift of the sole centre over the stance interior per run (slip_drift_*)
+                net drift of the sole centre over the stance interior per run (slip_drift_*), and the mid-stance
+                drift over 25-75 % of each run (slip_mid_drift_*: the acceptance gate W6/R6)
   swing apex  : per swing gap between stance runs (>= 3 frames), max of (lowest corner - 0.002); clip value = median
   cadence     : stance runs per second per foot (steps/s), averaged over both feet
   flight      : frames with both feet' lowest corner - 0.002 > contact_h, in runs >= 2 frames (40 ms);
@@ -96,7 +97,7 @@ def gait_metrics(npz: Path, contact_h: float = 0.03, stance_min_frames: int = 5,
     m = sole_corners(npz, contact_h)
     fps, T = m["fps"], m["T"]
     out = {"frames": T, "fps": fps, "feet": {}}
-    all_slip, all_slip_int, apexes, steps, drifts, drifts_cm = [], [], [], [], [], []
+    all_slip, all_slip_int, apexes, steps, drifts, drifts_cm, mid_cm = [], [], [], [], [], [], []
     contact = {}
     stance_any = np.zeros(T, bool)
     for s in ("left", "right"):
@@ -122,6 +123,11 @@ def gait_metrics(npz: Path, contact_h: float = 0.03, stance_min_frames: int = 5,
                 drift = np.linalg.norm(sc_s[b - 3, :2] - sc_s[a + 2, :2])
                 drifts.append(float(drift / ((b - 3) - (a + 2)) * fps))
                 drifts_cm.append(float(drift * 100))
+            n_r = b - a
+            i0, i1 = a + int(np.ceil(0.25 * n_r)), b - int(np.ceil(0.25 * n_r))
+            if i1 - i0 >= 2:
+                # mid-stance drift (25-75 % of the run): the loaded phase, where the foot must be planted
+                mid_cm.append(float(np.linalg.norm(sc_s[i1, :2] - sc_s[i0, :2]) * 100))
         # swing apexes: gaps between consecutive stance runs (or clip start/end) of >= 3 frames
         bounds = [0] + [x for ab in st for x in ab] + [T]
         for i in range(0, len(bounds) - 1, 2):
@@ -147,6 +153,8 @@ def gait_metrics(npz: Path, contact_h: float = 0.03, stance_min_frames: int = 5,
         "slip_drift_cm_p50": float(np.percentile(drifts_cm, 50)) if drifts_cm else None,
         "slip_drift_cm_p95": float(np.percentile(drifts_cm, 95)) if drifts_cm else None,
         "stance_runs": len(drifts),
+        "slip_mid_drift_cm_p50": float(np.percentile(mid_cm, 50)) if mid_cm else None,
+        "slip_mid_drift_cm_p90": float(np.percentile(mid_cm, 90)) if mid_cm else None,
         "swing_apex_median_m": float(np.median(apexes)) if apexes else None,
         "swing_apex_p25_m": float(np.percentile(apexes, 25)) if apexes else None,
         "swing_apexes_m": [round(a, 4) for a in apexes],

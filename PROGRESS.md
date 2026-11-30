@@ -4,7 +4,7 @@
 
 ## 0. 当前任务（2026-11-30 起）：走 + 跑动作跟踪训练 + sim2sim → 走/跑/舞合一通用跟踪器
 
-**状态（11-30 10:40）：数据阶段。** 无在跑 gradmotion 任务。账号池 82/83/84/85（余额待查）。
+**状态（11-30 11:20）：数据阶段完成，准备提交走、跑两个训练任务。** gradmotion：余额接口 `/api/user/getUserBalance` 11-30 返回 401（token 失效），无法查余额；按 11-28 记录用 82（约 21）、84（约 15）、86（新号，项目 PRO_20261130_008）。
 
 | 步骤 | 状态 | 说明 / 产物 |
 |---|---|---|
@@ -12,9 +12,9 @@
 | S1 数据需求估算 | 完成 | `docs/walk_run_data_budget.md`：走 ≥150 s（目标 200，0.3–1.6 m/s）、跑 ≥120 s（目标 180，1.2–2.4 m/s，F1 包络：≥3.0 不可行）、舞 232 s 不变；UMR 现有跑步可行速度内仅 ~50–60 s → 需自行重定向补 ≥70 s |
 | S2 下载 UMR F1 数据 | 完成 | `data/umr_f1/`（Lee-Weather/UMR `umr_data/F1` 129 段 npz + 清单，13.4 MB；API 下载，`work/download_umr_f1.sh`）；UMR 官方仓克隆到 `work/UMR`（main@f1dd366） |
 | S2b 资产一致性 | 完成 | UMR F1.5 MJCF 与本项目 F1_29DOF：关节名/轴/限位/零位**完全一致**，腿部 FK 逐关节位置到 mm 级相同；腰/臂链在 F1.5 低 8.6 cm（不影响关节角）；质量 35.03 vs 32.22 kg（动力学差异，仅影响 UMR 侧接触求解） |
-| S3 UMR → PartyMimic + 九门 | 进行中 | `tools/f1_umr_to_pm_npz.py`（置换/50 Hz/FK/可选抬根）、`tools/f1_umr_batch_gates.py`；结果 `work/umr_gates.json`：**0/129 过九门**——门 7（人源足跟/足尖滚动：走 46–75% 平贴）、门 9（hip roll 双侧内收 ~7.5°、窄步幅）、门 8（跑步肘顶限位、腕噪声、行走肩 roll 贴 0）。下一步：走跑配方修正（v6 式支撑期脚掌压平 + 髋 roll 外展 + 手臂修整）→ 重跑九门 → 建库 |
-| S4 UMR 自行重定向（补跑步） | 环境搭建中 | 源：`~/code/UMR_weilai/sample_data/ACCAD`（Male2Running C1–C26 等）、`~/code/X1_29_AMP/data/amass/CMU`；对应关系 slots 与 SMPLX_NEUTRAL.pkl 本机都有；先试本机 CPU（`work/umr_venv`，py3.11），不行则 gradmotion |
-| S5 预注册走/跑验收门 | 待做 | `docs/acceptance_plan_walk_run.md`（含留出片段；跑步支撑口径按源数据校准） |
+| S3 UMR → PartyMimic + 九门 → 走跑配方 → 建库 | 完成 | `tools/f1_umr_to_pm_npz.py`（置换/50 Hz/FK）、`tools/f1_umr_batch_gates.py`：原始 **0/129 过九门**（`work/umr_gates.json`）。走跑配方 `tools/f1_walkrun_recipe.py`（`docs/walk_run_gates.md`：手臂修整 + hip roll 外展 9° + 逐帧根接地 + 逐帧 2×2 增益 v6 压平 ×2 遍 + 抬根；脚锁 IK 默认关闭）。建库 `tools/f1_build_walk_run_library.py`（整段过门或 4 s 滑窗；走跑口径：无双支撑只判内收、源钉死腕豁免；跑段 v_mean ≤2.4 / v_p95 ≤2.7）：**`data/motions/f1_walk/` 71 段 385 s（0.15–1.59 m/s）、`data/motions/f1_run/` 32 段 112 s（含 24 s 原地跑；0.36–2.40 m/s 旅行跑）**；过门表 `docs/retarget_gate_table_walk_run.md`；未入库 `work/walk_run_rejected.json` |
+| S4 UMR 自行重定向（补跑步） | 完成 | 本机 CPU：`work/umr_venv`（py3.11 + torch cpu）跑 Lee-Weather/UMR main@f1dd366（`work/UMR`，SMPL-X neutral 复制为三性别、对应关系 slots 与 smplx_parts_segm 从 `~/code/UMR_weilai` 复制）。`work/umr_batch_retarget.sh`：ACCAD Male2Running 13 段 + Female1Running 8 段 + CMU 跑/慢跑 14 段 + CMU 快走 7 段 = 42 段（`work/UMR/umr_out/f1_selfretarget/`，日志 `work/umr_batch_retarget.log`）；对官方 M2_C3_run 的复现：根位置差 4.7 mm、关节差 0.028 rad。入库：跑库 19 段来自自行重定向，走库 7 段。GMR 备选未使用 |
+| S5 预注册走/跑验收门 | 完成 | `docs/acceptance_plan_walk_run.md`（W1–W9 / R1–R9；修订 v1 在建库后、训练前把 W6 滑移口径定为支撑段中段漂移 p50 ≤4 cm / p90 ≤12 cm，依据参考分布）；判定对象 `docs/walk_run_accept_clips.json`：走 4 训练段 + 2 留出，跑 4 训练段 + 2 留出；片段在 `data/testsets/f1_walk_accept|f1_run_accept|f1_walk_holdout|f1_run_holdout`；脚本 `tools/f1_acceptance_walk_run.py` + `tools/f1_gait_metrics.py` |
 | S6/S7 走、跑跟踪器训练（12k it） | 待做 | gradmotion，tag `f1_walk_s0` / `f1_run_s0` |
 | S8 sim2sim 验收 | 待做 | `tools/f1_sim2sim.py` + 原生 mjlab 交叉核对 |
 | S9/S10 合一训练与验收 | 待做 | `data/motions/f1_all/`，tag `f1_all_s0`；重跑舞蹈 A1–A5 对比 v6b_s0 |

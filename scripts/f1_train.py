@@ -373,10 +373,15 @@ def _main(args, summary: dict) -> None:
         ckpt = ckpts[-1]
         blog(f"no last.pt (train rc={p.returncode}): exporting the latest periodic checkpoint {ckpt.name}")
     if ckpt.exists():
-        clips = sorted((pm / "data" / "motions" / "f1").glob("*.npz"))
-        clips += sorted((pm / "data" / "testsets" / "f1_holdout").glob("*.npz"))
-        for d in export_dirs:
-            clips += sorted((pm / d).glob("*.npz"))
+        if export_dirs:
+            # walk/run/unified tasks: export only the listed acceptance / held-out dirs
+            clips = []
+            for d in export_dirs:
+                clips += sorted((pm / d).glob("*.npz"))
+        else:
+            # dance default: the whole dance library + its held-out clip (historical behaviour)
+            clips = sorted((pm / "data" / "motions" / "f1").glob("*.npz"))
+            clips += sorted((pm / "data" / "testsets" / "f1_holdout").glob("*.npz"))
         # de-duplicate, keep order
         seen = set()
         clips = [c for c in clips if not (str(c) in seen or seen.add(str(c)))]

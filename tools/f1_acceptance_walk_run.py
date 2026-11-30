@@ -27,7 +27,7 @@ PLAN = REPO / "docs" / "acceptance_plan_walk_run.md"
 
 THRESH = {  # docs/acceptance_plan_walk_run.md section 2
     "body_trained_mm": 50.0, "body_heldout_mm": 80.0, "joint_rad": 0.20, "flat_pct": 90.0, "adduct_pct": 3.0,
-    "slip_drift_p50_cm": 5.0, "slip_drift_p95_cm": 10.0, "slip_speed_p50_mps": 0.05,
+    "slip_mid_p50_cm": 4.0, "slip_mid_p90_cm": 12.0, "slip_mid_ref_factor": 2.0,
     "clear_walk_mm": 30.0, "clear_run_mm": 40.0, "clear_ratio": [0.6, 1.4], "cadence_ratio": [0.8, 1.25],
     "speed_abs_mps": 0.15, "speed_rel": 0.15, "speed_min_ref": 0.3,
     "walk_flight_max_pct": 3.0, "run_flight_min_pct": 3.5,
@@ -41,11 +41,10 @@ def check_plan_thresholds() -> None:
         (r"关节跟踪误差 \| ≤ \*\*([\d.]+) rad\*\*", ["joint_rad"]),
         (r"左右脚均 ≥ \*\*(\d+)%\*\*", ["flat_pct"]),
         (r"同时内收帧占比 \| ≤ \*\*(\d+)%\*\*", ["adduct_pct"]),
-        (r"p50 ≤ \*\*(\d+) cm\*\* 且 p95 ≤ \*\*(\d+) cm\*\*", ["slip_drift_p50_cm", "slip_drift_p95_cm"]),
-        (r"帧速 p50 ≤ \*\*([\d.]+) m/s\*\*", ["slip_speed_p50_mps"]),
+        (r"中位 ≤ \*\*(\d+) cm\*\* 且 p90 ≤ \*\*(\d+) cm\*\*", ["slip_mid_p50_cm", "slip_mid_p90_cm"]),
         (r"中位）≥ \*\*(\d+) mm\*\*", ["clear_walk_mm"]),
         (r"\[0\.6, 1\.4\]", None), (r"\[0\.8, 1\.25\]", None),
-        (r"max\(\*\*([\d.]+) m/s\*\*, (\d+)%\)\*", ["speed_abs_mps", "speed_rel_pct"]),
+        (r"max\(\*\*([\d.]+) m/s\*\*, (\d+)%\)", ["speed_abs_mps", "speed_rel_pct"]),
         (r"帧占比 ≤ \*\*([\d.]+)%\*\*", ["walk_flight_max_pct"]),
         (r"帧占比 ≥ \*\*([\d.]+)%\*\*", ["run_flight_min_pct"]),
         (r"抬腿下限 \*\*(\d+) mm\*\*", ["clear_run_mm"]),
@@ -133,9 +132,10 @@ def main() -> None:
         adduct = gg["stance_openness"]["both_hiproll_adducted"]["pct"]
         body_mm = sim["body_err_local_m"] * 1000.0
         body_lim = th["body_heldout_mm"] if kind == "held-out" else th["body_trained_mm"]
-        drift50 = (gp.get("slip_drift_cm_p50") or 0.0)
-        drift95 = (gp.get("slip_drift_cm_p95") or 0.0)
-        speed50 = gp.get("slip_interior_p50") if gp.get("slip_interior_p50") is not None else 0.0
+        drift50 = (gp.get("slip_mid_drift_cm_p50") or 0.0)
+        drift90 = (gp.get("slip_mid_drift_cm_p90") or 0.0)
+        ref50 = (gr.get("slip_mid_drift_cm_p50") or 0.0)
+        speed50 = gp.get("slip_interior_p50") if gp.get("slip_interior_p50") is not None else 0.0  # diagnostic only
         clear_p, clear_r = gp.get("swing_apex_median_m"), gr.get("swing_apex_median_m")
         cad_p, cad_r = gp.get("cadence_steps_per_s") or 0.0, gr.get("cadence_steps_per_s") or 0.0
         clear_min = th["clear_walk_mm"] if skill == "walk" else th["clear_run_mm"]
@@ -152,7 +152,7 @@ def main() -> None:
             "joint_err": sim["joint_err_rad"] <= th["joint_rad"],
             "foot_flat": bool(a4_valid and min(flat_l, flat_r) >= th["flat_pct"]),
             "hiproll_adduct": adduct <= th["adduct_pct"],
-            "slip": drift50 <= th["slip_drift_p50_cm"] and drift95 <= th["slip_drift_p95_cm"] and speed50 <= th["slip_speed_p50_mps"],
+            "slip": drift50 <= max(th["slip_mid_p50_cm"], th["slip_mid_ref_factor"] * ref50) and drift90 <= th["slip_mid_p90_cm"],
             "stepping": bool(clear_ok and cad_ok),
             "speed": bool(speed_ok),
             "flight": (flight <= th["walk_flight_max_pct"]) if skill == "walk" else (flight >= th["run_flight_min_pct"]),
@@ -167,8 +167,8 @@ def main() -> None:
             "flat_pct": [flat_l, flat_r], "flat_limit": th["flat_pct"], "stance_frames": st_frames, "flat_valid": a4_valid,
             "flat_sensitivity_smf5": [g.get(5, {}).get("foot_flatness", {}).get("left", {}).get("flat_pct"), g.get(5, {}).get("foot_flatness", {}).get("right", {}).get("flat_pct")],
             "adduct_pct": adduct, "adduct_limit": th["adduct_pct"],
-            "slip_drift_cm": [drift50, drift95], "slip_speed_p50_mps": speed50, "slip_limits": [th["slip_drift_p50_cm"], th["slip_drift_p95_cm"], th["slip_speed_p50_mps"]],
-            "slip_ref_drift_cm": [gr.get("slip_drift_cm_p50"), gr.get("slip_drift_cm_p95")],
+            "slip_mid_drift_cm": [drift50, drift90], "slip_speed_p50_mps": speed50, "slip_limits": [th["slip_mid_p50_cm"], th["slip_mid_p90_cm"], th["slip_mid_ref_factor"]],
+            "slip_ref_mid_drift_cm": [ref50, gr.get("slip_mid_drift_cm_p90")],
             "clearance_m": [clear_p, clear_r], "clearance_min_mm": clear_min, "cadence": [cad_p, cad_r],
             "speed_mps": [vp, vr], "flight_pct": [flight, gr.get("flight_pct")],
             "gates": dict(zip(names, checks)), "pass": ok,
@@ -188,7 +188,7 @@ def main() -> None:
         L.append(f"| {r['clip']} | {r['kind']} | {r['frames_played']}/{r['frames_total']} | {'FELL@' + str(r['fell_at']) if not r['gates']['fall'] else 'no'} | "
                  f"{r['body_err_mm']:.1f} ({r['body_err_limit_mm']:.0f}) | {r['joint_err_rad']:.3f} | "
                  f"{r['flat_pct'][0]:.1f}/{r['flat_pct'][1]:.1f} ({r['flat_limit']:.0f}){'' if r['flat_valid'] else ' INVALID'} | {r['adduct_pct']:.2f} | "
-                 f"{r['slip_drift_cm'][0]:.1f}/{r['slip_drift_cm'][1]:.1f} | {r['slip_speed_p50_mps']:.3f} | "
+                 f"{r['slip_mid_drift_cm'][0]:.1f}/{r['slip_mid_drift_cm'][1]:.1f} (ref {r['slip_ref_mid_drift_cm'][0]:.1f}/{r['slip_ref_mid_drift_cm'][1]:.1f}) | {r['slip_speed_p50_mps']:.3f} | "
                  f"{fmt(r['clearance_m'][0] if r['clearance_m'][0] is not None else None, '%.1f') and (100*r['clearance_m'][0] if r['clearance_m'][0] is not None else None)} / {fmt(100*r['clearance_m'][1] if r['clearance_m'][1] is not None else None)} ({r['clearance_min_mm']:.0f}mm) | "
                  f"{r['cadence'][0]:.2f}/{r['cadence'][1]:.2f} | {r['speed_mps'][0]:.2f}/{r['speed_mps'][1]:.2f} | {r['flight_pct'][0]:.1f}/{fmt(r['flight_pct'][1])} | {','.join(failed) if failed else '—'} {'✓' if r['pass'] else '✗'} |")
     (out / "acceptance.md").write_text("\n".join(L) + "\n")

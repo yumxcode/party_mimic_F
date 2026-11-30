@@ -167,12 +167,15 @@ def main() -> None:
     ap.add_argument("--factor", type=float, default=0.2)
     ap.add_argument("--contact_h", type=float, default=0.03)
     ap.add_argument("--stance_min_frames", type=int, default=5, help="contact run length for stance (frames @50 Hz; same as the gate)")
-    ap.add_argument("--ramp", type=int, default=5)
+    ap.add_argument("--ramp", type=int, default=3)
+    ap.add_argument("--flatten_passes", type=int, default=2)
+    ap.add_argument("--flatten_pad", type=int, default=3, help="frames of swing on each side of a stance run that are also flattened")
     ap.add_argument("--smooth", type=int, default=9)
     ap.add_argument("--max_corr", type=float, default=0.7)
     ap.add_argument("--elbow_max_deg", type=float, default=108.0)
     ap.add_argument("--shoulder_roll_max_deg", type=float, default=-8.0)
     ap.add_argument("--wrist_sigma_s", type=float, default=0.10)
+    ap.add_argument("--arm_sigma_s", type=float, default=0.08, help="low-pass on shoulder/elbow (running arm-swing peaks exceed the F1 velocity limits)")
     ap.add_argument("--wrist_scale", type=float, default=0.8)
     ap.add_argument("--no_arms", action="store_true")
     ap.add_argument("--target_depth", type=float, default=-0.013)
@@ -216,6 +219,9 @@ def main() -> None:
             j[:, J[f"{s}_elbow_pitch_joint"]] = np.maximum(j[:, J[f"{s}_elbow_pitch_joint"]], 0.08)
             j[:, J[f"{s}_shoulder_roll_joint"]] = np.minimum(j[:, J[f"{s}_shoulder_roll_joint"]], np.radians(args.shoulder_roll_max_deg))
             j[:, J[f"{s}_shoulder_roll_joint"]] = np.maximum(j[:, J[f"{s}_shoulder_roll_joint"]], np.radians(-106.0))
+            for aj in ("shoulder_pitch_joint", "shoulder_roll_joint", "shoulder_yaw_joint", "elbow_pitch_joint", "elbow_yaw_joint"):
+                c = J[f"{s}_{aj}"]
+                j[:, c] = gaussian_filter1d(j[:, c], args.arm_sigma_s * fps, mode="nearest")
             for w in ("wrist_pitch_joint", "wrist_roll_joint"):
                 c = J[f"{s}_{w}"]
                 # low-pass the retargeting noise, then scale (not clamp) into the usable band so a source
@@ -345,7 +351,10 @@ def main() -> None:
             st[s] = stance_runs(mz, args.contact_h, args.stance_min_frames)
         w = {}
         for s in ("left", "right"):
-            # stance weight with a per-run ramp so that short running stances (5-10 frames @50 Hz) still reach 1
+            # stance weight: 1 over each stance run, padded by --flatten_pad frames on both sides (the gate's
+            # 3 cm contact band at 50 Hz catches the first/last swing frames of a run, where the foot is
+            # still pitched; flattening them keeps the sole flat until it is clear of the band), with a
+            # short ramp at the padded edges so short running stances still reach 1.
             ws = np.zeros(T)
             i = 0
             while i < T:
@@ -353,11 +362,12 @@ def main() -> None:
                     k = i
                     while k < T and st[s][i]:
                         k += 1
-                    r = max(1, min(args.ramp, (k - i) // 3))
-                    seg = np.ones(k - i)
+                    a0, b0 = max(0, i - args.flatten_pad), min(T, k + args.flatten_pad)
+                    r = max(1, min(args.ramp, (b0 - a0) // 3))
+                    seg = np.ones(b0 - a0)
                     seg[:r] = np.linspace(0, 1, r + 1)[1:]
                     seg[-r:] = np.linspace(1, 0, r + 1)[1:]
-                    ws[i:k] = seg
+                    ws[a0:b0] = np.maximum(ws[a0:b0], seg)
                     i = k
                 else:
                     i += 1
@@ -402,10 +412,51 @@ def main() -> None:
                                          min(j_hi[jr_[s]] - 0.01, base[t, jr_[s]] + args.max_corr))
             corr[t] = [jt[jp_["left"]] - base[t, jp_["left"]], jt[jr_["left"]] - base[t, jr_["left"]],
                        jt[jp_["right"]] - base[t, jp_["right"]], jt[jr_["right"]] - base[t, jr_["right"]]]
-        # temporal smoothing of the corrections (keeps the gait, removes frame-to-frame jitter)
+        # temporal smoothing of the corrections (keeps the gait, removes frame-to-frame jitter); the moving
+        # average halves short pulses (a 10-frame heel-strike in a run), so a second pass re-solves the
+        # residual on the smoothed pose and adds it with a shorter window.
         corr_s = smooth(corr, args.smooth)
         for k, c in enumerate((jp_["left"], jr_["left"], jp_["right"], jr_["right"])):
             j[:, c] = np.clip(base[:, c] + corr_s[:, k], j_lo[c] + 0.01, j_hi[c] - 0.01)
+        if args.flatten_passes >= 2:
+            corr2 = np.zeros((T, 4))
+            for t in range(T):
+                if w["left"][t] <= 0 and w["right"][t] <= 0:
+                    continue
+                jt = j[t].copy()
+                for s_ in ("left", "right"):
+                    if w[s_][t] <= 0:
+                        continue
+                    for _ in range(3):
+                        p0, r0 = pr_angles(fk.soles(pos[t], quat[t], jt)[s_])
+                        tp = p0 + w[s_][t] * (compress(p0, thr_p) - p0)
+                        tr = r0 + w[s_][t] * (compress(r0, thr_r) - r0)
+                        if abs(tp - p0) < 0.05 and abs(tr - r0) < 0.05:
+                            break
+                        G2 = np.zeros((2, 2))
+                        for col, jn in enumerate((jp_[s_], jr_[s_])):
+                            jq = jt.copy(); jq[jn] += eps
+                            pq, rq = pr_angles(fk.soles(pos[t], quat[t], jq)[s_])
+                            jq = jt.copy(); jq[jn] -= eps
+                            pm, rm = pr_angles(fk.soles(pos[t], quat[t], jq)[s_])
+                            G2[0, col] = (pq - pm) / (2 * eps)
+                            G2[1, col] = (rq - rm) / (2 * eps)
+                        try:
+                            dq = np.linalg.solve(G2, np.array([tp - p0, tr - r0]))
+                        except np.linalg.LinAlgError:
+                            dq = np.array([(tp - p0) / G2[0, 0], (tr - r0) / G2[1, 1]])
+                        dq = np.clip(dq, -0.25, 0.25)
+                        jt[jp_[s_]] = np.clip(jt[jp_[s_]] + dq[0], max(j_lo[jp_[s_]] + 0.01, base[t, jp_[s_]] - args.max_corr),
+                                             min(j_hi[jp_[s_]] - 0.01, base[t, jp_[s_]] + args.max_corr))
+                        jt[jr_[s_]] = np.clip(jt[jr_[s_]] + dq[1], max(j_lo[jr_[s_]] + 0.01, base[t, jr_[s_]] - args.max_corr),
+                                             min(j_hi[jr_[s_]] - 0.01, base[t, jr_[s_]] + args.max_corr))
+                corr2[t] = [jt[jp_["left"]] - j[t, jp_["left"]], jt[jr_["left"]] - j[t, jr_["left"]],
+                            jt[jp_["right"]] - j[t, jp_["right"]], jt[jr_["right"]] - j[t, jr_["right"]]]
+            corr2 = smooth(corr2, 5)
+            for k, c in enumerate((jp_["left"], jr_["left"], jp_["right"], jr_["right"])):
+                j[:, c] = np.clip(j[:, c] + corr2[:, k], np.maximum(j_lo[c] + 0.01, base[:, c] - args.max_corr),
+                                  np.minimum(j_hi[c] - 0.01, base[:, c] + args.max_corr))
+                corr[:, k] = j[:, c] - base[:, c]
         dz = np.zeros(T)
         for t in range(T):
             cz = fk.soles(pos[t], quat[t], j[t])
