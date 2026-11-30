@@ -1,22 +1,33 @@
-# party_mimic_F — PartyMimic on the F1 29DOF humanoid (dance motion imitation + MuJoCo sim2sim)
+# party_mimic_F — PartyMimic on the F1 29DOF humanoid (dance + walk + run motion tracking + MuJoCo sim2sim)
 
-PartyMimic (Roboparty, MIT) adapted to the NIO F1 29DOF humanoid, trained on a retargeted LAFAN1 dance
-library on the gradmotion platform, and replayed in plain MuJoCo.
+PartyMimic (Roboparty, MIT) adapted to the NIO F1 29DOF humanoid, trained on retargeted dance (LAFAN1
+via GMR) and walk/run (UMR F1 data + walk/run recipe) libraries on the gradmotion platform, and replayed
+in plain MuJoCo. Dance line: `docs/sim2sim_report.md`. Walk/run/unified line: `docs/sim2sim_report_walk_run.md`.
 
 ```
 src/partymimic/f1/f1_constants.py   RobotSpec for F1: MJCF joint order, tracked bodies, PD gains, action scale
 assets/f1/f1_party.xml               physics-only training MJCF (8 foot contact spheres, no meshes)
 assets/f1/f1_party_vis.xml           same + vendor visual meshes (rendering; needs F1_29DOF/mjcf/meshes)
-data/motions/f1/*.npz                49 PartyMimic motion clips (232 s, v6 recipe, all nine gates pass) + manifest.json
-data/testsets/f1_holdout/            held-out clip dance2_subject3_300_450 (never trained on)
+data/motions/f1/*.npz                49 dance clips (232 s, v6 recipe, all nine gates pass) + manifest.json  (dance line, unchanged)
+data/motions/f1_walk/, f1_run/      walk 70 clips / 381 s, run 33 clips / 115 s (UMR F1 data, walk/run recipe v7); *_w9recipe = v1 archive
+data/motions/f1_all/                unified library = walk 70 + run 33 + dance 49 = 152 clips
+data/testsets/f1_walk_accept|f1_run_accept|f1_dance_accept/, f1_walk_holdout|f1_run_holdout|f1_holdout/   acceptance and held-out clips (references)
+data/umr_f1/                         UMR F1 retargeted data (129 clips, Lee-Weather/UMR) + self-retargeted outputs under work/
 data/motions/f1_v5recipe/, f1_v6_14clips/   archived earlier libraries (v5 GMR only; v6 14-clip set)
 tools/f1_flatten_feet.py             v6 recipe: stance-sole flatness compression on a v5 CSV (ankle-only)
-scripts/f1_train.py                  gradmotion bootstrap: clone PartyMimic, add F1, uv sync, train, export ONNX
+scripts/f1_train.py                  gradmotion bootstrap: clone PartyMimic, add F1, uv sync, train, export ONNX (--motion_dir, --export_dirs)
+scripts/f1_ckpt_export.py            native evaluation of periodic checkpoints + ONNX export from the best (training-side selection)
+scripts/f1_native_eval.py           per-step native mjlab replay of a checkpoint on given clips (cross-check)
 tools/build_f1_party_mjcf.py         derive the two MJCFs from the vendor f1_serial.xml
 tools/check_motion_f1.py             the nine F1 retargeting gates (from Beyondminic-Weilai-X1)
 tools/f1_gate_windows.py             per-frame metrics + nine-gate window selection
 tools/f1_build_library.py            CSV window -> lift -> resample 50 Hz -> PartyMimic npz
 tools/f1_csv_to_pm_npz.py            single CSV -> PartyMimic npz (with an FK sole check)
+tools/f1_umr_to_pm_npz.py            UMR qpos (URDF order) -> PartyMimic npz (MJCF order, 50 Hz)
+tools/f1_walkrun_recipe.py          walk/run recipe: arm clean-up, hip-roll abduction 9 deg, per-frame root plant, stance flattening (v7)
+tools/f1_build_walk_run_library.py  recipe output -> nine gates -> sliding-window library (walk / run, speed envelope)
+tools/f1_gait_metrics.py            slip / clearance / cadence / flight / speed metrics on a rollout
+tools/f1_acceptance_walk_run.py    pre-registered walk W1-W9 / run R1-R9 gates (docs/acceptance_plan_walk_run.md)
 tools/f1_sim2sim.py                  MuJoCo (CPU) sim2sim of an exported ONNX policy
 tools/f1_render_compare.py           reference | policy comparison video
 docs/                                data requirements, gates, acceptance plan, reports
@@ -51,18 +62,52 @@ if the collection-graph capture still fails), trains, exports one ONNX per clip 
 (every 2000 iterations / 20 min), ONNX files and `train_log.csv` to `/workspace/output` as `.pt`.
 Progress and the gradmotion task ids are kept in `PROGRESS.md`.
 
-### 3. MuJoCo sim2sim and the pre-registered acceptance (A1-A5)
+### 2b. Walk / run / unified (gradmotion)
+```
+gm-run party_mimic_F/scripts/f1_train.py --smoke_then_full --iterations 12000 --num_envs 4096 --seed 0 --tag f1_all_s0 --motion_dir data/motions/f1_all --export_dirs data/testsets/f1_dance_accept,data/testsets/f1_walk_accept,data/testsets/f1_walk_holdout,data/testsets/f1_run_accept,data/testsets/f1_run_holdout
+gm-run party_mimic_F/scripts/f1_ckpt_export.py --urls_b64 <ckpt urls> --tag f1_all_s0 --clip_specs <dir:clip,...> --copy_dirs <dirs> --motion_dir data/motions/f1_all --select best   # training-side checkpoint selection (plan rev v2)
+```
+Per-skill tags: `f1_walk_v7_s0` (data/motions/f1_walk), `f1_run_v7_s0` (data/motions/f1_run). Data pipeline:
+`work/download_umr_f1.sh` -> `tools/f1_umr_to_pm_npz.py` -> `tools/f1_walkrun_recipe.py --widen_deg 9 --smooth 11 --pitch_thr_deg 3 --roll_thr_deg 2 --factor 0.1` ->
+`tools/f1_build_walk_run_library.py --recipe_dir ... --holdout ...`; self-retargeting with UMR: `work/umr_batch_retarget.sh`.
+
+### 3. MuJoCo sim2sim and the pre-registered acceptance (A1-A5; walk W1-W9 / run R1-R9)
 ```bash
 # downloaded ONNX files renamed to <tag>_<clip>.onnx in one directory (see PROGRESS.md)
 python tools/f1_acceptance.py --onnx_dir eval/f1_dance_v6b_s0 --tag f1_dance_v6b_s0 --out eval/f1_dance_v6b_s0/acceptance
 python tools/f1_sim2sim.py --onnx eval/f1_dance_v6b_s0/f1_dance_v6b_s0_dance1_subject3_255_706.onnx --out eval/x.npz --json eval/x.json
 python tools/f1_render_compare.py --rollout eval/f1_dance_v6b_s0/acceptance/dance*.npz --out videos/f1_dance_v6b_compare.mp4 --stride 2 --quality 7
+# walk / run gates (plan docs/walk_run_accept_clips.json, references v7):
+python tools/f1_acceptance_walk_run.py --onnx_dir eval/f1_all_s0/ckpt8k --tag f1_all_s0_ckpt8k --plan docs/walk_run_accept_clips.json --skill walk --ref_dir data/testsets/f1_walk_accept --ref_dir data/testsets/f1_walk_holdout --out eval/f1_all_s0/ckpt8k/acceptance_walk
+python tools/f1_acceptance_walk_run.py ... --skill run --ref_dir data/testsets/f1_run_accept --ref_dir data/testsets/f1_run_holdout --out eval/f1_all_s0/ckpt8k/acceptance_run
+python tools/f1_render_compare.py --rollout eval/f1_all_s0/ckpt8k/acceptance_walk/*.npz --out videos/f1_all_compare_walk.mp4 --stride 2 --quality 6 --w 480 --h 480 --follow --dist 2.3 --azimuth 135
 ```
 `tools/f1_sim2sim.py` rebuilds the training physics (mjlab actuators with the F1 armature/effort limits,
 ground plane, MujocoCfg) and the observation of `partymimic.mdp.MDP.obs`; a replay in PartyMimic's own
 simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees with it to <0.003 rad.
 
-## Status (2026-11-28)
+## Status (2026-11-30): walk / run / unified tracker
+
+* **Unified tracker `f1_all_s0`** (gradmotion TASK_20261130_129: walk v7 70 + run v7 33 + dance v6 49 = 152 clips,
+  12k it / 4096 envs, seed 0; judged at the training-side-selected **ckpt 8000**, TASK_20261130_140) on the
+  pre-registered gates (CPU MuJoCo, thresholds unchanged): **dance A1-A5 4/4 (no regression vs f1_dance_v6b_s0),
+  walk W1-W9 2/6 (trained 2/4, held-out 0/2), run R1-R9 0/6.** No fall in any clip, hip-roll adduction 0 %.
+  Walk gaps: fast-walk foot flatness 82-85 % (< 90), mid-stance slip p90 17-42 cm on turning / 0.17 m/s slow
+  walking, slow-walk cadence 0.44x. Run gaps: no flight phase (0-3 % vs references 8-33 %), flatness 60-89 %,
+  slip on turning / backward runs, held-out jog speed 1.24 vs 1.47 m/s. Per-skill policies give the same
+  picture (walk v1 / v7 2/6, run v1 / v7 0/6).
+* Data: UMR F1 data (129 clips) 0/129 through the nine gates raw -> walk/run recipe (hip-roll abduction,
+  root plant, stance flattening) + 42 self-retargeted clips (UMR on CPU) -> walk 70 / 381 s, run 33 / 115 s
+  (~87 s travelling run, below budget). GMR not needed for walk/run. Recipe costs: no heel-toe roll,
+  stance +14 cm wider, wrist x0.8. Gate tables: `docs/retarget_gate_table_walk_run.md`.
+* Training-side finding: PartyMimic's default `--v_guard 5` locked the critic permanently after a v_loss
+  spike (run v1 @4.5k, unified @~9k); handled by training-side checkpoint selection (plan rev v2), fix not
+  tested. Native mjlab evaluation (152 clips, 0 failures) and per-step replay agree with the CPU MuJoCo replay
+  on falls; gate metrics are only available on CPU MuJoCo.
+* Videos: `videos/f1_all_compare_{walk,run,dance}.mp4`, `videos/f1_{walk,run}_v7_compare.mp4`.
+  Report: `docs/sim2sim_report_walk_run.md`; plan: `docs/acceptance_plan_walk_run.md`.
+
+## Dance line status (2026-11-28)
 
 * **Final: the pre-registered dance acceptance (docs/acceptance_plan.md, A1-A5 on CPU MuJoCo sim2sim) PASSES
   4/4 clips for `f1_dance_v6b_s0`** (gradmotion TASK_20261128_111: 12k it / 4096 envs, 49-clip / 232 s
