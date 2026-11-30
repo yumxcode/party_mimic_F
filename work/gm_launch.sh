@@ -7,7 +7,7 @@ cd ~/code/party_mimic_F
 KEY=$(account-pool list | grep -E "id=${ID}[[:space:]]" | sed -E 's/.*api_key=([^ ]+).*/\1/' | tr -d ' ')
 [ -z "$KEY" ] && { echo "no key for id=$ID" >&2; exit 2; }
 export HOME=/Users/yumx/code/party_mimic_F/.gmhome GM_API_KEY="$KEY"
-SCRIPT="gm-run party_mimic_F/scripts/f1_train.py --smoke_then_full --iterations 12000 --num_envs 4096 --seed ${SEED} --tag ${TAG} --motion_dir ${MDIR} --export_dirs ${EXPORT} --pm_commit 8ee98945a36b4c4bd4288ba686989ec2029b3112 ${EXTRA}"
+SCRIPT="gm-run party_mimic_F/scripts/f1_train.py --smoke_then_full --iterations 12000 --num_envs 4096 --seed ${SEED} --tag ${TAG} --motion_dir ${MDIR} --export_dirs ${EXPORT} --pm_commit 8ee98945a36b4c4bd4288ba686989ec2029b3112 --extra \"${EXTRA}\""
 python3 - "$PROJ" "$TAG" "$DESC" "$SCRIPT" <<'EOF' > work/gm_create_$TAG.json
 import json, sys
 proj, tag, desc, script = sys.argv[1:5]
