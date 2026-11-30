@@ -1,6 +1,30 @@
-# PROGRESS — F1 29DOF PartyMimic 跳舞（A14 续跑）
+# PROGRESS — F1 29DOF PartyMimic：舞蹈（A14 续跑，已交付）→ 走 / 跑 / 合一通用跟踪器（进行中）
 
-> 可随时中断续接的进度文件。时间均为 CST。**最终状态（2026-11-28 11:05）：预注册舞蹈验收门 A1–A5 通过——`f1_dance_v6b_s0`（TASK_20261128_111，v6 重新预注册参考 + 49 段过门库，seed 0）4/4 段通过；seed 2 从零复跑同样 4/4（TASK_20261128_134）；同配置 seed 1 跌倒未过（已披露）；交付策略在 mjlab 原生回放中结果一致（TASK_20261128_135）；v5 参考下的历史结果（3/4）全部保留。无在跑任务。**
+> 可随时中断续接的进度文件。时间均为 CST。
+
+## 0. 当前任务（2026-11-30 起）：走 + 跑动作跟踪训练 + sim2sim → 走/跑/舞合一通用跟踪器
+
+**状态（11-30 10:40）：数据阶段。** 无在跑 gradmotion 任务。账号池 82/83/84/85（余额待查）。
+
+| 步骤 | 状态 | 说明 / 产物 |
+|---|---|---|
+| S0 舞蹈成果保全（要求 1） | 完成 | `backup/dance_delivery_20261128/`（本机，不入 git）：v6b s0/s1/s2 三个 `last.pt` checkpoint（11-30 从 gradmotion OSS 下载）、12 个验收 ONNX、验收记录、49 段库、held-out、视频、文档快照；清单 `docs/dance_backup_manifest.md` + md5 `docs/dance_backup_manifest.json`。**此后不得删除/覆盖；不得改 `data/motions/f1/`、`data/testsets/f1_holdout/`** |
+| S1 数据需求估算 | 完成 | `docs/walk_run_data_budget.md`：走 ≥150 s（目标 200，0.3–1.6 m/s）、跑 ≥120 s（目标 180，1.2–2.4 m/s，F1 包络：≥3.0 不可行）、舞 232 s 不变；UMR 现有跑步可行速度内仅 ~50–60 s → 需自行重定向补 ≥70 s |
+| S2 下载 UMR F1 数据 | 完成 | `data/umr_f1/`（Lee-Weather/UMR `umr_data/F1` 129 段 npz + 清单，13.4 MB；API 下载，`work/download_umr_f1.sh`）；UMR 官方仓克隆到 `work/UMR`（main@f1dd366） |
+| S2b 资产一致性 | 完成 | UMR F1.5 MJCF 与本项目 F1_29DOF：关节名/轴/限位/零位**完全一致**，腿部 FK 逐关节位置到 mm 级相同；腰/臂链在 F1.5 低 8.6 cm（不影响关节角）；质量 35.03 vs 32.22 kg（动力学差异，仅影响 UMR 侧接触求解） |
+| S3 UMR → PartyMimic + 九门 | 进行中 | `tools/f1_umr_to_pm_npz.py`（置换/50 Hz/FK/可选抬根）、`tools/f1_umr_batch_gates.py`；结果 `work/umr_gates.json`：**0/129 过九门**——门 7（人源足跟/足尖滚动：走 46–75% 平贴）、门 9（hip roll 双侧内收 ~7.5°、窄步幅）、门 8（跑步肘顶限位、腕噪声、行走肩 roll 贴 0）。下一步：走跑配方修正（v6 式支撑期脚掌压平 + 髋 roll 外展 + 手臂修整）→ 重跑九门 → 建库 |
+| S4 UMR 自行重定向（补跑步） | 环境搭建中 | 源：`~/code/UMR_weilai/sample_data/ACCAD`（Male2Running C1–C26 等）、`~/code/X1_29_AMP/data/amass/CMU`；对应关系 slots 与 SMPLX_NEUTRAL.pkl 本机都有；先试本机 CPU（`work/umr_venv`，py3.11），不行则 gradmotion |
+| S5 预注册走/跑验收门 | 待做 | `docs/acceptance_plan_walk_run.md`（含留出片段；跑步支撑口径按源数据校准） |
+| S6/S7 走、跑跟踪器训练（12k it） | 待做 | gradmotion，tag `f1_walk_s0` / `f1_run_s0` |
+| S8 sim2sim 验收 | 待做 | `tools/f1_sim2sim.py` + 原生 mjlab 交叉核对 |
+| S9/S10 合一训练与验收 | 待做 | `data/motions/f1_all/`，tag `f1_all_s0`；重跑舞蹈 A1–A5 对比 v6b_s0 |
+| S11 视频/报告/推送 | 待做 | — |
+
+---
+
+# （历史）舞蹈线最终状态（2026-11-28 11:05）
+
+> **最终状态（2026-11-28 11:05）：预注册舞蹈验收门 A1–A5 通过——`f1_dance_v6b_s0`（TASK_20261128_111，v6 重新预注册参考 + 49 段过门库，seed 0）4/4 段通过；seed 2 从零复跑同样 4/4（TASK_20261128_134）；同配置 seed 1 跌倒未过（已披露）；交付策略在 mjlab 原生回放中结果一致（TASK_20261128_135）；v5 参考下的历史结果（3/4）全部保留。无在跑任务。**
 
 ## 最终状态
 
