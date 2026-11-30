@@ -17,7 +17,7 @@
 | S5 预注册走/跑验收门 | 完成 | `docs/acceptance_plan_walk_run.md`（W1–W9 / R1–R9；修订 v1 在建库后、训练前把 W6 滑移口径定为支撑段中段漂移 p50 ≤4 cm / p90 ≤12 cm，依据参考分布）；判定对象 `docs/walk_run_accept_clips.json`：走 4 训练段 + 2 留出，跑 4 训练段 + 2 留出；片段在 `data/testsets/f1_walk_accept|f1_run_accept|f1_walk_holdout|f1_run_holdout`；脚本 `tools/f1_acceptance_walk_run.py` + `tools/f1_gait_metrics.py` |
 | S6/S7 走、跑跟踪器训练（12k it） | **v1(w9) 与 v7 两批均已判定（last.pt）；checkpoint 选择导出在跑** | **走 v1 `f1_walk_s0` TASK_20261130_100**：2/6（训练 2/4、留出 0/2）。**走 v7 `f1_walk_v7_s0` TASK_20261130_120**（账号 86，12:55 完成；训练稳定，sim_rew 峰 0.947@2k、12k 0.931）：last.pt **2/6**（B3 ✓、B5 倒退 ✓；B10 转向 W6 滑移 p90 15.5、LAFAN_walk_s1 W4 85.8/85.3（v1 83/84）、留出慢走 W6/W7（W4 已过 92/99）、留出转向 W6 33.0）。**跑 v1 `f1_run_s0` TASK_20261130_102**：训练在 4.5k 发散（`--v_guard 5` 锁死 critic：v_skip=1000；pit_b0ddfb76），12k 0/6；发散前 ckpt 4000（训练侧原生回报 0.88，TASK_20261130_118 导出）**0/6**（不倒，但无腾空相、平贴 54–88）。**跑 v7 `f1_run_v7_s0` TASK_20261130_121**（账号 87，12:55 完成；训练未发散但 7k 后 term_frac 14–25%、sim_rew 峰 0.833@2450）：last.pt **0/6**（无腾空 0–5.8%、平贴 62–86、F1_C14 末帧跌倒）。checkpoint 选择（修订 v2：训练侧原生回报选点）导出任务：走 **TASK_20261130_127**（86）、跑 **TASK_20261130_128**（87），13:08 提交。账号 84/85 余额不足（TASK_20261130_101/122 草稿） |
 | S8 sim2sim 验收 | 待做 | `tools/f1_sim2sim.py` + 原生 mjlab 交叉核对 |
-| S9/S10 合一训练与验收 | 待启动（v7 checkpoint 判定后） | `data/motions/f1_all/` 152 段（走 v7 70 + 跑 v7 33 + 舞 v6 49），tag `f1_all_s0`，`--export_dirs` 五个验收/留出目录；验收 = 走 W + 跑 R + 舞蹈 A1–A5 重跑对比 v6b_s0 |
+| S9/S10 合一训练与验收 | **在跑：TASK_20261130_129**（账号 82，tag `f1_all_s0`，13:12 提交；走/跑 v1+v7 的 last.pt 判定已完成后启动，checkpoint 选择判定随后） | `data/motions/f1_all/` 152 段（走 v7 70 + 跑 v7 33 + 舞 v6 49），tag `f1_all_s0`，`--export_dirs` 五个验收/留出目录；验收 = 走 W + 跑 R + 舞蹈 A1–A5 重跑对比 v6b_s0 |
 | S11 视频/报告/推送 | 待做 | — |
 
 ---
