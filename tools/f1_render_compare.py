@@ -47,6 +47,10 @@ def main() -> None:
     ap.add_argument("--w", type=int, default=640)
     ap.add_argument("--h", type=int, default=640)
     ap.add_argument("--quality", type=int, default=8)
+    ap.add_argument("--follow", action="store_true",
+                    help="tracking camera: each half follows its own root (locomotion clips travel several metres)")
+    ap.add_argument("--dist", type=float, default=2.6, help="camera distance in --follow mode")
+    ap.add_argument("--azimuth", type=float, default=135.0, help="camera azimuth (deg) in --follow mode")
     args = ap.parse_args()
 
     vis = load_vis(Path(args.mjcf_vis), args.w, args.h)
@@ -79,6 +83,10 @@ def main() -> None:
             vdata.qpos[3:7] = ref_rq[t]
             vdata.qpos[qadr] = ref_q[t]
             mujoco.mj_forward(vis, vdata)
+            if args.follow:
+                cam.lookat[:] = [ref_p[t, 0, 0], ref_p[t, 0, 1], 0.7]
+                cam.distance = args.dist
+                cam.azimuth = args.azimuth
             ren.update_scene(vdata, camera=cam)
             left = ren.render()
             mujoco.mj_resetData(vis, vdata)
@@ -86,6 +94,8 @@ def main() -> None:
             vdata.qpos[3:7] = rq[t]
             vdata.qpos[qadr] = q[t]
             mujoco.mj_forward(vis, vdata)
+            if args.follow:
+                cam.lookat[:] = [body_pos[t, 0, 0], body_pos[t, 0, 1], 0.7]
             ren.update_scene(vdata, camera=cam)
             right = ren.render()
             img = np.concatenate((left, right), 1)

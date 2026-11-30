@@ -40,6 +40,10 @@ def main() -> None:
     ap.add_argument("--tag", default="f1_dance_v1")
     ap.add_argument("--clips", default=",".join(CLIPS), help="training clips (data/motions/f1/<clip>.npz)")
     ap.add_argument("--holdout", default="dance2_subject3_300_450")
+    ap.add_argument("--clip_specs", default="",
+                    help="walk/run/unified: comma list of <dir>:<clip> (dirs relative to the repo), e.g. "
+                         "data/testsets/f1_walk_accept:B3_walk1_weichai_f1_29,... ; overrides --clips/--holdout")
+    ap.add_argument("--copy_dirs", default="", help="comma list of extra dirs to copy into the task tree (for --clip_specs)")
     ap.add_argument("--skip_sync", action="store_true")
     args = ap.parse_args()
     summary = {"tag": args.tag, "boot": boot.BOOT}
@@ -58,7 +62,9 @@ def _main(args, summary: dict) -> None:
     head = boot.run(["git", "rev-parse", "HEAD"], cwd=pm, check=False).stdout.strip()
     boot.blog(f"PartyMimic HEAD: {head}")
     summary["pm_head"] = head
-    for rel in ("src/partymimic/f1", "assets/f1", "data/motions/f1", "data/testsets/f1_holdout"):
+    copy_dirs = ["src/partymimic/f1", "assets/f1", "data/motions/f1", "data/testsets/f1_holdout"]
+    copy_dirs += [d.strip() for d in args.copy_dirs.split(",") if d.strip()]
+    for rel in copy_dirs:
         src, dst = HERE / rel, pm / rel
         if not src.exists():
             raise SystemExit(f"missing {src}")
@@ -100,8 +106,14 @@ def _main(args, summary: dict) -> None:
     summary["ckpt_iteration"] = (ck_meta.stdout or "").strip().splitlines()[-1] if ck_meta.stdout else None
 
     # 2. one ONNX per clip (+ the export's own ONNX-vs-torch check now that onnxruntime is there)
-    clips = [c for c in args.clips.split(",") if c]
-    all_clips = [("data/motions/f1", c) for c in clips] + [("data/testsets/f1_holdout", args.holdout)] if args.holdout else []
+    if args.clip_specs:
+        all_clips = []
+        for spec in args.clip_specs.split(","):
+            d, c = spec.rsplit(":", 1)
+            all_clips.append((d.strip(), c.strip()))
+    else:
+        clips = [c for c in args.clips.split(",") if c]
+        all_clips = [("data/motions/f1", c) for c in clips] + ([("data/testsets/f1_holdout", args.holdout)] if args.holdout else [])
     out_dir = pm / "output_onnx"
     out_dir.mkdir(exist_ok=True)
     onnx = {}
