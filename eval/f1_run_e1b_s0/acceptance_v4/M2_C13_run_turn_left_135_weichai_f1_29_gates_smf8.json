@@ -1,0 +1,148 @@
+{
+  "frames": 154,
+  "fps": 50.0,
+  "ground": {
+    "min_foot_z_m": -0.012218256735271838,
+    "frame": 106,
+    "pass": true,
+    "threshold_m": -0.015
+  },
+  "self_penetration": {
+    "min_pair_distance_m": 0.15440337345593586,
+    "pair": [
+      "right_wrist_roll_link",
+      "torso_0"
+    ],
+    "frame": 153,
+    "pass": true,
+    "threshold_m": 0.005
+  },
+  "joint_limits": {
+    "violations": 8,
+    "examples": [
+      [
+        151,
+        "left_wrist_roll_joint",
+        -0.40112411292112643,
+        -0.4,
+        0.4
+      ],
+      [
+        151,
+        "left_ankle_roll_joint",
+        0.5368144910657053,
+        -0.523599,
+        0.523599
+      ],
+      [
+        152,
+        "left_wrist_roll_joint",
+        -0.45657287321571566,
+        -0.4,
+        0.4
+      ],
+      [
+        152,
+        "left_ankle_roll_joint",
+        0.6334231925070749,
+        -0.523599,
+        0.523599
+      ],
+      [
+        153,
+        "left_wrist_roll_joint",
+        -0.5066452694927196,
+        -0.4,
+        0.4
+      ]
+    ],
+    "pass": false
+  },
+  "joint_velocities": {
+    "exceeding": [],
+    "margin": 1.5,
+    "pass": true
+  },
+  "root_height": {
+    "min_m": 0.4663945072766804,
+    "max_m": 0.6219607460211546,
+    "band": [
+      0.35,
+      1.0
+    ],
+    "pass": true
+  },
+  "continuity": {
+    "pass": true,
+    "quat_continuous": true,
+    "finite": true
+  },
+  "foot_flatness": {
+    "gating": true,
+    "thresholds": {
+      "pitch_deg": 15.0,
+      "roll_deg": 10.0,
+      "mode": "loaded",
+      "flat_min_pct": 90.0,
+      "contact_h": 0.03
+    },
+    "left": {
+      "phase": "loaded",
+      "frames": 61,
+      "flat_pct": 100.0,
+      "pitch_p95_deg": 2.7114280922532124,
+      "roll_p95_deg": 2.506465001944422,
+      "pass": "True"
+    },
+    "right": {
+      "phase": "loaded",
+      "frames": 48,
+      "flat_pct": 97.91666666666666,
+      "pitch_p95_deg": 8.853930411382665,
+      "roll_p95_deg": 6.896650107559074,
+      "pass": "True"
+    },
+    "pass": "True"
+  },
+  "arm_quality": {
+    "gating": true,
+    "any_sat_pct": 1.948051948051948,
+    "max_sat_pct": 10.0,
+    "worst_joints": [
+      {
+        "joint": "left_wrist_roll_joint",
+        "sat_pct": 1.948051948051948
+      }
+    ],
+    "wrist_rom_pct": {
+      "left_wrist_pitch_joint": 23.597154768508467,
+      "left_wrist_roll_joint": 43.515154571079165,
+      "right_wrist_pitch_joint": 32.1246322158895,
+      "right_wrist_roll_joint": 37.66357085266296
+    },
+    "pass": true
+  },
+  "stance_openness": {
+    "gating": true,
+    "double_support_frames": 44,
+    "ds_gap_over_hipw": {
+      "mean": 1.4853266833499539,
+      "p5": 0.9316559182156916,
+      "min_mean": 1.15,
+      "min_p5": 0.7
+    },
+    "both_hiproll_adducted": {
+      "pct": 0.0,
+      "threshold_deg": 3.0,
+      "max_pct": 3.0,
+      "l_hiproll_mean_deg": 5.686060951978332,
+      "r_hiproll_mean_deg": -8.604441990098044
+    },
+    "pass": true
+  },
+  "jerk_advisory": {
+    "max_ang_acc_rad_s2": 324.8656980219536,
+    "gating": false
+  },
+  "overall_pass": false
+}

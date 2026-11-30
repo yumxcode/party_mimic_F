@@ -125,6 +125,15 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   (no flight at the selected checkpoint; last.pt 1/4). Walk/run gates remain unmet; videos
   `videos/f1_all_e6b_compare_*.mp4`. Report §9.8-9.9.
 
+* **User decision B (2026-12-01: "running needs roll, data and gates may change")**: acceptance plan rev v4
+  (W4/R4 = loaded-phase flatness at 15/10 deg >= 90 % + roll-excursion ratio policy/ref in [0.5, 1.5]; gate 7
+  loaded mode for walk/run libraries), calibrated on final references (`work/flatness_calib.json`: raw 70/67 %,
+  bounded-roll recipe 100 %). New libraries `data/motions/f1_walk_roll` (70 / 391 s) and `f1_run_roll`
+  (49 / 213 s, travelling run 189 s, 17 GMR LAFAN1 segments). Historical policies re-judged under v4: loaded-phase
+  flatness 93-100 % but roll ratio 2.9-5.9x their flat references -> 0/6 and 0/6 under v4 (2/6 and 0/6 under the v7 flatness口径). **Blocked on push**
+  (sandbox denies ssh keys) and therefore on new training (gradmotion clones origin/main); local commits only.
+  Report §10.
+
 ## Dance line status (2026-11-28)
 
 * **Final: the pre-registered dance acceptance (docs/acceptance_plan.md, A1-A5 on CPU MuJoCo sim2sim) PASSES
