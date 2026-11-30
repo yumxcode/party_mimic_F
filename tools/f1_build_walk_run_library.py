@@ -176,7 +176,6 @@ def gate_args():
         ap.add_argument(f"--{k}", type=type(v), default=v)
     ap.add_argument("--height_range", type=float, nargs=2, default=(0.35, 1.0))
     ap.add_argument("--ignore_gates", default="")
-    ap.add_argument("--gate7_mode", choices=("stance", "loaded"), default="stance")
     args = ap.parse_args([])
     for k in ("gate7_mode", "pitch_lim", "roll_lim", "flat_min_pct", "stance_min_frames"):
         if k in CLI_ARGS:
