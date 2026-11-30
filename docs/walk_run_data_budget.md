@@ -22,7 +22,7 @@
 
 ## 3. 现有 UMR 数据盘点（`data/umr_f1/`，129 段，11-30 下载）
 
-来源：Lee-Weather/UMR `umr_data/F1/`（README 记 129 段 / 92,082 帧）。全部 `qpos (T,36)`，URDF 关节顺序（腰→臂→腿），帧率 30/50/60/90/120。`robot_xml` 指向 F1.5 版资产；资产一致性核对见 `docs/walk_run_data.md`。
+来源：Lee-Weather/UMR `umr_data/F1/`（README 记 129 段 / 92,082 帧）。全部 `qpos (T,36)`，URDF 关节顺序（腰→臂→腿），帧率 30/50/60/90/120。`robot_xml` 指向 F1.5 版资产；资产一致性核对见 `docs/walk_run_gates.md` §1。
 
 | 目录 | 段数 | 时长 s | 速度均值范围 m/s（骨盆水平） | 内容 |
 |---|---:|---:|---|---|
@@ -85,6 +85,6 @@
 
 ## 6. 风险
 
-- UMR 重定向在本机（macOS，CPU）或 gradmotion（Linux/CUDA）的运行环境尚未搭建；本文件写于尝试之前，结果记入 `docs/walk_run_data.md`。
+- UMR 重定向在本机（macOS，CPU）或 gradmotion（Linux/CUDA）的运行环境尚未搭建；本文件写于尝试之前，结果记入 `docs/walk_run_gates.md` 与 `docs/sim2sim_report_walk_run.md`。
 - UMR 输出与人源一样带足跟/足尖滚动与 hip roll 内收，入库前必须走同一套"走跑配方"修正并过九门（与舞蹈 v6 同一思路），见 `docs/walk_run_gates.md`。
 - 速度：CMU 09_xx 族人源 3.5 m/s → 机器人 2.4 m/s 处于 F1 包络上沿，仅作补充；ACCAD 跑步以 1.4–2.4 m/s 为主。

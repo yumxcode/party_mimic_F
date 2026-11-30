@@ -106,6 +106,12 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   on falls; gate metrics are only available on CPU MuJoCo.
 * Videos: `videos/f1_all_compare_{walk,run,dance}.mp4`, `videos/f1_{walk,run}_v7_compare.mp4`.
   Report: `docs/sim2sim_report_walk_run.md`; plan: `docs/acceptance_plan_walk_run.md`.
+* **Restart after the completeness audit (2026-11-30 pm)**: the absent run flight phase is a data-recipe
+  artifact — the v7 root-grounding step (plant) flattens the ballistic arcs of the run references (flight
+  a_z -5.0 m/s^2 instead of -9.8; the raw UMR inputs are ballistic, -9.0). Single-variable fix
+  `--plant_flight bridge` -> `data/motions/f1_run_e1` (32 clips, same windows, ballistic arcs); upstream
+  PartyMimic pinned to 8ee9894 (`f1_train.py --pm_commit`). Running: E3 (E1 library, TASK_20261130_181)
+  and E2 (`--v_guard 0`, TASK_20261130_182), controls = TASK_20261130_121. Report §9.
 
 ## Dance line status (2026-11-28)
 
