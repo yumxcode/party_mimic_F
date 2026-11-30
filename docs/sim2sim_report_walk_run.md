@@ -304,7 +304,8 @@ CPU MuJoCo（`tools/f1_sim2sim.py`，50 Hz，无域随机化），阈值来自 `
 | `videos/f1_all_compare_run.mp4` | 跑 6 段（LAFAN 中速跑、M2_C13 转向跑、M2_C4 跑转走、F1_C14 右转跑、留出 CMU 慢跑、留出倒退跑） | 21 s | 5.1 MB |
 | `videos/f1_all_compare_dance.mp4` | 舞蹈 4 段（dance1、dance2 ×3，含留出） | 38 s | 7.2 MB |
 | `videos/f1_walk_v7_compare.mp4` / `videos/f1_run_v7_compare.mp4` | 分技能 v7 策略（12k）的同一组片段 | 46 s / 21 s | 11.3 / 6.1 MB |
-| **`videos/f1_all_e6_compare_{walk,run,dance}.mp4`** | **最终合一策略 f1_all_e6_s0**（§0.1）：走 6 段 / 跑 6 段（腾空相可见）/ 舞蹈 4 段 | 46 / 21 / 38 s | 11.3 / 5.1 / 7.1 MB |
+| **`videos/f1_all_e6b_compare_{walk,run,dance}.mp4`** | **合一候选 f1_all_e6b_s0（数据门通过管线，判定对象 ckpt 8000，§0.1/§9.9）**：走 6 段 / 跑 6 段 / 舞蹈 4 段 | 46 / 21 / 38 s | 11.3 / 5.0 / 7.1 MB |
+| `videos/f1_all_e6_compare_{walk,run,dance}.mp4` | 历史候选 f1_all_e6_s0（E1 库，last.pt）：走 6 段 / 跑 6 段（腾空相可见）/ 舞蹈 4 段 | 46 / 21 / 38 s | 11.3 / 5.1 / 7.1 MB |
 | `videos/f1_run_e1_compare.mp4` | E3 跑专用策略（弹道弧跑库）：腾空相在训练段可见 | 21 s | 5.1 MB |
 
 渲染：`tools/f1_render_compare.py --stride 2 --quality 6 --w 480 --h 480 --follow --dist 2.3 --azimuth 135`（舞蹈 --stride 3；取景核对：机器人像素框 x[199,300] y[117,416] / 480×480）。舞蹈线视频 `videos/f1_dance_v6b_compare.mp4` 保留。
