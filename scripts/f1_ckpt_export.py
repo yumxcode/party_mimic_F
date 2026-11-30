@@ -34,6 +34,10 @@ def main() -> None:
     ap.add_argument("--urls_b64", required=True)
     ap.add_argument("--tag", default="f1_dance_v2_36k")
     ap.add_argument("--skip_sync", action="store_true")
+    ap.add_argument("--clip_specs", default="", help="comma list of <dir>:<clip> to export (default: dance acceptance set)")
+    ap.add_argument("--copy_dirs", default="", help="comma list of extra dirs to copy into the task tree")
+    ap.add_argument("--motion_dir", default="data/motions/f1", help="library for the native evaluation")
+    ap.add_argument("--select", default="best", help="best (native frame-weighted return) | fixed:<checkpoint file name>")
     args = ap.parse_args()
     summary = {"tag": args.tag, "boot": boot.BOOT}
     try:
@@ -49,7 +53,9 @@ def _main(args, summary: dict) -> None:
     pm = WS / "PartyMimic"
     boot.clone_partyMimic(pm)
     boot.blog(f"PartyMimic HEAD: {boot.run(['git', 'rev-parse', 'HEAD'], cwd=pm, check=False).stdout.strip()}")
-    for rel in ("src/partymimic/f1", "assets/f1", "data/motions/f1", "data/testsets/f1_holdout"):
+    copy_dirs = ["src/partymimic/f1", "assets/f1", "data/motions/f1", "data/testsets/f1_holdout"]
+    copy_dirs += [d.strip() for d in args.copy_dirs.split(",") if d.strip()]
+    for rel in copy_dirs:
         src, dst = HERE / rel, pm / rel
         if not src.exists():
             raise SystemExit(f"missing {src}")
@@ -94,7 +100,7 @@ def _main(args, summary: dict) -> None:
     for name, ck in ckpts.items():
         out = log_dir / f"eval_{Path(name).stem}.json"
         p = boot.run(["uv", "run", "--no-sync", "python", "-m", "partymimic.evaluate", "--robot", "f1", "--run_dir", str(log_dir),
-                      "--ckpt", str(ck), "--motion_dir", "data/motions/f1", "--out", str(out), "--repeats", "1"], cwd=pm, tail=6, check=False)
+                      "--ckpt", str(ck), "--motion_dir", args.motion_dir, "--out", str(out), "--repeats", "1"], cwd=pm, tail=6, check=False)
         if out.exists():
             r = json.loads(out.read_text())
             results[name] = {k: r[k] for k in ("norm_return", "norm_return_framew", "n_failed", "fail_rate")}
@@ -104,15 +110,24 @@ def _main(args, summary: dict) -> None:
         raise SystemExit("no checkpoint evaluated")
     best = max(results, key=lambda n: (results[n]["norm_return_framew"], -results[n]["n_failed"]))
     summary["native_eval"] = results
+    summary["best_by_return"] = best
+    if args.select.startswith("fixed:"):
+        best = args.select.split(":", 1)[1].strip()
+        if best not in ckpts:
+            raise SystemExit(f"fixed checkpoint {best} not in {list(ckpts)}")
+        boot.blog(f"checkpoint fixed by --select: {best} (best by native return was {summary['best_by_return']})")
+    else:
+        boot.blog(f"best checkpoint by native frame-weighted normalized return: {best}")
     summary["best"] = best
-    boot.blog(f"best checkpoint by native frame-weighted normalized return: {best}")
 
     # export one ONNX per acceptance clip from the best checkpoint (and run the export's own torch check)
     boot.run(["uv", "pip", "install", "--python", str(pm / ".venv/bin/python"), "onnxruntime"], cwd=pm, tail=3)
     out_dir = pm / "output_onnx"
     out_dir.mkdir(exist_ok=True)
     exported = []
-    for rel_dir, clip in CLIPS:
+    clip_specs = [tuple(x.rsplit(":", 1)) for x in args.clip_specs.split(",") if x] or CLIPS
+    clip_specs = [(d.strip(), c.strip()) for d, c in clip_specs]
+    for rel_dir, clip in clip_specs:
         dst = out_dir / f"{args.tag}_{Path(best).stem.replace('ckpt_', 'it')}_{clip}.onnx"
         boot.run(["uv", "run", "--no-sync", "python", "tools/export_onnx.py", "--robot", "f1", "--ckpt", str(ckpts[best]),
                   "--motion", str(pm / rel_dir / f"{clip}.npz"), "--out", str(dst)], cwd=pm, tail=16, check=False)
