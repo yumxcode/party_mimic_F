@@ -243,6 +243,9 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--motion_dir", default=None)
     ap.add_argument("--extra", default="", help="extra train.py flags, space separated")
+    ap.add_argument("--export_dirs", default="",
+                    help="comma-separated extra dirs (relative to the repo) copied into the task tree; every npz in "
+                         "them gets an ONNX export (e.g. walk/run acceptance clip dirs). Default: dance set only")
     ap.add_argument("--contact_reward", type=float, default=0.0,
                     help="PartyMimic --contact_reward (InstantTrack foot-contact reward, training only); 0: off")
     ap.add_argument("--ckpt_minutes", type=float, default=20.0,
@@ -283,6 +286,10 @@ def _main(args, summary: dict) -> None:
     copy_dirs = ["src/partymimic/f1", "assets/f1", "data/motions/f1", "data/testsets/f1_holdout"]
     if args.motion_dir and args.motion_dir not in copy_dirs:
         copy_dirs.append(args.motion_dir)  # a variant library (e.g. data/motions/f1_flat85)
+    export_dirs = [d.strip() for d in args.export_dirs.split(",") if d.strip()]
+    for d in export_dirs:
+        if d not in copy_dirs:
+            copy_dirs.append(d)
     for rel in copy_dirs:
         src, dst = HERE / rel, pm / rel
         if not src.exists():
@@ -368,6 +375,11 @@ def _main(args, summary: dict) -> None:
     if ckpt.exists():
         clips = sorted((pm / "data" / "motions" / "f1").glob("*.npz"))
         clips += sorted((pm / "data" / "testsets" / "f1_holdout").glob("*.npz"))
+        for d in export_dirs:
+            clips += sorted((pm / d).glob("*.npz"))
+        # de-duplicate, keep order
+        seen = set()
+        clips = [c for c in clips if not (str(c) in seen or seen.add(str(c)))]
         out_dir = pm / "output_onnx"
         out_dir.mkdir(exist_ok=True)
         summary["export_ckpt"] = ckpt.name
