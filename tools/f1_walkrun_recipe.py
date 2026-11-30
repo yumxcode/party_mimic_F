@@ -189,7 +189,7 @@ def main() -> None:
     ap.add_argument("--no_plant", dest="plant", action="store_false", help="disable the per-frame root grounding")
     ap.add_argument("--plant_h", type=float, default=0.06, help="a foot within this height of the floor counts as near (m)")
     ap.add_argument("--plant_smooth", type=int, default=5)
-    ap.add_argument("--plant_flight", choices=("hold", "bridge"), default="hold",
+    ap.add_argument("--plant_flight", choices=("hold", "bridge", "bridge_final"), default="hold",
                     help="root height through flight runs: hold = last grounded offset (v1..v7); bridge = ballistic parabola (a_z = -g) "
                          "between the planted root heights at take-off and landing (E1 single-variable change)")
     ap.add_argument("--bridge_max_frames", type=int, default=10, help="--plant_flight bridge: longest flight run bridged (frames @50 Hz)")
@@ -532,6 +532,44 @@ def main() -> None:
         lift_report = {"frames_penetrating": int((z0 < args.target_depth).sum()), "max_penetration_m": float(min(0.0, z0.min())),
                        "max_lift_m": float(total.max()), "mean_lift_m": float(total.mean())}
 
+    # ---- E. --plant_flight bridge_final: ballistic root arc on the FINAL pose's flight runs -----------
+    # Same single variable as `bridge` (root height through flight), but detected on the final sole heights
+    # (after flatten + lift) so the bridged frames coincide with the flight runs any consumer will detect,
+    # and without the 10-frame cap: every flight run grounded on both sides is bridged unless its parabola
+    # would need an apex rise above --bridge_max_rise (hops / floating stretches keep the hold semantics).
+    bridge_report = None
+    if args.plant and args.plant_flight == "bridge_final":
+        # sole heights on the current pose (plant hold + flatten + lift applied)
+        soles_f = all_soles(pos, quat, j)
+        lowL = soles_f["left"][:, :, 2].min(1) - C.FOOT_SPHERE_R
+        lowR = soles_f["right"][:, :, 2].min(1) - C.FOOT_SPHERE_R
+        fl = (lowL > args.contact_h) & (lowR > args.contact_h)
+        n_b = n_skip = 0
+        i = 0
+        while i < T:
+            if fl[i]:
+                k = i
+                while k < T and fl[k]:
+                    k += 1
+                a, b = i, k
+                if b - a >= 2 and a >= 1 and b < T:
+                    z0, z1 = pos[a - 1, 2], pos[b, 2]
+                    tau = (b - a + 1) / fps
+                    v0 = (z1 - z0 + 0.5 * G * tau ** 2) / tau
+                    if v0 > 0 and v0 ** 2 / (2 * G) <= args.bridge_max_rise:
+                        for f in range(a, b):
+                            t = (f - (a - 1)) / fps
+                            pos[f, 2] = z0 + v0 * t - 0.5 * G * t ** 2
+                        n_b += 1
+                    else:
+                        n_skip += 1
+                else:
+                    n_skip += 1
+                i = k
+            else:
+                i += 1
+        bridge_report = {"bridged_flight_runs": n_b, "skipped_flight_runs": n_skip}
+
     # ---- write --------------------------------------------------------------------
     bp = np.zeros((T, 1, 3), np.float32)
     bq = np.zeros((T, 1, 4), np.float32)
@@ -545,6 +583,7 @@ def main() -> None:
     v = np.linalg.norm(np.diff(bp[:, 0, :2], axis=0), axis=1) * fps
     rep["speed_mps"] = {"mean": float(v.mean()), "p95": float(np.percentile(v, 95)), "max": float(v.max())}
     rep["widen"], rep["flatten"], rep["lift"], rep["plant"], rep["lock"] = widen_report, flat_report, lift_report, ground_report, lock_report
+    rep["bridge_final"] = bridge_report
     lim_viol = int(((j < j_lo - 1e-6) | (j > j_hi + 1e-6)).any(1).sum())
     rep["joint_limit_violation_frames"] = lim_viol
     args.out.parent.mkdir(parents=True, exist_ok=True)
