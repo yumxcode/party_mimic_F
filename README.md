@@ -110,8 +110,11 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   artifact — the v7 root-grounding step (plant) flattens the ballistic arcs of the run references (flight
   a_z -5.0 m/s^2 instead of -9.8; the raw UMR inputs are ballistic, -9.0). Single-variable fix
   `--plant_flight bridge` -> `data/motions/f1_run_e1` (32 clips, same windows, ballistic arcs); upstream
-  PartyMimic pinned to 8ee9894 (`f1_train.py --pm_commit`). Running: E3 (E1 library, TASK_20261130_181)
-  and E2 (`--v_guard 0`, TASK_20261130_182), controls = TASK_20261130_121. Report §9.
+  PartyMimic pinned to 8ee9894 (`f1_train.py --pm_commit`). Results (report §9): E3 (E1 library,
+  TASK_20261130_181) reproduces flight on 3/4 trained run clips (R9 5-6 %); E2 (`--v_guard 0`) changes
+  nothing; E4 (no-plant walk library) is worse (plant is a necessary step). **Final unified tracker
+  `f1_all_e6_s0`** (TASK_20261130_295: walk v7 70 + run e1 32 + dance 49, clean training): dance 4/4,
+  walk 1/6, run 0/6 with flight on 2/4 trained run clips (7 %). Videos `videos/f1_all_e6_compare_*.mp4`.
 
 ## Dance line status (2026-11-28)
 
