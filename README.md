@@ -106,15 +106,18 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   on falls; gate metrics are only available on CPU MuJoCo.
 * Videos: `videos/f1_all_compare_{walk,run,dance}.mp4`, `videos/f1_{walk,run}_v7_compare.mp4`.
   Report: `docs/sim2sim_report_walk_run.md`; plan: `docs/acceptance_plan_walk_run.md`.
-* **Restart after the completeness audit (2026-11-30 pm)**: the absent run flight phase is a data-recipe
-  artifact — the v7 root-grounding step (plant) flattens the ballistic arcs of the run references (flight
-  a_z -5.0 m/s^2 instead of -9.8; the raw UMR inputs are ballistic, -9.0). Single-variable fix
-  `--plant_flight bridge` -> `data/motions/f1_run_e1` (32 clips, same windows, ballistic arcs); upstream
-  PartyMimic pinned to 8ee9894 (`f1_train.py --pm_commit`). Results (report §9): E3 (E1 library,
-  TASK_20261130_181) reproduces flight on 3/4 trained run clips (R9 5-6 %); E2 (`--v_guard 0`) changes
-  nothing; E4 (no-plant walk library) is worse (plant is a necessary step). **Final unified tracker
-  `f1_all_e6_s0`** (TASK_20261130_295: walk v7 70 + run e1 32 + dance 49, clean training): dance 4/4,
-  walk 1/6, run 0/6 with flight on 2/4 trained run clips (7 %). Videos `videos/f1_all_e6_compare_*.mp4`.
+* **Restart after the completeness audits (2026-11-30 pm)**: the absent run flight phase is a data-recipe
+  artifact - the v7 root-grounding step (plant) flattens the ballistic arcs of the run references (final
+  library: 23/104 flight arcs ballistic, a_z median -5.0; the raw UMR inputs are ballistic, -9.0).
+  Single-variable fix `--plant_flight bridge_final` (ballistic root arc detected on the FINAL pose's flight
+  runs) -> `data/motions/f1_run_e1b` (33 clips, same windows as v7): 99/104 arcs ballistic, 29/30 on the
+  references (data gate `work/data_gate_run_refs.json`); the earlier `bridge` mode (E1) was misaligned
+  with the final flight runs (61/139) and `flatten_pad 0` did not help. Upstream PartyMimic pinned to
+  8ee9894 (`f1_train.py --pm_commit`). Trained so far (historical candidates): E3 (E1 library,
+  TASK_20261130_181) and E6 (unified, TASK_20261130_295) reproduce flight on trained run clips (5-7 %);
+  E2 (`--v_guard 0`) changes nothing; E4 (no-plant walk library) is worse (plant is a necessary step).
+  Run tracker on the validated e1b library: TASK_20261130_312 (running); walk/run gates remain unmet
+  (dance 4/4). Report §9 (§9.8 for the data gate).
 
 ## Dance line status (2026-11-28)
 
