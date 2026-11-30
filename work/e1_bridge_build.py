@@ -25,6 +25,7 @@ from e1_factorial import pm_inputs  # noqa: E402
 V7 = ["--widen_deg", "9", "--smooth", "11", "--pitch_thr_deg", "3", "--roll_thr_deg", "2", "--factor", "0.1"]
 RAW = REPO / "work/umr_pm"
 V7_OUT = REPO / "work/umr_pm_rec/w9v7"
+MODE = "bridge"
 E1_OUT = REPO / "work/umr_pm_rec/e1bridge"
 PY = sys.executable
 
@@ -54,9 +55,16 @@ def gates(npz: Path) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--holdouts", default="cmu_run/CMU_run_accM_C4_weichai_f1_29,accad_running/C7_run_backwards_weichai_f1_29")
+    ap.add_argument("--holdouts", default="cmu_run/CMU_run_accM_C4_weichai_f1_29,accad_running/C7_run_backwards_weichai_f1_29")  # rel paths for the raw inputs
     ap.add_argument("--lib", action="store_true")
+    ap.add_argument("--mode", default="bridge")
+    ap.add_argument("--name", default="")
+    ap.add_argument("--extra", default="")
     args = ap.parse_args()
+    global MODE, E1_OUT
+    MODE = args.mode
+    NAME = args.name or MODE
+    E1_OUT = REPO / f"work/umr_pm_rec/{NAME}"
     clips = pm_inputs(REPO / "data/motions/f1_run/manifest.json")
     for h in args.holdouts.split(","):
         clips.append(({"name": Path(h).stem, "holdout": True}, RAW / f"{h}.npz"))
@@ -67,7 +75,7 @@ def main() -> None:
         outs = {"v7": V7_OUT / rel, "e1": E1_OUT / rel}
         if not outs["e1"].exists():
             outs["e1"].parent.mkdir(parents=True, exist_ok=True)
-            p = subprocess.run([PY, str(REPO / "tools/f1_walkrun_recipe.py"), "--npz", str(src), "--out", str(outs["e1"])] + V7 + ["--plant_flight", "bridge"], capture_output=True, text=True)
+            p = subprocess.run([PY, str(REPO / "tools/f1_walkrun_recipe.py"), "--npz", str(src), "--out", str(outs["e1"])] + V7 + ["--plant_flight", MODE] + args.extra.split(), capture_output=True, text=True)
             if p.returncode != 0:
                 print("recipe failed", rel, p.stderr[-300:])
                 continue
@@ -92,8 +100,8 @@ def main() -> None:
     print("SUMMARY e1 (bridge):", json.dumps({k: (round(v, 2) if isinstance(v, float) else v) for k, v in s1.items()}))
     (E1_OUT / "_e1_summary.json").write_text(json.dumps({"v7": s7, "e1": s1}, indent=1))
     if args.lib:
-        cmd = [PY, str(REPO / "tools/f1_build_walk_run_library.py"), "--recipe_dir", str(E1_OUT), "--out_root", str(REPO / "work/e1bridge_lib"),
-               "--test_root", str(REPO / "work/e1bridge_lib/testsets"), "--holdout", args.holdouts]
+        cmd = [PY, str(REPO / "tools/f1_build_walk_run_library.py"), "--recipe_dir", str(E1_OUT), "--out_root", str(REPO / f"work/{NAME}_lib"),
+               "--test_root", str(REPO / f"work/{NAME}_lib/testsets"), "--holdout", ",".join(Path(h).stem for h in args.holdouts.split(","))]
         p = subprocess.run(cmd, capture_output=True, text=True)
         print(p.stdout[-3000:], p.stderr[-2000:])
 
