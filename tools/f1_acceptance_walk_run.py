@@ -31,7 +31,12 @@ THRESH = {  # docs/acceptance_plan_walk_run.md section 2
     "clear_walk_mm": 30.0, "clear_run_mm": 40.0, "clear_ratio": [0.6, 1.4], "cadence_ratio": [0.8, 1.25],
     "speed_abs_mps": 0.15, "speed_rel": 0.15, "speed_min_ref": 0.3,
     "walk_flight_max_pct": 3.0, "run_flight_min_pct": 3.5,
+    # plan rev v4 (user-authorized, 2026-12-01): flatness evaluated on the loaded phase of each stance run
+    # (heel-strike / roll-off excluded) with wider sole-angle limits, and the policy must keep the reference's roll
+    "flat_pitch_deg": 15.0, "flat_roll_deg": 10.0, "roll_ratio": [0.5, 1.5],
 }
+# dance-line (rev v1-v3) flatness口径, used when --gate7_mode stance (default): all stance frames, 10 / 8 deg
+THRESH_STANCE_LIMITS = {"flat_pitch_deg": 10.0, "flat_roll_deg": 8.0}
 
 
 def check_plan_thresholds() -> None:
@@ -49,6 +54,11 @@ def check_plan_thresholds() -> None:
         (r"帧占比 ≥ \*\*([\d.]+)%\*\*", ["run_flight_min_pct"]),
         (r"抬腿下限 \*\*(\d+) mm\*\*", ["clear_run_mm"]),
     ]
+    if getattr(check_plan_thresholds, "mode", "stance") == "loaded":
+        checks += [
+            (r"支撑段去首 \*\*15%\*\*/尾 \*\*25%\*\*[^|]*pitch ≤ \*\*(\d+)°\*\*[^|]*roll ≤ \*\*(\d+)°\*\*", ["flat_pitch_deg", "flat_roll_deg"]),
+            (r"滚动幅度比[^|]*\[(\d\.\d+), (\d\.\d+)\]", ["roll_ratio_lo", "roll_ratio_hi"]),
+        ]
     for pat, keys in checks:
         m = re.search(pat, txt)
         if not m:
@@ -59,6 +69,14 @@ def check_plan_thresholds() -> None:
                 if k == "speed_rel_pct":
                     v /= 100.0
                     k = "speed_rel"
+                if k == "roll_ratio_lo":
+                    if abs(THRESH["roll_ratio"][0] - v) > 1e-9:
+                        raise SystemExit("plan roll ratio lo differs")
+                    continue
+                if k == "roll_ratio_hi":
+                    if abs(THRESH["roll_ratio"][1] - v) > 1e-9:
+                        raise SystemExit("plan roll ratio hi differs")
+                    continue
                 if abs(THRESH[k] - v) > 1e-9:
                     raise SystemExit(f"plan threshold {k}={v} differs from this script's {THRESH[k]}")
 
@@ -84,10 +102,18 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--stance_min_frames", type=int, default=8)
     ap.add_argument("--skill", default="", help="evaluate only this skill's clips (walk | run); default: all")
+    ap.add_argument("--gate7_mode", choices=("stance", "loaded"), default="stance",
+                    help="W4/R4 flatness phase: stance (plan rev v1-v3, 10/8 deg) or loaded (plan rev v4, 15/10 deg + roll ratio)")
     ap.add_argument("--python", default=sys.executable)
     args = ap.parse_args()
+    if args.gate7_mode == "loaded":
+        check_plan_thresholds.mode = "loaded"
     check_plan_thresholds()
-    th = THRESH
+    th = dict(THRESH)
+    if args.gate7_mode == "stance":
+        th.update(THRESH_STANCE_LIMITS)
+    flat_lims = (["--pitch_lim", str(th["flat_pitch_deg"]), "--roll_lim", str(th["flat_roll_deg"]), "--gate7_mode", args.gate7_mode]
+                 if args.gate7_mode == "loaded" else [])
     clips = json.loads(Path(args.plan).read_text())["clips"]
     if args.skill:
         clips = [c for c in clips if c["skill"] == args.skill]
@@ -118,7 +144,7 @@ def main() -> None:
         g = {}
         for n in sorted({args.stance_min_frames, 5}):
             r = run([py, str(REPO / "tools" / "check_motion_f1.py"), "--npz", f"{stem}_motion.npz", "--fps", "50",
-                     "--stance_min_frames", str(n), "--json_out", f"{stem}_gates_smf{n}.json"])
+                     "--stance_min_frames", str(n), "--json_out", f"{stem}_gates_smf{n}.json"] + flat_lims)
             if r.returncode not in (0, 1, 2) or not Path(f"{stem}_gates_smf{n}.json").exists():
                 rows.append({"clip": clip, "skill": skill, "kind": kind, "error": "check_motion_f1 failed: " + (r.stderr or r.stdout)[-800:], "pass": False})
                 break
@@ -149,11 +175,20 @@ def main() -> None:
         vp, vr = gp.get("speed_mean_mps") or 0.0, gr.get("speed_mean_mps") or 0.0
         speed_ok = (vr < th["speed_min_ref"]) or abs(vp - vr) <= max(th["speed_abs_mps"], th["speed_rel"] * vr)
         flight = gp.get("flight_pct") or 0.0
+        roll_ok = True
+        if args.gate7_mode == "loaded":
+            # the policy must keep the reference's heel-toe roll: median sole-pitch excursion per stance run,
+            # policy / reference within the plan's ratio band (a flattened shuffle fails this)
+            ex_p, ex_r = gp.get("roll_excursion_deg"), gr.get("roll_excursion_deg")
+            roll_ratio_v = (ex_p / ex_r) if (ex_p is not None and ex_r) else None
+            roll_ok = roll_ratio_v is not None and th["roll_ratio"][0] <= roll_ratio_v <= th["roll_ratio"][1]
+        else:
+            roll_ratio_v = None
         checks = {
             "fall": bool(sim["success"]),
             "body_err": body_mm <= body_lim,
             "joint_err": sim["joint_err_rad"] <= th["joint_rad"],
-            "foot_flat": bool(a4_valid and min(flat_l, flat_r) >= th["flat_pct"]),
+            "foot_flat": bool(a4_valid and min(flat_l, flat_r) >= th["flat_pct"] and roll_ok),
             "hiproll_adduct": adduct <= th["adduct_pct"],
             "slip": drift50 <= max(th["slip_mid_p50_cm"], th["slip_mid_ref_factor"] * ref50) and drift90 <= th["slip_mid_p90_cm"],
             "stepping": bool(clear_ok and cad_ok),
@@ -167,7 +202,10 @@ def main() -> None:
             "clip": clip, "skill": skill, "kind": kind, "frames_played": sim["frames_played"], "frames_total": sim["frames_total"],
             "fell_at": sim["fell_at"], "min_base_z": sim["min_base_z"], "max_tilt_rad": sim["max_tilt_rad"],
             "body_err_mm": body_mm, "body_err_limit_mm": body_lim, "joint_err_rad": sim["joint_err_rad"], "world_body_err_m": sim["body_err_m"],
-            "flat_pct": [flat_l, flat_r], "flat_limit": th["flat_pct"], "stance_frames": st_frames, "flat_valid": a4_valid,
+            "flat_pct": [flat_l, flat_r], "flat_limit": th["flat_pct"], "flat_limits_deg": [th["flat_pitch_deg"], th["flat_roll_deg"]],
+            "flat_mode": args.gate7_mode, "roll_excursion_deg": [gp.get("roll_excursion_deg"), gr.get("roll_excursion_deg")], "roll_ratio": roll_ratio_v,
+            "roll_ratio_limit": th["roll_ratio"] if args.gate7_mode == "loaded" else None,
+            "stance_frames": st_frames, "flat_valid": a4_valid,
             "flat_sensitivity_smf5": [g.get(5, {}).get("foot_flatness", {}).get("left", {}).get("flat_pct"), g.get(5, {}).get("foot_flatness", {}).get("right", {}).get("flat_pct")],
             "adduct_pct": adduct, "adduct_limit": th["adduct_pct"],
             "slip_mid_drift_cm": [drift50, drift90], "slip_speed_p50_mps": speed50, "slip_limits": [th["slip_mid_p50_cm"], th["slip_mid_p90_cm"], th["slip_mid_ref_factor"]],
@@ -190,7 +228,7 @@ def main() -> None:
         fmt = lambda x, s="%.1f": ("—" if x is None else s % x)
         L.append(f"| {r['clip']} | {r['kind']} | {r['frames_played']}/{r['frames_total']} | {'FELL@' + str(r['fell_at']) if not r['gates'][r['gate_names'][0]] else 'no'} | "
                  f"{r['body_err_mm']:.1f} ({r['body_err_limit_mm']:.0f}) | {r['joint_err_rad']:.3f} | "
-                 f"{r['flat_pct'][0]:.1f}/{r['flat_pct'][1]:.1f} ({r['flat_limit']:.0f}){'' if r['flat_valid'] else ' INVALID'} | {r['adduct_pct']:.2f} | "
+                 f"{r['flat_pct'][0]:.1f}/{r['flat_pct'][1]:.1f} ({r['flat_limit']:.0f}){'' if r['flat_valid'] else ' INVALID'}{' (roll x%.2f)' % r['roll_ratio'] if r.get('roll_ratio') is not None else ''} | {r['adduct_pct']:.2f} | "
                  f"{r['slip_mid_drift_cm'][0]:.1f}/{r['slip_mid_drift_cm'][1]:.1f} (ref {r['slip_ref_mid_drift_cm'][0]:.1f}/{r['slip_ref_mid_drift_cm'][1]:.1f}) | {r['slip_speed_p50_mps']:.3f} | "
                  f"{fmt(r['clearance_m'][0] if r['clearance_m'][0] is not None else None, '%.1f') and (100*r['clearance_m'][0] if r['clearance_m'][0] is not None else None)} / {fmt(100*r['clearance_m'][1] if r['clearance_m'][1] is not None else None)} ({r['clearance_min_mm']:.0f}mm) | "
                  f"{r['cadence'][0]:.2f}/{r['cadence'][1]:.2f} | {r['speed_mps'][0]:.2f}/{r['speed_mps'][1]:.2f} | {r['flight_pct'][0]:.1f}/{fmt(r['flight_pct'][1])} | {','.join(failed) if failed else '—'} {'✓' if r['pass'] else '✗'} |")
