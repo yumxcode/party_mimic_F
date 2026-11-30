@@ -83,11 +83,14 @@ def main() -> None:
     ap.add_argument("--ref_dir", action="append", default=[], help="directory holding the reference npz (repeatable)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--stance_min_frames", type=int, default=8)
+    ap.add_argument("--skill", default="", help="evaluate only this skill's clips (walk | run); default: all")
     ap.add_argument("--python", default=sys.executable)
     args = ap.parse_args()
     check_plan_thresholds()
     th = THRESH
     clips = json.loads(Path(args.plan).read_text())["clips"]
+    if args.skill:
+        clips = [c for c in clips if c["skill"] == args.skill]
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     py = args.python
@@ -171,7 +174,7 @@ def main() -> None:
             "slip_ref_mid_drift_cm": [ref50, gr.get("slip_mid_drift_cm_p90")],
             "clearance_m": [clear_p, clear_r], "clearance_min_mm": clear_min, "cadence": [cad_p, cad_r],
             "speed_mps": [vp, vr], "flight_pct": [flight, gr.get("flight_pct")],
-            "gates": dict(zip(names, checks)), "pass": ok,
+            "gates": dict(zip(names, checks.values())), "gate_order": list(checks.keys()), "gate_names": names, "pass": ok,
         })
     res = {"tag": args.tag, "onnx_dir": args.onnx_dir, "plan": args.plan, "thresholds": th, "clips": rows, "pass": all_pass}
     (out / "acceptance.json").write_text(json.dumps(res, indent=1, ensure_ascii=False, default=str))
@@ -185,7 +188,7 @@ def main() -> None:
             continue
         failed = [k for k, v in r["gates"].items() if not v]
         fmt = lambda x, s="%.1f": ("—" if x is None else s % x)
-        L.append(f"| {r['clip']} | {r['kind']} | {r['frames_played']}/{r['frames_total']} | {'FELL@' + str(r['fell_at']) if not r['gates']['fall'] else 'no'} | "
+        L.append(f"| {r['clip']} | {r['kind']} | {r['frames_played']}/{r['frames_total']} | {'FELL@' + str(r['fell_at']) if not r['gates'][r['gate_names'][0]] else 'no'} | "
                  f"{r['body_err_mm']:.1f} ({r['body_err_limit_mm']:.0f}) | {r['joint_err_rad']:.3f} | "
                  f"{r['flat_pct'][0]:.1f}/{r['flat_pct'][1]:.1f} ({r['flat_limit']:.0f}){'' if r['flat_valid'] else ' INVALID'} | {r['adduct_pct']:.2f} | "
                  f"{r['slip_mid_drift_cm'][0]:.1f}/{r['slip_mid_drift_cm'][1]:.1f} (ref {r['slip_ref_mid_drift_cm'][0]:.1f}/{r['slip_ref_mid_drift_cm'][1]:.1f}) | {r['slip_speed_p50_mps']:.3f} | "
