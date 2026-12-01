@@ -840,3 +840,18 @@ E7 的关节 / 骨盆层跟踪已达标（joint 0.02–0.05 rad，门 0.20；bod
 | `f1_all_roll_s0`（E7c） | TASK_20261201_048 | 4000 | **4/4** | **0/6** | **0/6** | 136：16/16 不终止 |
 
 通用跟踪器对三项技能的实际覆盖：舞蹈完整（A1–A5 4/4，三次合一训练一致，留出段无退化）；行走——转向片段可全门通过（走专用 B10），直行片段滑移 / 速度 / 平贴达标、卡在步频计数（阈值伪影）或滚动比；跑步——滑移与承载相平贴多数达标，卡在滚动比（参考被门 7 压到 10–18°，策略自然滚动 ~30°）与腾空（源数据真实腾空稀缺）。这些缺口在 §10.7 已定位到验收标准与数据源层面，需用户决定后再推进；阈值按契约未改。
+
+### 10.9 R9 数据补充尝试（用户决定：补腾空数据后再训，只下载数据量合适的；2026-12-01 下午）
+
+沙箱内可用的数据源盘点与实测（零 gradmotion 预算）：
+
+| 源 | 可达性 | 实测 | 结论 |
+|---|---|---|---|
+| LAFAN1 run（BVH） | 官方 `ubisoft/ubisoft-laforge-animation-dataset` 的 `lafan1/lafan1.zip`（144 MB，git-lfs）经 HTTP Range 只取成员（`work/remote_zip_fetch.py`）；gitlab 原始文件需登录 | zip 内 run 片段只有 run1_subject2 / run1_subject5 / run2_subject1 / run2_subject4 四段——与已入库的 17 个 GMR 窗口完全相同 | **已用尽** |
+| CMU Graphics Lab run/jog（AMC/ASF，公开） | `mocap.cs.cmu.edu` 可达；下载了 12 个 run/jog 试次（09_01–06、16_48/51/55、35_19/21/23）与 9 个较长 run（86_02/03/06/10、111_23、139_13、143_04、77_13、38_03，共 ~40 MB） | 纯 run 试次长度 0.9–9 s（≥2.5 s 的只有 5 段）；50–70 s 的 86_xx 是原地跑 | 短于库的最小窗口（2.5 s）或原地 |
+| GMR 工具链 | `~/code/Beyondminic-Weilai-X1` 在沙箱外；**已在工作区内重建**：`work/GMR`（GMR 包 + 用户的 F1 ik 配置 + `work/f1_mocap/f1_mocap.xml`）、`work/beyondminic`（用户的 BVH/AMC→F1 脚本）、`work/gmr_venv`（py3.11 + mujoco/mink/pinocchio/proxsuite/torch）；参数补丁见 `work/GMR/general_motion_retargeting/params.py` | 在 LAFAN1 run1_subject2 上与用户原输出对比：根 z 一致、腿关节平均差 0.017 rad、根 xy 差 ≤3 cm（少数帧 IK 解不同，最大 0.3–0.7 rad） | **LAFAN1 路径可用**；CMU AMC 路径（`tools_amc_csv_f1.py`）对 16/86/111 等被试输出悬空（目标 z 漂到 −6 cm、机器人脚底 10–34 cm，该工具只在被试 137 上验证过），未再深挖 |
+| AMASS / HuggingFace 镜像 | 需登录 / 域名不可达（hf.co 000） | — | 不可用 |
+
+飞窗普查（`work/flight_census.py`，承载相门 7 15/10 + 速度包络）：全部现有跑源中 ≥10 % 飞行且过门的窗口仍只有 11 窗 / 44 s（`work/flight_rich_windows.json`）。E3b（库内飞行 12.9 %）策略腾空 2.75–5.6 %，E7a（4.6 %）0–2.7 %——要把 R9 做上去，库内飞行需 ≳10 %，沙箱内现有源做不到（重复采样 11 个飞窗上限约 6 %）。
+
+**阻塞（需外部动作之一）**：(a) 在 lease 中授予 `~/code/Beyondminic-Weilai-X1` 读权限（或在沙箱外用其 `.venv` 跑 `tools_amc_csv_f1.py` / 修 CMU 根平移尺度），(b) 提供 AMASS（SMPL-X）下载凭据或 LAFAN1 gitlab 登录，(c) 接受“现有飞窗重复采样”（库内飞行 ≈6 %）的单变量训练作为过渡。在 (a)–(c) 之前不再发训练；W4/R4 滚动比口径仍待决定（§10.7）。
