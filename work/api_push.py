@@ -38,6 +38,9 @@ def git(*args):
 
 
 def token():
+    import os
+    if os.environ.get("GIT_TOKEN"):
+        return os.environ["GIT_TOKEN"]
     p = subprocess.run(["git", "credential-osxkeychain", "get"], input="protocol=https\nhost=github.com\n\n", capture_output=True, text=True)
     for line in p.stdout.splitlines():
         if line.startswith("password="):
