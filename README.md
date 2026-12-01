@@ -151,6 +151,11 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   gaps: W6 stance slip p90 on turns / slow walks (15-45 cm vs 12 cm) and the W7 cadence-counting artifact at the 3 cm contact
   threshold; the roll-ratio term is within band on every clip under v5. Native mjlab cross-check TASK_20261201_308: 10/10 no
   termination. Videos `videos/f1_all_wd_last_compare_{walk,dance}.mp4`, `videos/f1_walk_roll_s1_compare_walk.mp4`. Report §10.10.
+* **Training-side levers on the W6 slip gap (report §10.11)**: contact_reward 1.0 (TASK_20261201_334), std_scale 0.25 (335),
+  24k iterations (374, selected ckpt 16000), upstream pin 8ee9894 (393, after fixing a silent shallow-clone checkout that had put
+  E8/E9 on the moved main 0897936) and a 244 replicate (387) all give dance 4/4 + walk 1/6; the B10 turn slip (44-46 cm) is a
+  systematic skipped in-place step of the unified policies (walk-only policies pass it). The gradmotion account pool was emptied
+  on 2026-12-02, so the E10/E8r checkpoint selections and further trainings could not run.
 
 ## Dance line status (2026-11-28)
 
