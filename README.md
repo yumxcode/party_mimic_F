@@ -142,6 +142,15 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   (recipe `--loaded_only`) fails gate 7 on 10/12 clips -> the roll-ratio upper bound and gate 7 cannot both be met on these
   sources (user decision pending, see report §10.7). Videos `videos/f1_all_roll_sel4k_compare_{walk,run,dance}.mp4`,
   `videos/f1_walk_roll_compare_walk.mp4`, `videos/f1_run_roll_ckpt8k_compare_run.mp4`. Report §10.6-10.7.
+* **Scope narrowed by the user (2026-12-01: "only walking and dancing, no running") -> acceptance plan rev v5**: gates = dance A1-A5 +
+  walk W1-W9 (R1-R9 historical); door 7 and W4 share the same loaded window (first 15 % / last 25 % excluded, 15/10 deg);
+  roll-ratio upper bound 1.5 -> 2.5 (calibrated: policy landing roll 22-44 deg regardless of the reference, door-7-admissible
+  references roll <= 22 deg, D1 noise +-0.3); W7 unchanged (2 cm contact-threshold sensitivity reported). Final walk + dance
+  candidate **`f1_all_wd_s0`** (TASK_20261201_244, selected ckpt 12000): **dance 4/4, walk 1/6** (LAFAN_walk passes all gates);
+  walk-only replicate `f1_walk_roll_s1` (TASK_20261201_245, selected ckpt 10000): walk 2/6 (B10, LAFAN_walk). Remaining walk
+  gaps: W6 stance slip p90 on turns / slow walks (15-45 cm vs 12 cm) and the W7 cadence-counting artifact at the 3 cm contact
+  threshold; the roll-ratio term is within band on every clip under v5. Native mjlab cross-check TASK_20261201_308: 10/10 no
+  termination. Videos `videos/f1_all_wd_last_compare_{walk,dance}.mp4`, `videos/f1_walk_roll_s1_compare_walk.mp4`. Report §10.10.
 
 ## Dance line status (2026-11-28)
 
