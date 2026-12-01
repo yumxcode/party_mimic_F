@@ -31,8 +31,9 @@ PLAN = json.load(open(REPO / "docs/walk_run_accept_clips.json"))
 CLIPS = PLAN["clips"] if isinstance(PLAN, dict) else PLAN
 REFS = {"walk": ["data/testsets/f1_walk_accept_roll", "data/testsets/f1_walk_holdout_roll"],
         "run": ["data/testsets/f1_run_accept_roll", "data/testsets/f1_run_holdout_roll"]}
-TH = dict(flat_pct=90.0, roll_ratio=(0.5, 1.5), slip_p50=4.0, slip_p90=12.0, slip_ref_factor=2.0, cadence_ratio=(0.7, 1.3),
-          run_flight_min=2.0, walk_flight_max=1.0)
+# plan thresholds (docs/acceptance_plan_walk_run.md rev v4; THRESH in tools/f1_acceptance_walk_run.py)
+TH = dict(flat_pct=90.0, roll_ratio=(0.5, 1.5), slip_p50=4.0, slip_p90=12.0, slip_ref_factor=2.0, cadence_ratio=(0.8, 1.25),
+          run_flight_min=3.5, walk_flight_max=3.0)
 OUT = REPO / "work/diag_perturb"
 OUT.mkdir(exist_ok=True)
 LEG = [i for i, n in enumerate(GM.load_names(REPO / "F1_29DOF/mjcf/f1_29dof.xml")) if any(k in n for k in ("ankle", "knee", "hip"))] if hasattr(GM, "load_names") else None
@@ -125,7 +126,7 @@ def main() -> None:
         for vname, js, xy, tilt in variants:
             dst = OUT / f"{clip}_{vname}.npz"
             if vname != "ref":
-                perturb(ref, dst, seed=abs(hash(clip)) % 2**31, joint_sigma=js, root_xy_m=xy, tilt_deg=tilt)
+                perturb(ref, dst, seed=__import__("zlib").crc32(clip.encode()), joint_sigma=js, root_xy_m=xy, tilt_deg=tilt)
             else:
                 dst = ref
             r = evaluate(dst, ref, skill, f"{clip}_{vname}")

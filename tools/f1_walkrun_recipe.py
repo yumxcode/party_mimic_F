@@ -171,6 +171,9 @@ def main() -> None:
     ap.add_argument("--ramp", type=int, default=3)
     ap.add_argument("--flatten_passes", type=int, default=2)
     ap.add_argument("--flatten_pad", type=int, default=3, help="frames of swing on each side of a stance run that are also flattened")
+    ap.add_argument("--loaded_only", action="store_true",
+                    help="flatten only the LOADED phase of each stance run (first 15 % / last 25 % of the run stay untouched, "
+                         "short ramps), i.e. the same window door 7 measures in --gate7_mode loaded; implies --flatten_pad 0")
     ap.add_argument("--smooth", type=int, default=9)
     ap.add_argument("--max_corr", type=float, default=0.7)
     ap.add_argument("--elbow_max_deg", type=float, default=108.0)
@@ -406,6 +409,19 @@ def main() -> None:
                     k = i
                     while k < T and st[s][i]:
                         k += 1
+                    if args.loaded_only:
+                        # loaded phase only (door 7 --gate7_mode loaded): the heel-strike / toe-off roll at the
+                        # run edges is kept as retargeted; weight ramps over min(ramp, 10 %) frames
+                        n = k - i
+                        lo, hi = i + int(round(0.15 * n)), k - int(round(0.25 * n))
+                        if hi > lo:
+                            r = max(1, min(args.ramp, n // 10))
+                            seg = np.ones(hi - lo)
+                            seg[:r] = np.linspace(0, 1, r + 1)[1:]
+                            seg[-r:] = np.linspace(1, 0, r + 1)[1:]
+                            ws[lo:hi] = np.maximum(ws[lo:hi], seg)
+                        i = k
+                        continue
                     a0, b0 = max(0, i - args.flatten_pad), min(T, k + args.flatten_pad)
                     r = max(1, min(args.ramp, (b0 - a0) // 3))
                     seg = np.ones(b0 - a0)

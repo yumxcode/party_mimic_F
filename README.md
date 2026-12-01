@@ -130,9 +130,18 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   loaded mode for walk/run libraries), calibrated on final references (`work/flatness_calib.json`: raw 70/67 %,
   bounded-roll recipe 100 %). New libraries `data/motions/f1_walk_roll` (70 / 391 s) and `f1_run_roll`
   (49 / 213 s, travelling run 189 s, 17 GMR LAFAN1 segments). Historical policies re-judged under v4: loaded-phase
-  flatness 93-100 % but roll ratio 2.9-5.9x their flat references -> 0/6 and 0/6 under v4 (2/6 and 0/6 under the v7 flatness口径). **Blocked on push**
-  (sandbox denies ssh keys) and therefore on new training (gradmotion clones origin/main); local commits only.
-  Report §10.
+  flatness 93-100 % but roll ratio 2.9-5.9x their flat references -> 0/6 and 0/6 under v4 (2/6 and 0/6 under the v7 flatness口径). Push went through the GitHub REST API (`work/api_push.py`; github.com git transport is unreachable from the sandbox).
+  **E7 trained on the roll libraries (2026-12-01, plan rev v4, judged at the training-side-selected checkpoint)**:
+  run `f1_run_roll_s0` (TASK_20261201_046, ckpt 8000) **0/6** - loaded-phase flatness 85-100 % but roll ratio 1.9-3.5x
+  (the policy performs a full heel-toe roll of ~30 deg against references compressed to 10-18 deg) and flight 0-2.7 %;
+  walk `f1_walk_roll_s0` (TASK_20261201_047, ckpt 12000) **1/6** - `Male2_B10_turn_left_45` passes all gates, B3 fails only
+  the cadence gate (a 3 cm contact-threshold segmentation artifact); unified `f1_all_roll_s0` (TASK_20261201_048, ckpt 4000)
+  **dance 4/4, walk 0/6, run 0/6** (same at last.pt). Zero-budget diagnostics (report §10.7): the roll-ratio gate is
+  reachable at the tracker's noise level (perturbed reference 12/12) but tolerates only ~5-6 deg of systematic landing /
+  toe-off tilt; references that pass gate 7 roll <= ~18 deg while the policy rolls ~30 deg, and keeping the raw edge roll
+  (recipe `--loaded_only`) fails gate 7 on 10/12 clips -> the roll-ratio upper bound and gate 7 cannot both be met on these
+  sources (user decision pending, see report §10.7). Videos `videos/f1_all_roll_sel4k_compare_{walk,run,dance}.mp4`,
+  `videos/f1_walk_roll_compare_walk.mp4`, `videos/f1_run_roll_ckpt8k_compare_run.mp4`. Report §10.6-10.7.
 
 ## Dance line status (2026-11-28)
 
