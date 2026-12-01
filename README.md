@@ -130,7 +130,7 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   loaded mode for walk/run libraries), calibrated on final references (`work/flatness_calib.json`: raw 70/67 %,
   bounded-roll recipe 100 %). New libraries `data/motions/f1_walk_roll` (70 / 391 s) and `f1_run_roll`
   (49 / 213 s, travelling run 189 s, 17 GMR LAFAN1 segments). Historical policies re-judged under v4: loaded-phase
-  flatness 93-100 % but roll ratio 2.9-5.9x their flat references -> pass counts unchanged. **Blocked on push**
+  flatness 93-100 % but roll ratio 2.9-5.9x their flat references -> 0/6 and 0/6 under v4 (2/6 and 0/6 under the v7 flatness口径). **Blocked on push**
   (sandbox denies ssh keys) and therefore on new training (gradmotion clones origin/main); local commits only.
   Report §10.
 
