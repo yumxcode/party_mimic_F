@@ -280,8 +280,16 @@ def _main(args, summary: dict) -> None:
     pm = WS / "PartyMimic"
     clone_partyMimic(pm)
     if args.pm_commit:
-        run(["git", "checkout", "-q", args.pm_commit], cwd=pm, check=False)
-    head = run(["git", "rev-parse", "HEAD"], cwd=pm, check=False).stdout.strip()
+        # the clone is shallow: the pinned sha is not in its history, so a bare `git checkout <sha>` fails and
+        # would silently leave HEAD on the moved main (E8/E9 ran on 0897936 while the report said 8ee9894).
+        # Fetch exactly that commit and assert the checkout instead of tolerating the failure.
+        f = run(["git", "fetch", "-q", "--depth", "1", "origin", args.pm_commit], cwd=pm, check=False)
+        c = run(["git", "checkout", "-q", args.pm_commit], cwd=pm, check=False)
+        head = run(["git", "rev-parse", "HEAD"], cwd=pm, check=False).stdout.strip()
+        if f.returncode != 0 or c.returncode != 0 or head != args.pm_commit:
+            raise SystemExit(f"PartyMimic HEAD {head!r} != pinned --pm_commit {args.pm_commit} (fetch rc={f.returncode}, checkout rc={c.returncode})")
+    else:
+        head = run(["git", "rev-parse", "HEAD"], cwd=pm, check=False).stdout.strip()
     blog(f"PartyMimic HEAD: {head}")
     summary["pm_head"] = head
 
