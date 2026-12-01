@@ -154,7 +154,7 @@ def flatness(m, a, b, args):
                     while j < b - a and stance[j]:
                         j += 1
                     n = j - i
-                    loaded[i + max(2, int(round(0.15 * n))):j - max(2, int(round(0.25 * n)))] = True
+                    loaded[i + max(2, int(round(getattr(args, "loaded_head_frac", 0.15) * n))):j - max(2, int(round(getattr(args, "loaded_tail_frac", 0.25) * n)))] = True
                     i = j
                 else:
                     i += 1
@@ -261,6 +261,8 @@ def main():
     ap.add_argument("--flat_min_pct", type=float, default=90.0)
     ap.add_argument("--gate7_mode", choices=("stance", "loaded"), default="stance",
                     help="gate 7 flatness phase: stance (all stance frames) or loaded (without heel-strike/roll-off); plan rev v4")
+    ap.add_argument("--loaded_head_frac", type=float, default=0.15)
+    ap.add_argument("--loaded_tail_frac", type=float, default=0.25)
     ap.add_argument("--arm_sat_margin", type=float, default=0.05)
     ap.add_argument("--arm_sat_max_pct", type=float, default=10.0)
     ap.add_argument("--arm_dead_rom_pct", type=float, default=2.0)

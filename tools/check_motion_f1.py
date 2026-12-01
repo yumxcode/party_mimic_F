@@ -205,6 +205,8 @@ def main():
                     help="gate 7: 'stance' = all stance frames (dance line); 'loaded' = loaded phase of each stance run "
                          "without the heel-strike (first 15 %%) and roll-off (last 25 %%) frames, for walk/run with "
                          "heel-toe roll (acceptance plan rev v4; use with --pitch_lim 15 --roll_lim 10)")
+    ap.add_argument("--loaded_head_frac", type=float, default=0.15, help="--gate7_mode loaded: heel-strike fraction excluded at stance start")
+    ap.add_argument("--loaded_tail_frac", type=float, default=0.25, help="--gate7_mode loaded: roll-off fraction excluded at stance end")
     ap.add_argument("--arm_sat_margin", type=float, default=0.05,
                     help="gate 8: within this of a limit = saturated (rad)")
     ap.add_argument("--arm_sat_max_pct", type=float, default=10.0,
@@ -385,7 +387,7 @@ def main():
                         while j < n_frames and stance[j]:
                             j += 1
                         n = j - i
-                        loaded[i + max(2, int(round(0.15 * n))):j - max(2, int(round(0.25 * n)))] = True
+                        loaded[i + max(2, int(round(args.loaded_head_frac * n))):j - max(2, int(round(args.loaded_tail_frac * n)))] = True
                         i = j
                     else:
                         i += 1

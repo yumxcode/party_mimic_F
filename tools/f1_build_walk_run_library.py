@@ -172,12 +172,13 @@ def gate_args():
     for k, v in [("penetration_tol", 0.015), ("self_clearance", 0.005), ("vel_margin", 1.5), ("contact_h", 0.03),
                  ("stance_min_frames", 5), ("pitch_lim", 10.0), ("roll_lim", 8.0), ("flat_min_pct", 90.0), ("gate7_mode", "stance"),
                  ("arm_sat_margin", 0.05), ("arm_sat_max_pct", 10.0), ("arm_dead_rom_pct", 2.0),
-                 ("stance_gap_min", 1.15), ("stance_gap_p5_min", 0.70), ("adduct_deg", 3.0), ("adduct_max_pct", 3.0)]:
+                 ("stance_gap_min", 1.15), ("stance_gap_p5_min", 0.70), ("adduct_deg", 3.0), ("adduct_max_pct", 3.0),
+                 ("loaded_head_frac", 0.15), ("loaded_tail_frac", 0.25)]:
         ap.add_argument(f"--{k}", type=type(v), default=v)
     ap.add_argument("--height_range", type=float, nargs=2, default=(0.35, 1.0))
     ap.add_argument("--ignore_gates", default="")
     args = ap.parse_args([])
-    for k in ("gate7_mode", "pitch_lim", "roll_lim", "flat_min_pct", "stance_min_frames"):
+    for k in ("gate7_mode", "pitch_lim", "roll_lim", "flat_min_pct", "stance_min_frames", "loaded_head_frac", "loaded_tail_frac"):
         if k in CLI_ARGS:
             setattr(args, k, CLI_ARGS[k])
     return args

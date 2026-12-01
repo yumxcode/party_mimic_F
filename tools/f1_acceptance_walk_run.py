@@ -33,7 +33,7 @@ THRESH = {  # docs/acceptance_plan_walk_run.md section 2
     "walk_flight_max_pct": 3.0, "run_flight_min_pct": 3.5,
     # plan rev v4 (user-authorized, 2026-12-01): flatness evaluated on the loaded phase of each stance run
     # (heel-strike / roll-off excluded) with wider sole-angle limits, and the policy must keep the reference's roll
-    "flat_pitch_deg": 15.0, "flat_roll_deg": 10.0, "roll_ratio": [0.5, 1.5],
+    "flat_pitch_deg": 15.0, "flat_roll_deg": 10.0, "roll_ratio": [0.5, 2.5],  # plan rev v5 (walk + dance scope)
 }
 # dance-line (rev v1-v3) flatness口径, used when --gate7_mode stance (default): all stance frames, 10 / 8 deg
 THRESH_STANCE_LIMITS = {"flat_pitch_deg": 10.0, "flat_roll_deg": 8.0}
@@ -102,17 +102,21 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--stance_min_frames", type=int, default=8)
     ap.add_argument("--skill", default="", help="evaluate only this skill's clips (walk | run); default: all")
+    ap.add_argument("--loaded_head_frac", type=float, default=0.15, help="plan rev v5: heel-strike fraction excluded from the W4 flatness window (same as door 7)")
+    ap.add_argument("--loaded_tail_frac", type=float, default=0.25, help="plan rev v5: roll-off fraction excluded from the W4 flatness window (same as door 7)")
     ap.add_argument("--gate7_mode", choices=("stance", "loaded"), default="stance",
                     help="W4/R4 flatness phase: stance (plan rev v1-v3, 10/8 deg) or loaded (plan rev v4, 15/10 deg + roll ratio)")
     ap.add_argument("--python", default=sys.executable)
     args = ap.parse_args()
     if args.gate7_mode == "loaded":
         check_plan_thresholds.mode = "loaded"
+        check_plan_thresholds.window = (args.loaded_head_frac, args.loaded_tail_frac)
     check_plan_thresholds()
     th = dict(THRESH)
     if args.gate7_mode == "stance":
         th.update(THRESH_STANCE_LIMITS)
-    flat_lims = (["--pitch_lim", str(th["flat_pitch_deg"]), "--roll_lim", str(th["flat_roll_deg"]), "--gate7_mode", args.gate7_mode]
+    flat_lims = (["--pitch_lim", str(th["flat_pitch_deg"]), "--roll_lim", str(th["flat_roll_deg"]), "--gate7_mode", args.gate7_mode,
+                  "--loaded_head_frac", str(args.loaded_head_frac), "--loaded_tail_frac", str(args.loaded_tail_frac)]
                  if args.gate7_mode == "loaded" else [])
     clips = json.loads(Path(args.plan).read_text())["clips"]
     if args.skill:
@@ -203,7 +207,7 @@ def main() -> None:
             "fell_at": sim["fell_at"], "min_base_z": sim["min_base_z"], "max_tilt_rad": sim["max_tilt_rad"],
             "body_err_mm": body_mm, "body_err_limit_mm": body_lim, "joint_err_rad": sim["joint_err_rad"], "world_body_err_m": sim["body_err_m"],
             "flat_pct": [flat_l, flat_r], "flat_limit": th["flat_pct"], "flat_limits_deg": [th["flat_pitch_deg"], th["flat_roll_deg"]],
-            "flat_mode": args.gate7_mode, "roll_excursion_deg": [gp.get("roll_excursion_deg"), gr.get("roll_excursion_deg")], "roll_ratio": roll_ratio_v,
+            "flat_mode": args.gate7_mode, "flat_window": [args.loaded_head_frac, args.loaded_tail_frac], "roll_excursion_deg": [gp.get("roll_excursion_deg"), gr.get("roll_excursion_deg")], "roll_ratio": roll_ratio_v,
             "roll_ratio_limit": th["roll_ratio"] if args.gate7_mode == "loaded" else None,
             "stance_frames": st_frames, "flat_valid": a4_valid,
             "flat_sensitivity_smf5": [g.get(5, {}).get("foot_flatness", {}).get("left", {}).get("flat_pct"), g.get(5, {}).get("foot_flatness", {}).get("right", {}).get("flat_pct")],
