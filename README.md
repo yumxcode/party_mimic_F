@@ -113,7 +113,7 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   runs) -> `data/motions/f1_run_e1b` (33 clips, same windows as v7): 99/104 arcs ballistic, 29/30 on the
   references (data gate `work/data_gate_run_refs.json`); the earlier `bridge` mode (E1) was misaligned
   with the final flight runs (61/139) and `flatten_pad 0` did not help. Upstream PartyMimic pinned to
-  8ee9894 (`f1_train.py --pm_commit`). Trained so far (historical candidates): E3 (E1 library,
+  8ee9894 (`f1_train.py --pm_commit`; E8/E9 actually ran on the moved main 0897936 because the shallow-clone checkout failed silently — fixed by a HEAD assertion, E10 reruns the 244 config on the pinned commit). Trained so far (historical candidates): E3 (E1 library,
   TASK_20261130_181) and E6 (unified, TASK_20261130_295) reproduce flight on trained run clips (5-7 %);
   E2 (`--v_guard 0`) changes nothing; E4 (no-plant walk library) is worse (plant is a necessary step).
   Run tracker on the validated e1b library (E3b, TASK_20261130_320): flight on 2/4 trained run clips

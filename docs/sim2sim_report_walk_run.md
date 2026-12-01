@@ -58,7 +58,9 @@
 
 ## 3. 训练任务
 
-全部 PartyMimic 上游 main@8ee9894 默认配方（12k it / 4096 envs / seed 0，`--v_guard 5` 默认；自 E2/E3 起 `scripts/f1_train.py --pm_commit` 固定该提交），`scripts/f1_train.py` 在 gradmotion 上启动并按 `--export_dirs` 导出每段 ONNX；checkpoint 选择按验收计划修订 v2（`scripts/f1_ckpt_export.py --select best`：训练侧原生帧加权归一化回报）。
+全部 PartyMimic 上游 main@8ee9894 默认配方（12k it / 4096 envs / seed 0，`--v_guard 5` 默认；自 E2/E3 起 `scripts/f1_train.py --pm_commit` 固定该提交）。
+
+**上游提交漂移（2026-12-01 发现，航向校正）**：E2–E7 的训练（`eval/f1_all_e6b_s0`、`f1_all_roll_s0`、`f1_walk_roll_s0` 等的 `bootstrap_cmd.json` 记录 `pm_head=8ee98945…`）确实跑在 8ee9894 上；但 **E8/E9（TASK_20261201_244/245/334/335/374）实际跑在上游 main@0897936**：`scripts/f1_train.py` 用 `git clone --depth 1 --branch main` 后对固定 sha 执行 `git checkout`（check=False），sha 不在浅历史里 → 命令失败被吞掉，HEAD 留在漂移后的 main。GitHub compare `8ee98945...08979361`（领先 1 个提交，2026-12-01）：默认开启骨盆系腕部核（`--wrist_ori_kernel 0.5`、`--wrist_std 0.05` 绝对）、静态 solref / armature / damping 随机化（`--dr_solref/--dr_armature/--dr_damping`）、`dr.py` 地面摩擦几何处理、`--rate_ref/--foot_stance`（关）；改动文件 `src/partymimic/{dr,env,mdp,mirror,motion,train}.py`。处理：(1) `scripts/f1_train.py` 改为 `git fetch --depth 1 origin <sha>` 后 checkout，`rev-parse HEAD ≠ --pm_commit` 即 SystemExit；(2) E8/E9 的所有记录（本节、§10.10、§10.11、试验记录）改标为 **0897936 基线**，E7↔E8 的比较为跨上游、非单变量；(3) 以 244 配置在硬固定的 8ee9894 上复跑一次（**E10，TASK_20261201_387**，唯一变量 = 上游提交），作为 E8/E9 杠杆的对照。，`scripts/f1_train.py` 在 gradmotion 上启动并按 `--export_dirs` 导出每段 ONNX；checkpoint 选择按验收计划修订 v2（`scripts/f1_ckpt_export.py --select best`：训练侧原生帧加权归一化回报）。
 
 | 任务 | 账号 / 项目 | 库 | 结果 | 判定对象 |
 |---|---|---|---|---|
@@ -862,7 +864,7 @@ E7 的关节 / 骨盆层跟踪已达标（joint 0.02–0.05 rad，门 0.20；bod
 
 **E7 在 v5 下重判**：E7b（走专用，选中 ckpt 12000）走 **2/6**（B10、LAFAN_walk）；E7c（合一，选中 ckpt 4000）走 **2/6**（B5、LAFAN_walk）。
 
-**E8 训练**（PartyMimic 8ee9894 默认配方，`--v_guard 5`，12k it / 4096 envs，seed 0；两次训练 v_skip 0、term_frac 0）：
+**E8 训练**（PartyMimic 上游 **0897936**（见 §3 漂移说明）默认配方，`--v_guard 5`，12k it / 4096 envs，seed 0；两次训练 v_skip 0、term_frac 0）：
 
 | 实验 | 库 | 任务 | 账号 | 训练侧选择（修订 v2） |
 |---|---|---|---|---|
@@ -903,15 +905,16 @@ E7 的关节 / 骨盆层跟踪已达标（joint 0.02–0.05 rad，门 0.20；bod
 
 ### 10.11 W6 滑移的训练侧单变量杠杆（完成度审核要求；2026-12-01 晚）
 
-E8c 的行走缺口集中在 W6 支撑期滑移 p90（B3 15.1 / B10 44.7 / B5 36.9 cm，门 12）。数据侧扩充走库（UMR 自行重定向补转向 / 倒退 / 慢走）需沙箱外的 SMPL-X 源（`~/code/UMR_weilai/sample_data`、`~/code/X1_29_AMP/data/amass`），沙箱不可读；因此在 **f1_all_wd（119 段）** 上按单变量试训练侧杠杆，对照 TASK_20261201_244（E8c）：
+E8c 的行走缺口集中在 W6 支撑期滑移 p90（B3 15.1 / B10 44.7 / B5 36.9 cm，门 12）。数据侧扩充走库（UMR 自行重定向补转向 / 倒退 / 慢走）需沙箱外的 SMPL-X 源（`~/code/UMR_weilai/sample_data`、`~/code/X1_29_AMP/data/amass`），沙箱不可读；因此在 **f1_all_wd（119 段）** 上按单变量试训练侧杠杆，对照 TASK_20261201_244（E8c；E8/E9 均在上游 **0897936**，§3）：
 
 | 实验 | 变量 | 任务 | 训练 | 舞蹈（last.pt） | 走（last.pt，v5） | W6 p90 B3 / B10 / B5（cm） |
 |---|---|---|---|---|---|---|
 | E8c（对照） | 默认（contact_reward 0.25，std_scale 0.35，12k） | 244 | v_skip 0 | 4/4 | 1/6 | 15.1 / 44.7 / 36.9 |
 | E9a | `--contact_reward 1.0`（抗滑接触奖励 ×4） | TASK_20261201_334 | v_skip 峰 14（未锁死） | 4/4 | 1/6 | 14.7 / 44.3 / 18.0 |
 | E9c | `--std_scale 0.25`（跟踪核更窄） | TASK_20261201_335 | v_skip 0 | 4/4 | 1/6 | **10.8** / 44.0 / 13.0 |
-| E9d | `--iterations 24000` | TASK_20261201_374 | 进行中 | — | — | — |
+| E9d | `--iterations 24000` | TASK_20261201_374 | 进行中（pm_head 0897936） | — | — | — |
+| E10（对照复核） | 上游提交 8ee9894（硬固定）vs 0897936 | TASK_20261201_387 | 进行中 | — | — | — |
 
-**B10 的 44–45 cm 滑移已定位**（逐支撑段对照参考，`tools/f1_gait_metrics.py` 的支撑段切分）：参考在 t≈3.1 s 有一次原地踏步（左脚两个支撑段 39 + 48 帧，各转 11° / 40°），合一策略（E8c / E9a / E9c，6/6 训练）**跳过这一步**，左脚一次支撑 89–90 帧、骨盆同时转 51°，支撑脚被拖行 75–80 cm；走专用模型（E8b 选中 ckpt 10000）在该处正常迈步（两段漂移 4.0 / 8.1 cm）。这是合一训练在"转向中原地踏步"上的步态时序跟踪错误，不是奖励权重 / 跟踪核能改变的（E9a / E9c 复现），指向数据侧（走库缺转向踏步样本）——需外部 SMPL-X 源才能补。
+**B10 的 44–45 cm 滑移已定位到具体支撑段**（逐支撑段对照参考，`tools/f1_gait_metrics.py` 的支撑段切分）：参考在 t≈3.1 s 有一次原地踏步（左脚两个支撑段 39 + 48 帧，各转 11° / 40°），E8c / E9a / E9c 的合一策略（last.pt）**跳过这一步**，左脚一次支撑 89–90 帧、骨盆同时转 51°，支撑脚被拖行 75–80 cm。**但这不是数据侧缺口的确证**：同一走库的走专用复跑 E8b 在 last.pt 上 B10 W6 p90 = 45.2 cm（同样跳步），在训练侧选中的 ckpt 10000 上 = 8.1 cm（正常迈步）——同一训练内 B10 随 checkpoint 双峰，原生帧加权回报对它不敏感（0.9538 vs 0.9548）。因此 B10 的归因改为"合一策略在该处的迈步时序不稳定（checkpoint 间双峰）"，不据此下"走库缺转向踏步样本、需外部源"的结论；E9d（24k）与 E10（8ee9894）判定后继续作为观察项。
 
 训练侧 checkpoint 选择：E9a TASK_20261201_371 与 E9c TASK_20261201_372 均按原生帧加权回报选中 **ckpt 12000 = last.pt**（E9a 0.9268 → 0.9330 单调；E9c 0.9239 → 0.9307），判定即上表（两次均舞蹈 4/4、走 1/6），无需另判。单样本说明：B10 的 44 cm 滑移在 4 次合一训练（E7c/E8c/E9a/E9c）中复现，结论稳健；B3/B5 的 10–18 cm 变化在单 seed 噪声带内（fnd_d4ade5d3：平贴率 ±6 %），只作方向性读数。E9d（24k 迭代，TASK_20261201_374）判定见下文。初步读数：抗滑奖励与更窄跟踪核都把 B5 的滑移从 37 cm 压到 13–18 cm、B3 到 11–15 cm（E9c 的 B3 已过门），**B10（转向 45°）的 44–45 cm 滑移在全部 6 次合一训练中稳定复现**，与奖励权重 / 跟踪核无关——它不是随机噪声，而是该片段上的系统性跟踪失败（走专用模型在选中 checkpoint 上 B10 为 5.8 / 8.1 cm，能过）。
