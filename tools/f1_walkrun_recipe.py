@@ -174,6 +174,8 @@ def main() -> None:
     ap.add_argument("--loaded_only", action="store_true",
                     help="flatten only the LOADED phase of each stance run (first 15 % / last 25 % of the run stay untouched, "
                          "short ramps), i.e. the same window door 7 measures in --gate7_mode loaded; implies --flatten_pad 0")
+    ap.add_argument("--loaded_head_frac", type=float, default=0.15, help="--loaded_only: heel-strike fraction kept untouched at stance start (same as door 7)")
+    ap.add_argument("--loaded_tail_frac", type=float, default=0.25, help="--loaded_only: roll-off fraction kept untouched at stance end (same as door 7)")
     ap.add_argument("--smooth", type=int, default=9)
     ap.add_argument("--max_corr", type=float, default=0.7)
     ap.add_argument("--elbow_max_deg", type=float, default=108.0)
@@ -413,7 +415,7 @@ def main() -> None:
                         # loaded phase only (door 7 --gate7_mode loaded): the heel-strike / toe-off roll at the
                         # run edges is kept as retargeted; weight ramps over min(ramp, 10 %) frames
                         n = k - i
-                        lo, hi = i + int(round(0.15 * n)), k - int(round(0.25 * n))
+                        lo, hi = i + int(round(args.loaded_head_frac * n)), k - int(round(args.loaded_tail_frac * n))
                         if hi > lo:
                             r = max(1, min(args.ramp, n // 10))
                             seg = np.ones(hi - lo)

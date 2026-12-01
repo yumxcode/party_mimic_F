@@ -33,13 +33,15 @@ def main():
     ap.add_argument("--thr_p", type=float, default=10.0)
     ap.add_argument("--thr_r", type=float, default=8.0)
     ap.add_argument("--fac", type=float, default=0.3)
+    ap.add_argument("--head", type=float, default=0.15)
+    ap.add_argument("--tail", type=float, default=0.25)
     ap.add_argument("--loaded_only", action="store_true", help="pass --loaded_only to the recipe (compress only the loaded phase)")
     ap.add_argument("--suffix", default="roll10")
     args = ap.parse_args()
     flags = ["--widen_deg", "9", "--smooth", "11", "--plant_flight", "bridge_final",
              "--pitch_thr_deg", str(args.thr_p), "--roll_thr_deg", str(args.thr_r), "--factor", str(args.fac), "--flatten_pad", "0"]
     if args.loaded_only:
-        flags.append("--loaded_only")
+        flags += ["--loaded_only", "--loaded_head_frac", str(args.head), "--loaded_tail_frac", str(args.tail)]
     cands = {}
     for f in glob.glob(str(REPO / "work/umr_pm/**/*.npz"), recursive=True) + glob.glob(str(REPO / "work/gmr_seg/lafan1_run/*.npz")):
         st = Path(f).stem
