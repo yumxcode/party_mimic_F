@@ -1,0 +1,28 @@
+{
+  "cmd": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-u",
+    "-m",
+    "partymimic.train",
+    "--robot",
+    "f1",
+    "--log_dir",
+    "logs/f1_all_wd_pm8ee_s0",
+    "--seed",
+    "0",
+    "--iterations",
+    "12000",
+    "--num_envs",
+    "4096",
+    "--motion_dir",
+    "data/motions/f1_all_wd",
+    "--ckpt_minutes",
+    "20.0"
+  ],
+  "pm_ref": "main",
+  "pm_head": "08979361955af3acf5577338e40cc05f2088eb61",
+  "PM_F1_EAGER_COLLECT": "0"
+}
