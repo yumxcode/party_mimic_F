@@ -162,7 +162,7 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   With accounts 90/91: E10 (pinned 8ee9894) selected ckpt 8000 -> dance 4/4, walk 1/6 (native 098 consistent); **E11a
   `--hist 20` (TASK_20261202_053, selected ckpt 10000, pinned 8ee9894) -> dance 4/4, walk 2/6 — the 45° turn clip passes all
   gates for the first time in a unified model (W6 6.4 cm). Final walk + dance candidate: `f1_all_wd_h20_s0`.** Remaining gaps:
-  B3 cadence-counting artifact (W7 1.25), B5 slip 17.7 cm, held-out slow walk (slip/flatness/cadence), held-out turn W6.
+  B3 cadence-counting artifact (W7 ratio 1.36), B5 slip 17.7 cm, held-out slow walk (slip/flatness/cadence), held-out turn W6.
   Videos `videos/f1_all_wd_h20_sel10k_compare_{walk,dance}.mp4`.
 
 ## Dance line status (2026-11-28)
