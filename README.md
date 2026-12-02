@@ -155,7 +155,15 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   24k iterations (374, selected ckpt 16000), upstream pin 8ee9894 (393, after fixing a silent shallow-clone checkout that had put
   E8/E9 on the moved main 0897936) and a 244 replicate (387) all give dance 4/4 + walk 1/6; the B10 turn slip (44-46 cm) is a
   systematic skipped in-place step of the unified policies (walk-only policies pass it). The gradmotion account pool was emptied
-  on 2026-12-02, so the E10/E8r checkpoint selections and further trainings could not run.
+  on 2026-12-02, so the E10/E8r checkpoint selections and further trainings could not run at that point.
+* **Reference version v6 + observation-history lever (2026-12-02, report §10.12)**: the slow-walk held-out reference was
+  rebuilt with the stance foot-lock IK (nine gates pass, W6 ref 0.25/0.45 cm) and registered as rev v6; the turn held-out
+  reference cannot be rebuilt within the nine gates (its W6 p90 33.6 cm is accepted as unreachable by user decision).
+  With accounts 90/91: E10 (pinned 8ee9894) selected ckpt 8000 -> dance 4/4, walk 1/6 (native 098 consistent); **E11a
+  `--hist 20` (TASK_20261202_053, selected ckpt 10000, pinned 8ee9894) -> dance 4/4, walk 2/6 — the 45° turn clip passes all
+  gates for the first time in a unified model (W6 6.4 cm). Final walk + dance candidate: `f1_all_wd_h20_s0`.** Remaining gaps:
+  B3 cadence-counting artifact (W7 1.25), B5 slip 17.7 cm, held-out slow walk (slip/flatness/cadence), held-out turn W6.
+  Videos `videos/f1_all_wd_h20_sel10k_compare_{walk,dance}.mp4`.
 
 ## Dance line status (2026-11-28)
 
