@@ -1,0 +1,32 @@
+{
+  "cmd": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-u",
+    "-m",
+    "partymimic.train",
+    "--robot",
+    "f1",
+    "--log_dir",
+    "logs/f1_all_wd_h20ss25_s0",
+    "--seed",
+    "0",
+    "--iterations",
+    "12000",
+    "--num_envs",
+    "4096",
+    "--motion_dir",
+    "data/motions/f1_all_wd",
+    "--hist",
+    "20",
+    "--std_scale",
+    "0.25",
+    "--ckpt_minutes",
+    "20.0"
+  ],
+  "pm_ref": "main",
+  "pm_head": "8ee98945a36b4c4bd4288ba686989ec2029b3112",
+  "PM_F1_EAGER_COLLECT": "0"
+}

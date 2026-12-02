@@ -163,7 +163,10 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   `--hist 20` (TASK_20261202_053, selected ckpt 10000, pinned 8ee9894) -> dance 4/4, walk 2/6 — the 45° turn clip passes all
   gates for the first time in a unified model (W6 6.4 cm). Final walk + dance candidate: `f1_all_wd_h20_s0`.** Remaining gaps:
   B3 cadence-counting artifact (W7 ratio 1.36), B5 slip 17.7 cm, held-out slow walk (slip/flatness/cadence), held-out turn W6.
-  Videos `videos/f1_all_wd_h20_sel10k_compare_{walk,dance}.mp4`.
+  Videos `videos/f1_all_wd_h20_sel10k_compare_{walk,dance}.mp4`. Follow-ups E11b (`--hist 20 --std_scale 0.25`, TASK_20261202_397:
+  dance 4/4, walk 2/6, same count with the pass set shuffled) and E11c (`--goal_frames 20`, TASK_20261202_398: dance 4/4, walk 1/6) were
+  both falsified -> the final walk + dance candidate stays `f1_all_wd_h20_s0`. Sim2real checkpoints of the three video policies
+  (`f1_all_e6b_s0`, `f1_all_s0`, `f1_dance_v6b_s0`) are in `deliver/sim2real_policies/`.
 
 ## Dance line status (2026-11-28)
 
