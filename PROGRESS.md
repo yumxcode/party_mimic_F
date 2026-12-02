@@ -101,3 +101,5 @@ checkpoint 路径（交付）：`gm task model list --task-id TASK_20261128_111`
 - 本机 raw.githubusercontent.com 偶发失败，用 GitHub API（blob base64）取文件。
 
 **12-02（用户修订 12/13）sim2real 策略导出**：`deliver/sim2real_policies/` 只含三组对比视频所用策略的 checkpoint——`f1_all_e6b_s0/f1_all_e6b_s0_ckpt_008000.pt`（TASK_20261130_339）、`f1_all_s0/f1_all_s0_ckpt_008000.pt`（TASK_20261130_129，即 f1_all_compare 视频）、`f1_dance_v6b_s0/f1_dance_v6b_s0_last.pt.part-00…03`（TASK_20261128_111，合并 md5 eb678684…）+ README；经 REST API 推送（远端 504f5c6，逐文件 blob SHA 与本地一致）。每段 ONNX 仍在本机 eval/ 与 backup/（不入 git）。
+
+**12-02 最终（用户修订 14「接受」）**：行走 + 舞蹈通用跟踪器最终交付 = `f1_all_wd_h20_s0`（E11a，TASK_20261202_053，选中 ckpt 10000）：舞蹈 A1–A5 4/4、行走 W1–W9 2/6（B3 W7 1.36、B5 W6 17.7 cm、留出慢走 W4/W6/W7、留出转向 W6 不可达，均如实列于报告 §10.13）。任务结束；git 传输修好后 `git fetch origin && git reset --hard origin/main` 对齐远端。
