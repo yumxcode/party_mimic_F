@@ -99,3 +99,5 @@ checkpoint 路径（交付）：`gm task model list --task-id TASK_20261128_111`
 
 - gradmotion：`gm task logs` 只回最后 200 KB（容器完整日志在 `task info` 的 `argoLogDownloadUrl`）；启动脚本含 `% & =` 会被清空（用 base64）；download.pytorch.org 晚间可能停滞（bootstrap 已有阿里云镜像回退）；github.com 克隆偶发 GnuTLS 错误（已加重试）；余额接口连续调用会误报 401。
 - 本机 raw.githubusercontent.com 偶发失败，用 GitHub API（blob base64）取文件。
+
+**12-02（用户修订 12/13）sim2real 策略导出**：`deliver/sim2real_policies/` 只含三组对比视频所用策略的 checkpoint——`f1_all_e6b_s0/f1_all_e6b_s0_ckpt_008000.pt`（TASK_20261130_339）、`f1_all_s0/f1_all_s0_ckpt_008000.pt`（TASK_20261130_129，即 f1_all_compare 视频）、`f1_dance_v6b_s0/f1_dance_v6b_s0_last.pt.part-00…03`（TASK_20261128_111，合并 md5 eb678684…）+ README；经 REST API 推送（远端 504f5c6，逐文件 blob SHA 与本地一致）。每段 ONNX 仍在本机 eval/ 与 backup/（不入 git）。
