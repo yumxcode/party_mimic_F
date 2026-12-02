@@ -67,7 +67,7 @@ def main() -> None:
     jid = [model.joint(n).id for n in names]
     qadr = np.array([model.jnt_qposadr[j] for j in jid])
     dadr = np.array([model.jnt_dofadr[j] for j in jid])
-    out0 = sess.run(None, {"obs_history": np.zeros((1, 10, hist.shape[-1]), np.float32), "time_step": np.zeros((1, 1), np.float32)})
+    out0 = sess.run(None, {"obs_history": np.zeros((1, hist.shape[1], hist.shape[-1]), np.float32), "time_step": np.zeros((1, 1), np.float32)})
     a0, jq, qd, bp, bq, bv, bw, nq = out0
     jq, qd, bp, bq, bv, bw = jq[0], qd[0], bp[0], bq[0], bv[0], bw[0]
     mujoco.mj_resetData(model, data)
