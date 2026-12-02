@@ -191,6 +191,9 @@ def main() -> None:
     ap.add_argument("--lock_iters", type=int, default=6)
     ap.add_argument("--lock_damp", type=float, default=0.05, help="DLS damping (rad)")
     ap.add_argument("--lock_smooth", type=int, default=3)
+    ap.add_argument("--lock_tol", type=float, default=0.0,
+                    help="deadband for --lock: the IK only corrects sole-centre drift beyond this many metres (0 = lock exactly; "
+                         "a few cm keeps a pivot/turn foot free while bounding the stance drift)")
     ap.add_argument("--no_plant", dest="plant", action="store_false", help="disable the per-frame root grounding")
     ap.add_argument("--plant_h", type=float, default=0.06, help="a foot within this height of the floor counts as near (m)")
     ap.add_argument("--plant_smooth", type=int, default=5)
@@ -367,8 +370,14 @@ def main() -> None:
                     d = fk.fwd(pos[t], quat[t], jt)
                     p = sole_centre_xy(d, s)
                     e = wlock[s][t] * (lock_xy[s][t] - p[:2])
-                    if np.linalg.norm(e) < 1e-4:
+                    en = float(np.linalg.norm(e))
+                    if en < 1e-4:
                         break
+                    if args.lock_tol > 0:
+                        # deadband: only the part of the drift beyond the tolerance is corrected (keeps pivots free)
+                        if en <= args.lock_tol:
+                            break
+                        e = e * (1.0 - args.lock_tol / en)
                     mujoco.mj_jac(fk.m, d, jacp, None, p, fk.bid[s])
                     Jq = jacp[:2, dofadr[s]]  # 2 x 6
                     lam = args.lock_damp ** 2

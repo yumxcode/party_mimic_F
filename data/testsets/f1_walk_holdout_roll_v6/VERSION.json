@@ -1,0 +1,24 @@
+{
+ "LAFAN_slow_walk1_s2_weichai_f1_29": {
+  "recipe": "roll10 (widen 9, plant bridge_final, pitch>10/roll>8 x0.3, pad 0) + stance foot-lock IK (--lock --lock_iters 12 --lock_damp 0.02)",
+  "gates": "nine gates pass (loaded door 7 flatness 100/100)",
+  "w6_ref_cm": {
+   "p50": 0.25,
+   "p90": 0.45
+  },
+  "cadence_steps_per_s": 0.56,
+  "roll_excursion_deg": 8.62,
+  "previous_ref_w6_cm": {
+   "p50": 6.29,
+   "p90": 18.59
+  }
+ },
+ "Male2_B9_turn_left_90_weichai_f1_29": {
+  "recipe": "unchanged roll10 reference (re-retarget with the stance foot-lock IK rejected: 7 variants fail joint_velocities and stance_openness ds-gap 1.11 < 1.15, cadence 1.09 -> 0.79)",
+  "gates": "nine gates pass (loaded door 7 flatness 100/100)",
+  "w6_ref_cm": {
+   "p50": 3.43,
+   "p90": 33.6
+  }
+ }
+}

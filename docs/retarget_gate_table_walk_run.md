@@ -200,3 +200,14 @@
 | `lafan1_locomotion/LAFAN_run_fast_s4_weichai_f1_29.npz` | gates:vel,speed v_mean 2.32 p95 2.70 | 2.32 | 2.70 |
 | `lafan1_locomotion/LAFAN_slow_arc_left_s3_weichai_f1_29.npz` | gates:vel,height,flatness,stance | 0.20 | 0.35 |
 | `lafan1_locomotion/LAFAN_slow_arc_right_s3_weichai_f1_29.npz` | gates:self | 0.17 | 0.29 |
+
+## 留出参考过门记录（补记，2026-12-02，修订 v6）
+
+| 留出片段 | 参考版本 | 配方 | 九门（`--gate7_mode loaded --pitch_lim 15 --roll_lim 10`，smf 8） | W6 参考 p50 / p90（cm） | 步频（步/s） | 滚动极差（°） |
+|---|---|---|---|---|---|---|
+| `LAFAN_slow_walk1_s2_weichai_f1_29` | v5（`f1_walk_holdout_roll`） | roll10 | 全过（门 7 100/100） | 6.3 / 18.6 | 0.50 | 12.2 |
+| `LAFAN_slow_walk1_s2_weichai_f1_29` | **v6（`f1_walk_holdout_roll_v6`）** | roll10 + 支撑期脚锁 IK（`--lock --lock_iters 12 --lock_damp 0.02`） | 全过（门 7 100/100） | **0.25 / 0.45** | 0.56 | 8.6 |
+| `Male2_B9_turn_left_90_weichai_f1_29` | v5（`f1_walk_holdout_roll`） | roll10 | 全过（门 7 100/100） | 3.4 / 33.6 | 1.09 | 12.3 |
+| `Male2_B9_turn_left_90_weichai_f1_29` | 脚锁重建（7 变体） | roll10 + 脚锁 IK（iters 3–12 / damp 0.02–0.1 / ramp 3–10 / 死带 0–6 cm） | **不过**：joint_velocities、stance_openness（ds gap 1.11 < 1.15） | 0.4–1.6 / 0.8–7.4 | 0.79 | 24–34 |
+
+结论：慢走留出参考重建可行并登记为 v6；转向留出参考在保持九门的前提下无法把 W6 参考值压到门内，按用户决定维持 v5 参考并接受该段 W6 p90 不可达。
