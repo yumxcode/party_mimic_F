@@ -167,6 +167,9 @@ simulator (`scripts/f1_native_eval.py`, `tools/f1_native_compare.py`) agrees wit
   dance 4/4, walk 2/6, same count with the pass set shuffled) and E11c (`--goal_frames 20`, TASK_20261202_398: dance 4/4, walk 1/6) were
   both falsified -> the final walk + dance candidate stays `f1_all_wd_h20_s0`. Sim2real checkpoints of the three video policies
   (`f1_all_e6b_s0`, `f1_all_s0`, `f1_dance_v6b_s0`) are in `deliver/sim2real_policies/`.
+* **Final deliverable (user accepted, 2026-12-02, report §10.13)**: walk + dance unified tracker `f1_all_wd_h20_s0`
+  (TASK_20261202_053, selected ckpt 10000) — dance A1-A5 4/4, walk W1-W9 2/6; the four unpassed walk items are listed
+  as unpassed (B3 cadence ratio 1.36, B5 slip 17.7 cm, held-out slow walk, held-out turn W6 unreachable by its reference).
 
 ## Dance line status (2026-11-28)
 
