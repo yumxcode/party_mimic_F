@@ -211,6 +211,7 @@ class ReferenceManager:
         self.frames_info = []
         self.last_frame = None
         self.need_offset = False
+        self.hold_until = -1
 
     def add_events(self, events):
         self.events = sorted(events, key=lambda e: e["f"])
@@ -219,18 +220,31 @@ class ReferenceManager:
     def _switch_to_clip(self, ev):
         p_cur, quat_cur, q_cur, _ = self.last_frame
         self.clip = ClipSource.from_file(f"{ev['dir']}/{ev['play']}.npz", hold=ev.get("hold", True))
-        self.clip.anchor_to(p_cur, quat_cur, ev.get("entry", 0))
+        entry = ev.get("entry", 0)
+        if entry == "best":  # the clip frame closest to the current pose (mean joint distance), at least 1 s before the end
+            dist = np.abs(self.clip.j0[: max(len(self.clip.j0) - 50, 1)] - q_cur[None]).mean(1)
+            entry = int(np.argmin(dist))
+        self.clip.anchor_to(p_cur, quat_cur, entry)
+        if ev.get("blend"):
+            self.inert.w = 4.74 / float(ev["blend"])
         self.need_offset = True
-        self.log.append({"f": self.n, "event": "play", "clip": ev["play"], "entry": self.clip.entry})
+        self.log.append({"f": self.n, "event": "play", "clip": ev["play"], "entry": self.clip.entry, "entry_pose_dist_rad": float(np.abs(self.clip.j0[self.clip.entry] - q_cur).mean())})
 
     def _release(self, ev):
-        if self.clip is None:
-            return
+        """back to the generator. ``settle`` (s): stand still (zero command, stand mode) for that long before the
+        pending command applies, so the robot first recovers a standing pose and then starts walking."""
         p, quat, q, _ = self.last_frame
         self.clip = None
+        if ev.get("settle"):
+            self.gen.filter.set([0.0, 0.0, 0.0], "stand")
+            self.hold_until = self.n + int(round(float(ev["settle"]) / DT))
+            self.log.append({"f": self.n, "event": "release", "settle_s": ev["settle"]})
+        else:
+            self.log.append({"f": self.n, "event": "release"})
         self.gen.reset_pose(p, quat, q_ref=q)
+        if ev.get("blend"):
+            self.inert.w = 4.74 / float(ev["blend"])
         self.need_offset = True
-        self.log.append({"f": self.n, "event": "release"})
 
     def _apply_inertialization(self, p_new, quat_new, q_new):
         """offset = last pose - new pose (joints, height, tilt); added back with decay so frame n equals the last pose."""
@@ -248,6 +262,12 @@ class ReferenceManager:
     def _produce(self):
         while self.pending and self.pending[0]["f"] <= self.n:
             ev = self.pending.pop(0)
+            if "cmd" in ev and self.hold_until > ev["f"]:
+                ev = dict(ev)  # command asked during the settle: apply it when the settle ends
+                ev["f"] = self.hold_until
+                self.pending.insert(0, ev)
+                self.pending.sort(key=lambda e: e["f"])
+                continue
             if "cmd" in ev:
                 self.gen.filter.set(ev["cmd"], ev.get("mode", "auto"))
             if "play" in ev:

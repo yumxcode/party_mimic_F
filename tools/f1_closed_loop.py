@@ -194,6 +194,7 @@ def main():
     cmd_t = np.array([fr.get("cmd_target", [np.nan] * 3) for fr in info])
     src = np.array([fr["src"] for fr in info])
     joint_err = np.abs(out["q"] - out["ref_q"]).max(1)
+    joint_err_mean = np.abs(out["q"] - out["ref_q"]).mean(1)
     # A2-style local body error: tracked bodies of the reference by MuJoCo FK, robot and reference each in their
     # own pelvis heading frame
     from f1_sim2sim import fk_body_pos
@@ -234,18 +235,24 @@ def main():
         seg.update({"joint_err_mean_rad": float(joint_err[fa:fb].mean()), "joint_err_p95_rad": float(np.percentile(joint_err[fa:fb], 95)),
                     "local_body_err_mean_m": float(local_err[fa:fb].mean()), "max_tilt_rad": float(out["tilt"][fa:fb].max())})
         res["segments"].append(seg)
+    # switch time: the per-frame MEAN joint error (over the 29 joints) falls back to the pre-switch level + 0.05 rad
+    # for >= 0.2 s (the tracker's steady error is reference dependent: dance ~0.03, generated walk ~0.1 rad)
     for e in mgr.log:
         if e["event"] in ("play", "release"):
             fa = e["f"]
             fb = min(fa + 50, n)
-            e_j = joint_err[fa:fb]
+            pre = float(joint_err_mean[max(fa - 50, 0):fa].mean())
+            e_m = joint_err_mean[fa:fb]
             settle = None
-            for i in range(len(e_j)):
-                if (e_j[i:] < 0.15).all() and len(e_j) - i >= 10:
-                    settle = i * DT
+            for i in range(len(e_m)):
+                if (e_m[i:] < pre + 0.05).all() and len(e_m) - i >= 10:
+                    settle = round(i * DT, 2)
                     break
-            res["switches"].append({"f": fa, "t": fa * DT, "event": e["event"], "clip": e.get("clip"), "joint_err_max_rad": float(e_j.max()),
-                                    "settle_time_s": settle, "max_tilt_rad": float(out["tilt"][fa:fb].max()), "fell": fell_at is not None and fa <= fell_at <= fb})
+            res["switches"].append({"f": fa, "t": fa * DT, "event": e["event"], "clip": e.get("clip"), "entry": e.get("entry"),
+                                    "entry_pose_dist_rad": e.get("entry_pose_dist_rad"), "pre_mean_joint_err_rad": round(pre, 4),
+                                    "joint_err_max_rad": float(joint_err[fa:fb].max()), "mean_joint_err_max_rad": float(e_m.max()),
+                                    "settle_time_s": settle, "max_tilt_rad": float(out["tilt"][fa:fb].max()),
+                                    "fell": fell_at is not None and fa <= fell_at <= fb})
     res["final_frames_ok"] = fell_at is None or fell_at >= n - 1
     print(json.dumps({k: v for k, v in res.items() if k not in ("segments", "switches", "events")}, indent=1))
     for s_ in res["segments"]:
@@ -254,7 +261,7 @@ def main():
         print("SW ", json.dumps(s_))
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     np.savez(args.out, **out, frames=np.arange(n), joint_names=np.array(names), body_names=np.array(tracked), src=src, cmd=cmd, cmd_target=cmd_t,
-             v_robot=vs_robot, v_ref=vs_ref, joint_err=joint_err, local_body_err=local_err)
+             v_robot=vs_robot, v_ref=vs_ref, joint_err=joint_err, joint_err_mean=joint_err_mean, local_body_err=local_err)
     Path(args.json).parent.mkdir(parents=True, exist_ok=True)
     Path(args.json).write_text(json.dumps(res, indent=1))
 
