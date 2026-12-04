@@ -44,17 +44,21 @@ WALK_NAME_HINTS = ("side", "arc", "sidestep", "diagonal", "walk", "pause_restart
 RUN_GROUPS = {"accad_running", "accad_male2_running", "accad_female1_running", "cmu_run"}
 RUN_NAME_HINTS = ("run", "jog", "sprint")
 EXCLUDE_HINTS = ("sway", "pivot", "martial", "stand_weichai", "getting_up", "kick", "dance", "recovery", "A1_", "A2_")
+# UMR e4ea1c0 additions (cmd-generator library): CMU / HDM05 full walking trials, CMU slow walking; LAFAN1 run
+# windows and ACCAD run turns / direction changes
+EXTRA_WALK_GROUPS: set[str] = set()
+EXTRA_RUN_GROUPS: set[str] = set()
 
 
 def categorize(rel: str) -> str:
     group = rel.split("/")[0]
     name = Path(rel).stem.lower()
-    is_run = any(h in name for h in RUN_NAME_HINTS) or group in RUN_GROUPS   # run / jog / sprint
+    is_run = any(h in name for h in RUN_NAME_HINTS) or group in RUN_GROUPS or group in EXTRA_RUN_GROUPS   # run / jog / sprint
     if not is_run and any(h in name for h in EXCLUDE_HINTS):
         return "exclude"
     if is_run:
         return "run"
-    if group in WALK_GROUPS:
+    if group in WALK_GROUPS or group in EXTRA_WALK_GROUPS:
         return "walk"
     if any(h in name for h in WALK_NAME_HINTS):
         return "walk"
@@ -207,9 +211,15 @@ def main() -> None:
     ap.add_argument("--gate7_mode", choices=("stance", "loaded"), default="stance", help="gate 7 flatness phase (plan rev v4: loaded with --pitch_lim 15 --roll_lim 10)")
     ap.add_argument("--pitch_lim", type=float, default=10.0)
     ap.add_argument("--roll_lim", type=float, default=8.0)
+    ap.add_argument("--walk_groups", default="", help="comma list of extra source groups categorised as walk")
+    ap.add_argument("--run_groups", default="", help="comma list of extra source groups categorised as run")
+    ap.add_argument("--lib_suffix", default="", help="write f1_walk<suffix> / f1_run<suffix> (keeps the tracker's libraries intact)")
+    ap.add_argument("--rejected_json", default=str(REPO / "work/walk_run_rejected.json"))
     args = ap.parse_args()
     global CLI_ARGS
     CLI_ARGS = {k: getattr(args, k) for k in ("gate7_mode", "pitch_lim", "roll_lim")}
+    EXTRA_WALK_GROUPS.update(g for g in args.walk_groups.split(",") if g)
+    EXTRA_RUN_GROUPS.update(g for g in args.run_groups.split(",") if g)
 
     model = W.build_model()
     data = mujoco.MjData(model)
@@ -273,9 +283,9 @@ def main() -> None:
             segs.sort(key=lambda s: s[0])
         name = stem
         if name in holdout:
-            dest_dir = args.test_root / f"f1_{cat}_holdout"
+            dest_dir = args.test_root / f"f1_{cat}_holdout{args.lib_suffix}"
         else:
-            dest_dir = args.out_root / f"f1_{cat}"
+            dest_dir = args.out_root / f"f1_{cat}{args.lib_suffix}"
         dest_dir.mkdir(parents=True, exist_ok=True)
         if not segs:
             rejected.append({"clip": rel, "reason": "gates:" + ",".join(failed), "v_mean": v_mean, "v_p95": v_p95})
@@ -294,13 +304,13 @@ def main() -> None:
                 libs[cat].append(rec)
             print(f"[{cat}] {out_name} [{a},{b}) {rec['duration_s']:.1f}s v={rec['v_mean']:.2f} {'whole' if rec['whole_clip'] else 'window'} waivers={len(ww)}", flush=True)
     for cat, recs in libs.items():
-        out_dir = args.out_root / f"f1_{cat}"
+        out_dir = args.out_root / f"f1_{cat}{args.lib_suffix}"
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "manifest.json").write_text(json.dumps(recs, indent=1, ensure_ascii=False))
         tot = sum(r["duration_s"] for r in recs)
         print(f"{cat}: {len(recs)} clips, {tot:.1f}s, v_mean range {min(r['v_mean'] for r in recs):.2f}-{max(r['v_mean'] for r in recs):.2f}" if recs else f"{cat}: 0")
-    (REPO / "work/walk_run_rejected.json").write_text(json.dumps(rejected, indent=1, ensure_ascii=False))
-    print(f"rejected {len(rejected)} -> work/walk_run_rejected.json")
+    Path(args.rejected_json).write_text(json.dumps(rejected, indent=1, ensure_ascii=False))
+    print(f"rejected {len(rejected)} -> {args.rejected_json}")
 
 
 if __name__ == "__main__":
