@@ -44,7 +44,7 @@ def probe(python: str) -> tuple[bool, str, list]:
         "    cuda = torch.cuda.is_available()\n"
         "except Exception:\n"
         "    miss.append('torch'); cuda = False\n"
-        "print('MISSING', miss, 'CUDA', cuda, 'PY', sys.version.split()[0])\n"
+        "print('MISSING', miss, 'CUDA', cuda, 'PY', sys.version.split()[0], 'EXE', sys.executable, 'PREFIX', sys.prefix)\n"
     )
     try:
         p = subprocess.run([python, "-c", code], capture_output=True, text=True)
@@ -68,12 +68,19 @@ def ensure_env(log):
     has_torch_cuda = "CUDA True" in line
     env = dict(os.environ, UV_HTTP_TIMEOUT="600")
     if has_torch_cuda:
-        # install the missing modules into the image python itself (user site; no venv: a uv venv with
-        # --system-site-packages does not see this image's packages -- TASK_20261204_196)
+        # install the missing modules into the image python's own environment: the image python3 is a virtualenv with
+        # torch (TASK_20261204_214: 'pip install --user' is refused inside a virtualenv, 'uv pip install --system'
+        # by PEP 668); plain pip into that env first, then uv on the same interpreter
+        import re
+
+        exe = (re.search(r"EXE (\S+)", line) or [None, base])[1]
         pkgs = [m for m in missing if m != "torch"]
-        r = boot.run([base, "-m", "pip", "install", "--user", "-q", *pkgs, "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, check=False, timeout=1800)
+        r = boot.run([exe, "-m", "pip", "install", "-q", *pkgs, "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, check=False, timeout=1800)
         if r.returncode != 0:
-            boot.run(["uv", "pip", "install", "--system", "--python", base, *pkgs, "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, timeout=1800)
+            r = boot.run(["uv", "pip", "install", "--python", exe, *pkgs, "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, check=False, timeout=1800)
+        if r.returncode != 0:
+            r = boot.run([exe, "-m", "pip", "install", "--break-system-packages", "-q", *pkgs, "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, check=False, timeout=1800)
+        base = exe
         ok, line, missing = probe(base)
         log.append(f"probe {base} after install: {line}")
         if ok or (os.environ.get("LOCOGEN_ALLOW_CPU") and not missing):
