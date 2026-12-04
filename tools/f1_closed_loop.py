@@ -64,7 +64,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--policy", required=True, help="external-goal ONNX of the tracker")
     ap.add_argument("--generator", default=None, help="LocoGen ONNX (omit for a clip-only timeline)")
-    ap.add_argument("--generator_mode", default="locogen", choices=("locogen", "cliploop"), help="cliploop: time-scaled real-clip source (tools/f1_cliploop_source.py)")
+    ap.add_argument("--generator_mode", default="locogen", choices=("locogen", "cliploop", "hybrid"),
+                    help="cliploop: time-scaled real-clip source; hybrid: ClipLoop for forward walk >= 1.0 m/s and run, LocoGen otherwise")
+    ap.add_argument("--hybrid_walk_min", type=float, default=1.0)
+    ap.add_argument("--cliploop_seen", default="data/motions/f1_walk,data/motions/f1_run_e1g", help="ClipLoop candidates limited to these (tracker training) libraries; 'none' = all")
     ap.add_argument("--cliploop_libs", default="walk=data/motions/f1_walk,data/motions/f1_walk_cmd run=data/motions/f1_run_e1g,data/motions/f1_run_cmd")
     ap.add_argument("--timeline", required=True)
     ap.add_argument("--out", required=True)
@@ -111,11 +114,15 @@ def main():
     ctrl_adr = np.array([model.actuator(f"motor_{n}").id for n in names])
     obs_dim = len(names) * 2 + 3 + 3 + len(names) + 6
 
-    if args.generator_mode == "cliploop":
-        import f1_cliploop_source as CL
+    import f1_cliploop_source as CL
 
-        libs = dict(spec.split("=", 1) for spec in args.cliploop_libs.split())
-        gen = CL.ClipLoopSource(libs, index_cache=str(REPO / "work/cliploop_index.json"))
+    libs = dict(spec.split("=", 1) for spec in args.cliploop_libs.split())
+    seen = None if args.cliploop_seen == "none" else ([d for d in args.cliploop_seen.split(",") if d] or None)
+    if args.generator_mode == "cliploop":
+        gen = CL.ClipLoopSource(libs, index_cache=str(REPO / "work/cliploop_index.json"), candidate_dirs=seen)
+    elif args.generator_mode == "hybrid":
+        gen = CL.HybridSource(CS.LocoGenSource(LG.LocoGenRuntime(args.generator), root_vel=args.root_vel),
+                              CL.ClipLoopSource(libs, index_cache=str(REPO / "work/cliploop_index.json"), candidate_dirs=seen), walk_min=args.hybrid_walk_min)
     else:
         gen = CS.LocoGenSource(LG.LocoGenRuntime(args.generator), root_vel=args.root_vel) if args.generator else None
     mgr = CS.ReferenceManager(gen, K=K, T_blend=args.T_blend)
@@ -189,6 +196,9 @@ def main():
     t_loop = time.perf_counter() - t_loop0
     out = {k: np.array(v) for k, v in rec.items()}
     info = mgr.frames_info[:n]
+    clip_i = np.array([fr.get("clip_i", -1) for fr in info])
+    clip_name = np.array([str(fr.get("clip", "")) for fr in info])
+    clip_scale = np.array([float(fr.get("scale", 0.0) or 0.0) for fr in info])
 
     # ---- metrics ----
     R_robot = np.array([quat_to_mat(q) for q in out["root_quat"]])
@@ -254,6 +264,9 @@ def main():
                             "robot_vel_mean": vs_robot[a0:fb][ok].mean(0).round(3).tolist(),
                             "ref_err_mean": np.abs(err_f).mean(0).round(4).tolist(),
                             "modes": sorted(set(info[i].get("mode", "") for i in range(fa, fb)))})
+        seg["clips"] = sorted(set(clip_name[fa:fb]) - {""})
+        if (clip_scale[fa:fb] > 0).any():
+            seg["scale_mean"] = round(float(clip_scale[fa:fb][clip_scale[fa:fb] > 0].mean()), 3)
         seg.update({"joint_err_mean_rad": float(joint_err_mean[fa:fb].mean()), "joint_err_frame_max_mean_rad": float(joint_err[fa:fb].mean()),
                     "joint_err_p95_rad": float(np.percentile(joint_err[fa:fb], 95)),
                     "local_body_err_mean_m": float(local_err[fa:fb].mean()), "max_tilt_rad": float(out["tilt"][fa:fb].max())})
@@ -284,7 +297,8 @@ def main():
         print("SW ", json.dumps(s_))
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     np.savez(args.out, **out, frames=np.arange(n), joint_names=np.array(names), body_names=np.array(tracked), src=src, cmd=cmd, cmd_target=cmd_t,
-             v_robot=vs_robot, v_ref=vs_ref, joint_err=joint_err, joint_err_mean=joint_err_mean, local_body_err=local_err)
+             v_robot=vs_robot, v_ref=vs_ref, joint_err=joint_err, joint_err_mean=joint_err_mean, local_body_err=local_err,
+             clip_i=clip_i, clip_name=clip_name, clip_scale=clip_scale)
     Path(args.json).parent.mkdir(parents=True, exist_ok=True)
     Path(args.json).write_text(json.dumps(res, indent=1))
 

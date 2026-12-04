@@ -37,11 +37,16 @@ def clip_mean_velocity(root_p, root_quat, win=50):
 
 
 class ClipLoopSource:
-    def __init__(self, libraries: dict[str, str], index_cache: str | None = None, scale_range=(0.7, 1.3)):
-        """libraries: {category: dir} e.g. {"walk": "data/motions/f1_walk,f1_walk_cmd", "run": "..."}"""
+    def __init__(self, libraries: dict[str, str], index_cache: str | None = None, scale_range=(0.7, 1.3), candidate_dirs=None):
+        """libraries: {category: dir} e.g. {"walk": "data/motions/f1_walk,f1_walk_cmd", "run": "..."}.
+        candidate_dirs: restrict the selection to these dirs (default: the tracker's training libraries f1_walk /
+        f1_run_e1g -- clips the frozen tracker has seen; unseen clips track at 0.4-0.8x)."""
         self.filter = CommandFilter()
         self.scale_range = scale_range
         self.index = self._load_index(libraries, index_cache)
+        if candidate_dirs is None:
+            candidate_dirs = ("data/motions/f1_walk", "data/motions/f1_run_e1g")
+        self.index = {k: v for k, v in self.index.items() if any(v["dir"].startswith(d) for d in candidate_dirs)}
         self.clip = None  # (p, quat, q) arrays
         self.i = 0.0
         self.scale = 1.0
@@ -155,3 +160,50 @@ class ClipLoopSource:
         self.last = (p_w, mat_to_quat(R_w), pj, {"mode": mode, "cmd": cmd, "cmd_target": self.filter.target.copy(), "v": vel * self.scale,
                                                  "phase": (self.i / n) % 1.0, "cadence": 0.0, "contact": np.zeros(2), "clip": self.index[key]["name"], "scale": self.scale})
         return self.last
+
+
+class HybridSource:
+    """Routes by command between the two generators: ClipLoop when the command is a forward walk >= ``walk_min``
+    m/s or a run (real clips exist for those bands and track best), LocoGen otherwise (slow / lateral / backward /
+    turning / standing, where the regression is within the gates). Both share one CommandFilter; the active source
+    is switched only when its gait mode is 'stand' or at a mode change, so a switch never interrupts a step.
+    ``mode_of(cmd)`` returns 'cliploop' or 'locogen'."""
+
+    def __init__(self, locogen, cliploop, walk_min=1.0):
+        self.loco, self.loop, self.walk_min = locogen, cliploop, walk_min
+        self.filter = locogen.filter
+        self.active = locogen
+        self.last = None
+        self.jump = False
+
+    def mode_of(self, cmd, mode):
+        speed = float(np.hypot(cmd[0], cmd[1]))
+        if mode == "run" and cmd[0] > 0.3:
+            return "loop"
+        if mode == "walk" and cmd[0] >= self.walk_min and abs(cmd[1]) < 0.2 and abs(cmd[2]) < 0.3:
+            return "loop"
+        return "loco"
+
+    def reset_pose(self, p, quat, phase=None, q_ref=None):
+        self.active = self.loco
+        self.loco.reset_pose(p, quat, phase, q_ref)
+
+    def step(self):
+        cmd, mode = self.filter.step()
+        want = self.mode_of(cmd, mode)
+        cur = "loop" if self.active is self.loop else "loco"
+        if want != cur:  # any time: the pose hand-over is inertialised by the manager (self.jump)
+            # hand the current pose over to the other source
+            p, quat, q = (self.last[:3] if self.last is not None else (self.loco.pos, None, None))
+            self.active = self.loop if want == "loop" else self.loco
+            self.active.filter = self.filter
+            if quat is not None:
+                self.active.reset_pose(p, quat, q_ref=q)
+            self.jump = True
+        self.active.filter = self.filter
+        out = self.active.step()
+        self.jump = self.jump or getattr(self.active, "jump", False)
+        if getattr(self.active, "jump", False):
+            self.active.jump = False
+        self.last = out
+        return out

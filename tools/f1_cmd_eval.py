@@ -24,12 +24,16 @@ BASELINE = {"dance1_subject3_255_706": {"joint_err_rad": 0.0328, "local_m": 0.00
             "dance2_subject1_352_795": {"joint_err_rad": 0.0356, "local_m": 0.0095, "max_tilt_rad": 0.466}}
 
 
-def run_timeline(name, policy, generator, out_dir, root_vel, T_blend):
+def run_timeline(name, policy, generator, out_dir, root_vel, T_blend, generator_mode="locogen", cliploop_libs=None, hybrid_walk_min=1.2):
     out, js = out_dir / f"{name}.npz", out_dir / f"{name}.json"
     cmd = [sys.executable, str(REPO / "tools/f1_closed_loop.py"), "--policy", policy, "--timeline", str(REPO / f"data/testsets/cmd_timelines/{name}.json"),
-           "--out", str(out), "--json", str(js), "--root_vel", root_vel, "--T_blend", str(T_blend)]
+           "--out", str(out), "--json", str(js), "--root_vel", root_vel, "--T_blend", str(T_blend), "--generator_mode", generator_mode]
     if generator:
         cmd += ["--generator", generator]
+    if cliploop_libs:
+        cmd += ["--cliploop_libs", cliploop_libs]
+    if generator_mode == "hybrid":
+        cmd += ["--hybrid_walk_min", str(hybrid_walk_min)]
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode != 0 or not js.exists():
         return {"error": (p.stderr or p.stdout)[-1500:]}
@@ -44,7 +48,7 @@ def gate(rows, gid, item, value, lim, ok, note=""):
     rows.append({"gate": gid, "item": item, "value": value, "limit": lim, "pass": bool(ok), "note": note})
 
 
-def evaluate(results, lat_ok=True, skate=None):
+def evaluate(results, lat_ok=True, skate=None, skate_dir=None):
     rows = []
     skate = skate or {}
     r = results.get("walk_speeds", {})
@@ -55,9 +59,11 @@ def evaluate(results, lat_ok=True, skate=None):
         if s and "robot_err_mean" in s:
             v = s["robot_err_mean"][0]
             gate(rows, "V1", f"{lab}: |robot vx - cmd| mean", round(v, 4), lim, v <= lim and ok_all)
-            gate(rows, "V1", f"{lab}: |reference vx - cmd| mean (always ~0: the root is imposed) + reference stance-foot skate", round(s["ref_err_mean"][0], 4), 0.10,
-                 s["ref_err_mean"][0] <= 0.10 and (skate.get(lab, {}).get("stance_speed_mean_m_s") is None or skate[lab]["stance_speed_mean_m_s"] <= 0.30),
-                 note=f"skate {skate.get(lab, {}).get('stance_speed_mean_m_s')} m/s, slip/stance {skate.get(lab, {}).get('slip_per_stance_cm')} cm")
+            sk = skate.get(lab, {})
+            # no planted stance detected = not measurable = FAIL (a reference whose feet never plant is not a gait the tracker can follow)
+            ok_sk = sk.get("stance_speed_mean_m_s") is not None and sk["stance_speed_mean_m_s"] <= 0.30
+            gate(rows, "V1", f"{lab}: reference stance-foot skate (<= 0.30 m/s; no stance = not measurable = fail)", sk.get("stance_speed_mean_m_s"), 0.30, ok_sk,
+                 note=f"slip/stance {sk.get('slip_per_stance_cm')} cm, hip swing {sk.get('hip_pitch_swing_rad')} rad")
     s = seg(r, "side_vy0.3")
     if s and "robot_err_mean" in s:
         gate(rows, "V1", "side_vy0.3: |robot vy - cmd|", round(s["robot_err_mean"][1], 4), 0.15, s["robot_err_mean"][1] <= 0.15 and ok_all)
@@ -75,6 +81,16 @@ def evaluate(results, lat_ok=True, skate=None):
     gate(rows, "V1", "walk_speeds: max tilt", round(r.get("max_tilt_rad", 9), 3), 0.5, r.get("max_tilt_rad", 9) <= 0.5)
     # V2
     r = results.get("walk_run", {})
+    skate_run = {}
+    if skate_dir:
+        skr = skate_dir / "walk_run_skate.json"
+        subprocess.run([sys.executable, str(REPO / "tools/f1_ref_skate.py"), "--rollout", str(skate_dir / "walk_run.npz"), "--json", str(skr), "--min_len", "3"], capture_output=True, text=True)
+        if skr.exists():
+            skate_run = json.loads(skr.read_text()).get("reference_stream", {})
+    for lab in ("auto_run2.0", "explicit_run1.3", "run2.0"):
+        sk = skate_run.get(lab, {})
+        gate(rows, "V2", f"{lab}: reference stance-foot skate (run, min run 3 frames; no stance = fail)", sk.get("stance_speed_mean_m_s"), 0.30,
+             sk.get("stance_speed_mean_m_s") is not None and sk["stance_speed_mean_m_s"] <= 0.30, note=f"slip/stance {sk.get('slip_per_stance_cm')} cm")
     gate(rows, "V2", "walk_run: no fall over 46 s", r.get("success"), "no fall", r.get("success", False))
     for lab, target, tol in (("auto_run2.0", 2.0, 0.4), ("auto_walk1.0", 1.0, 0.2), ("explicit_run1.3", 1.3, 0.3), ("explicit_walk1.3", 1.3, 0.3), ("run2.0", 2.0, 0.4), ("walk0.5", 0.5, 0.2)):
         s = seg(r, lab)
@@ -138,24 +154,28 @@ def main():
     ap.add_argument("--root_vel", default="centered")
     ap.add_argument("--T_blend", type=float, default=0.6)
     ap.add_argument("--timelines", default=",".join(TIMELINES))
+    ap.add_argument("--generator_mode", default="locogen", choices=("locogen", "cliploop", "hybrid"))
+    ap.add_argument("--cliploop_libs", default="walk=data/motions/f1_walk,data/motions/f1_walk_cmd run=data/motions/f1_run_e1g,data/motions/f1_run_cmd")
+    ap.add_argument("--no_skate", action="store_true")
+    ap.add_argument("--hybrid_walk_min", type=float, default=1.2)
     a = ap.parse_args()
     out_dir = REPO / a.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     results = {}
     for name in a.timelines.split(","):
-        results[name] = run_timeline(name, a.policy, a.generator, out_dir, a.root_vel, a.T_blend)
+        results[name] = run_timeline(name, a.policy, a.generator, out_dir, a.root_vel, a.T_blend, a.generator_mode, a.cliploop_libs, a.hybrid_walk_min)
         r = results[name]
         print(f"== {name}: " + ("ERROR " + r["error"][-300:] if "error" in r else f"success={r['success']} frames={r['frames']} max_tilt={r['max_tilt_rad']:.3f}"), flush=True)
     # reference stance-foot skating of the walk_speeds stream (tools/f1_ref_skate.py)
     skate = {}
     ws = out_dir / "walk_speeds.npz"
-    if ws.exists():
+    if ws.exists() and not a.no_skate:
         sk = out_dir / "walk_speeds_skate.json"
         subprocess.run([sys.executable, str(REPO / "tools/f1_ref_skate.py"), "--rollout", str(ws), "--json", str(sk)], capture_output=True, text=True)
         if sk.exists():
             skate = json.loads(sk.read_text()).get("reference_stream", {})
-    rows = evaluate(results, skate=skate)
-    (out_dir / "acceptance_cmd.json").write_text(json.dumps({"policy": a.policy, "generator": a.generator, "root_vel": a.root_vel, "T_blend": a.T_blend,
+    rows = evaluate(results, skate=skate, skate_dir=out_dir)
+    (out_dir / "acceptance_cmd.json").write_text(json.dumps({"policy": a.policy, "generator": a.generator, "generator_mode": a.generator_mode, "root_vel": a.root_vel, "T_blend": a.T_blend,
                                                              "gates": rows, "reference_skate": skate, "results": results}, indent=1))
     n_pass = sum(r["pass"] for r in rows)
     print(f"\n{len(rows)} gate items, {n_pass} pass, {len(rows) - n_pass} fail")
