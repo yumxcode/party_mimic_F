@@ -1,0 +1,480 @@
+{
+ "timeline": "/Users/yumx/code/party_mimic_F/data/testsets/cmd_timelines/dance.json",
+ "policy": "f1_all_e6b_s0_ckpt8k_B3_walk1_weichai_f1_29.stream.onnx",
+ "generator": "locogen.onnx",
+ "generator_mode": "locogen",
+ "frames": 2200,
+ "duration_s": 44.0,
+ "success": true,
+ "fell_at": null,
+ "min_base_z": 0.5348483600307204,
+ "max_tilt_rad": 0.5334870677815725,
+ "joint_err_mean_rad": 0.035082041439053975,
+ "joint_err_frame_max_mean_rad": 0.16007631317961257,
+ "latency_ms_per_frame": {
+  "generator_stream": 0.39601358599882874,
+  "policy_onnx": 0.7741102468512068,
+  "loop_total": 1.464896297303383
+ },
+ "events": [
+  {
+   "f": 50,
+   "event": "label",
+   "label": "walk0.6"
+  },
+  {
+   "f": 57,
+   "event": "mode",
+   "from": "stand",
+   "to": "walk"
+  },
+  {
+   "f": 300,
+   "event": "play",
+   "clip": "dance1_subject3_255_706",
+   "entry": 265,
+   "entry_pose_dist_rad": 0.3331919386340627
+  },
+  {
+   "f": 300,
+   "event": "label",
+   "label": "dance1 (from walk)"
+  },
+  {
+   "f": 1075,
+   "event": "release",
+   "settle_s": 1.0
+  },
+  {
+   "f": 1075,
+   "event": "label",
+   "label": "walk after dance1"
+  },
+  {
+   "f": 1350,
+   "event": "play",
+   "clip": "dance2_subject4_2835_2925",
+   "entry": 43,
+   "entry_pose_dist_rad": 0.5087534889321415
+  },
+  {
+   "f": 1350,
+   "event": "label",
+   "label": "dance2 short"
+  },
+  {
+   "f": 1550,
+   "event": "release",
+   "settle_s": 1.0
+  },
+  {
+   "f": 1550,
+   "event": "label",
+   "label": "walk after dance2"
+  },
+  {
+   "f": 1800,
+   "event": "play",
+   "clip": "dance2_subject1_352_795",
+   "entry": 100,
+   "entry_pose_dist_rad": 0.38914827347255354
+  },
+  {
+   "f": 1800,
+   "event": "label",
+   "label": "dance3 from entry 100"
+  },
+  {
+   "f": 2050,
+   "event": "release",
+   "settle_s": 1.0
+  },
+  {
+   "f": 2050,
+   "event": "label",
+   "label": "walk after dance3"
+  },
+  {
+   "f": 2150,
+   "event": "label",
+   "label": "stop"
+  }
+ ],
+ "segments": [
+  {
+   "label": "start",
+   "f": [
+    0,
+    50
+   ],
+   "kind": "gen",
+   "duration_s": 1.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.0246527504705144,
+   "local_body_err_steady_m": 0.01148333551877084,
+   "joint_err_frame_max_steady_rad": 0.12007008890155015,
+   "tilt_steady_rad": 0.11264927776954575,
+   "joint_err_mean_rad": 0.022729281165990642,
+   "joint_err_frame_max_mean_rad": 0.11587962587074321,
+   "joint_err_p95_rad": 0.12986691361493125,
+   "local_body_err_mean_m": 0.008718339572703791,
+   "max_tilt_rad": 0.11265149841528417
+  },
+  {
+   "label": "walk0.6",
+   "f": [
+    50,
+    300
+   ],
+   "kind": "gen",
+   "duration_s": 5.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.05035661736509601,
+   "local_body_err_steady_m": 0.03265416215784375,
+   "joint_err_frame_max_steady_rad": 0.21498116711374393,
+   "tilt_steady_rad": 0.2826332021388798,
+   "entry_time_s": null,
+   "cmd_mean": [
+    0.6,
+    0.0,
+    0.0
+   ],
+   "robot_err_mean": [
+    0.509,
+    0.0633,
+    0.2725
+   ],
+   "robot_err_rms": [
+    0.5144,
+    0.0753,
+    0.3074
+   ],
+   "robot_vel_mean": [
+    0.091,
+    0.013,
+    0.028
+   ],
+   "ref_err_mean": [
+    0.0341,
+    0.009,
+    0.2311
+   ],
+   "modes": [
+    "stand",
+    "walk"
+   ],
+   "joint_err_mean_rad": 0.052643008813049535,
+   "joint_err_frame_max_mean_rad": 0.22258962506975383,
+   "joint_err_p95_rad": 0.41105320924925465,
+   "local_body_err_mean_m": 0.036511736075187345,
+   "max_tilt_rad": 0.2985954414320581
+  },
+  {
+   "label": "dance1 (from walk)",
+   "f": [
+    300,
+    1075
+   ],
+   "kind": "clip",
+   "duration_s": 15.5,
+   "src_frac_gen": 0.0,
+   "joint_err_steady_rad": 0.02858351719733178,
+   "local_body_err_steady_m": 0.010623923053703648,
+   "joint_err_frame_max_steady_rad": 0.09669970719854036,
+   "tilt_steady_rad": 0.5334870677815725,
+   "joint_err_mean_rad": 0.029383554635725957,
+   "joint_err_frame_max_mean_rad": 0.10128708442240233,
+   "joint_err_p95_rad": 0.18094489087599078,
+   "local_body_err_mean_m": 0.010961229608449507,
+   "max_tilt_rad": 0.5334870677815725
+  },
+  {
+   "label": "walk after dance1",
+   "f": [
+    1075,
+    1350
+   ],
+   "kind": "gen",
+   "duration_s": 5.5,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.021556333640124277,
+   "local_body_err_steady_m": 0.014364023241142066,
+   "joint_err_frame_max_steady_rad": 0.14343815964155557,
+   "tilt_steady_rad": 0.12594619861982628,
+   "entry_time_s": 0.0,
+   "cmd_mean": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "robot_err_mean": [
+    0.0019,
+    0.0025,
+    0.0167
+   ],
+   "robot_err_rms": [
+    0.0027,
+    0.0042,
+    0.0479
+   ],
+   "robot_vel_mean": [
+    0.001,
+    -0.001,
+    -0.011
+   ],
+   "ref_err_mean": [
+    0.0007,
+    0.001,
+    0.0137
+   ],
+   "modes": [
+    "stand"
+   ],
+   "joint_err_mean_rad": 0.023984408325216953,
+   "joint_err_frame_max_mean_rad": 0.1435249671719662,
+   "joint_err_p95_rad": 0.15944690207409148,
+   "local_body_err_mean_m": 0.014626128505834411,
+   "max_tilt_rad": 0.4177850960120231
+  },
+  {
+   "label": "dance2 short",
+   "f": [
+    1350,
+    1550
+   ],
+   "kind": "clip",
+   "duration_s": 4.0,
+   "src_frac_gen": 0.0,
+   "joint_err_steady_rad": 0.03639694671343586,
+   "local_body_err_steady_m": 0.017682516071798937,
+   "joint_err_frame_max_steady_rad": 0.16386037846702556,
+   "tilt_steady_rad": 0.22998624963844677,
+   "joint_err_mean_rad": 0.03828764286986561,
+   "joint_err_frame_max_mean_rad": 0.1625744397980812,
+   "joint_err_p95_rad": 0.22630084247441035,
+   "local_body_err_mean_m": 0.017812877094771536,
+   "max_tilt_rad": 0.2617910306452827
+  },
+  {
+   "label": "walk after dance2",
+   "f": [
+    1550,
+    1800
+   ],
+   "kind": "gen",
+   "duration_s": 5.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.0270218176939536,
+   "local_body_err_steady_m": 0.020591399369602425,
+   "joint_err_frame_max_steady_rad": 0.1682509170867312,
+   "tilt_steady_rad": 0.015735516784189635,
+   "entry_time_s": 0.0,
+   "cmd_mean": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "robot_err_mean": [
+    0.0029,
+    0.0027,
+    0.0072
+   ],
+   "robot_err_rms": [
+    0.0068,
+    0.004,
+    0.0147
+   ],
+   "robot_vel_mean": [
+    0.0,
+    0.001,
+    0.0
+   ],
+   "ref_err_mean": [
+    0.0004,
+    0.0001,
+    0.0043
+   ],
+   "modes": [
+    "stand"
+   ],
+   "joint_err_mean_rad": 0.028694139249383147,
+   "joint_err_frame_max_mean_rad": 0.16305238143026968,
+   "joint_err_p95_rad": 0.17479354695404495,
+   "local_body_err_mean_m": 0.019624752378711155,
+   "max_tilt_rad": 0.10793154036594482
+  },
+  {
+   "label": "dance3 from entry 100",
+   "f": [
+    1800,
+    2050
+   ],
+   "kind": "clip",
+   "duration_s": 5.0,
+   "src_frac_gen": 0.0,
+   "joint_err_steady_rad": 0.03753284375911414,
+   "local_body_err_steady_m": 0.009934574160820027,
+   "joint_err_frame_max_steady_rad": 0.15723736444159253,
+   "tilt_steady_rad": 0.32252497671230274,
+   "joint_err_mean_rad": 0.03931730029452689,
+   "joint_err_frame_max_mean_rad": 0.16143677417766675,
+   "joint_err_p95_rad": 0.2727490963247263,
+   "local_body_err_mean_m": 0.013364450881838262,
+   "max_tilt_rad": 0.32252497671230274
+  },
+  {
+   "label": "walk after dance3",
+   "f": [
+    2050,
+    2150
+   ],
+   "kind": "gen",
+   "duration_s": 2.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.06285136957676314,
+   "local_body_err_steady_m": 0.08653667994111337,
+   "joint_err_frame_max_steady_rad": 0.4506087879452512,
+   "tilt_steady_rad": 0.09522912628120622,
+   "entry_time_s": 0.34,
+   "cmd_mean": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "robot_err_mean": [
+    0.0081,
+    0.0079,
+    0.008
+   ],
+   "robot_err_rms": [
+    0.0123,
+    0.0091,
+    0.0085
+   ],
+   "robot_vel_mean": [
+    0.007,
+    0.008,
+    -0.007
+   ],
+   "ref_err_mean": [
+    0.0,
+    0.0,
+    0.0003
+   ],
+   "modes": [
+    "stand"
+   ],
+   "joint_err_mean_rad": 0.05743945726896126,
+   "joint_err_frame_max_mean_rad": 0.3669893179602839,
+   "joint_err_p95_rad": 0.45106160225555736,
+   "local_body_err_mean_m": 0.07835520294454411,
+   "max_tilt_rad": 0.18415743670557147
+  },
+  {
+   "label": "stop",
+   "f": [
+    2150,
+    2200
+   ],
+   "kind": "gen",
+   "duration_s": 1.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.06184281275967944,
+   "local_body_err_steady_m": 0.08585755591519353,
+   "joint_err_frame_max_steady_rad": 0.44715002795403713,
+   "tilt_steady_rad": 0.09647276987241934,
+   "joint_err_mean_rad": 0.06221947170775583,
+   "joint_err_frame_max_mean_rad": 0.4484707275378162,
+   "joint_err_p95_rad": 0.4497876363701848,
+   "local_body_err_mean_m": 0.08600183571526031,
+   "max_tilt_rad": 0.09647276987241934
+  }
+ ],
+ "switches": [
+  {
+   "f": 300,
+   "t": 6.0,
+   "event": "play",
+   "clip": "dance1_subject3_255_706",
+   "entry": 265,
+   "entry_pose_dist_rad": 0.3331919386340627,
+   "pre_mean_joint_err_rad": 0.0536,
+   "joint_err_max_rad": 0.2931594529936692,
+   "mean_joint_err_max_rad": 0.05418856882582786,
+   "settle_time_s": 0.0,
+   "max_tilt_rad": 0.20881251436748471,
+   "fell": false
+  },
+  {
+   "f": 1075,
+   "t": 21.5,
+   "event": "release",
+   "clip": null,
+   "entry": null,
+   "entry_pose_dist_rad": null,
+   "pre_mean_joint_err_rad": 0.031,
+   "joint_err_max_rad": 0.16429884829997862,
+   "mean_joint_err_max_rad": 0.04975398923176645,
+   "settle_time_s": 0.0,
+   "max_tilt_rad": 0.4177850960120231,
+   "fell": false
+  },
+  {
+   "f": 1350,
+   "t": 27.0,
+   "event": "play",
+   "clip": "dance2_subject4_2835_2925",
+   "entry": 43,
+   "entry_pose_dist_rad": 0.5087534889321415,
+   "pre_mean_joint_err_rad": 0.0215,
+   "joint_err_max_rad": 0.23349376473980277,
+   "mean_joint_err_max_rad": 0.05580848208743772,
+   "settle_time_s": 0.0,
+   "max_tilt_rad": 0.2617910306452827,
+   "fell": false
+  },
+  {
+   "f": 1550,
+   "t": 31.0,
+   "event": "release",
+   "clip": null,
+   "entry": null,
+   "entry_pose_dist_rad": null,
+   "pre_mean_joint_err_rad": 0.0361,
+   "joint_err_max_rad": 0.17725389809998127,
+   "mean_joint_err_max_rad": 0.0419556127750381,
+   "settle_time_s": 0.0,
+   "max_tilt_rad": 0.10793154036594482,
+   "fell": false
+  },
+  {
+   "f": 1800,
+   "t": 36.0,
+   "event": "play",
+   "clip": "dance2_subject1_352_795",
+   "entry": 100,
+   "entry_pose_dist_rad": 0.38914827347255354,
+   "pre_mean_joint_err_rad": 0.0265,
+   "joint_err_max_rad": 0.2782526502700191,
+   "mean_joint_err_max_rad": 0.06797920723863393,
+   "settle_time_s": 0.0,
+   "max_tilt_rad": 0.27091058226534387,
+   "fell": false
+  },
+  {
+   "f": 2050,
+   "t": 41.0,
+   "event": "release",
+   "clip": null,
+   "entry": null,
+   "entry_pose_dist_rad": null,
+   "pre_mean_joint_err_rad": 0.04,
+   "joint_err_max_rad": 0.4474214601289508,
+   "mean_joint_err_max_rad": 0.06348393401308401,
+   "settle_time_s": 0.0,
+   "max_tilt_rad": 0.18415743670557147,
+   "fell": false
+  }
+ ],
+ "final_frames_ok": true
+}

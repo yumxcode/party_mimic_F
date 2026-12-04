@@ -47,11 +47,14 @@ def stance_runs(z, min_len=5, margin=0.005, q=0.05):
     return runs
 
 
+MIN_LEN = 5
+
+
 def skate_stats(feet, q, names, lo, hi):
     """feet (T,2,3) world, q (T,29): stance speeds / slips / hip swing / cadence over frames [lo, hi)"""
     out = {"stance_speed_mean": [], "stance_slip_cm": [], "stance_runs": 0}
     for s in range(2):
-        for a, b in stance_runs(feet[lo:hi, s, 2]):
+        for a, b in stance_runs(feet[lo:hi, s, 2], min_len=MIN_LEN):
             a, b = a + lo, b + lo
             if b - a < 3:
                 continue
@@ -64,7 +67,7 @@ def skate_stats(feet, q, names, lo, hi):
     z = feet[lo:hi, :, 2]
     onsets = []
     for s in range(2):
-        runs = stance_runs(z[:, s], min_len=5, margin=0.005)
+        runs = stance_runs(z[:, s], min_len=MIN_LEN, margin=0.005)
         onsets += [a for a, _ in runs]
     onsets = sorted(onsets)
     swing = []
@@ -100,7 +103,10 @@ def main():
     ap.add_argument("--json", default=None)
     ap.add_argument("--motion", default=None, help="a PartyMimic motion npz (real clip) for comparison")
     ap.add_argument("--robot", action="store_true", help="also the robot's own feet (needs body_pos of the feet: not stored) -- skipped")
+    ap.add_argument("--min_len", type=int, default=5, help="stance run length (frames); 3 for running (brief contacts)")
     a = ap.parse_args()
+    global MIN_LEN
+    MIN_LEN = a.min_len
     out = {}
     if a.motion:
         p, quat, j, names = load_motion_npz(a.motion)
