@@ -44,15 +44,23 @@ def probe(python: str) -> tuple[bool, str]:
         "    miss.append('torch'); cuda = False\n"
         "print('MISSING', miss, 'CUDA', cuda, 'PY', sys.version.split()[0])\n"
     )
-    p = subprocess.run([python, "-c", code], capture_output=True, text=True)
+    try:
+        p = subprocess.run([python, "-c", code], capture_output=True, text=True)
+    except (OSError, ValueError) as e:
+        return False, f"MISSING {list(NEEDED)} CUDA False PY ? ({e.__class__.__name__})"
     out = (p.stdout + p.stderr).strip().splitlines()
     line = next((o for o in out if o.startswith("MISSING")), f"MISSING {list(NEEDED)} CUDA False PY ?")
     return p.returncode == 0 and "MISSING [] CUDA True" in line, line
 
 
 def ensure_env(log):
-    for cand in ("python3", "python"):
+    cands = [sys.executable, "python3", "python"]
+    if os.environ.get("LOCOGEN_PY"):
+        cands.insert(0, os.environ["LOCOGEN_PY"])
+    for cand in cands:
         ok, line = probe(cand)
+        if os.environ.get("LOCOGEN_ALLOW_CPU") and "MISSING []" in line:
+            ok = True  # local test only
         log.append(f"probe {cand}: {line}")
         if ok:
             return cand, None
