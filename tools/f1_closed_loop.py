@@ -64,6 +64,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--policy", required=True, help="external-goal ONNX of the tracker")
     ap.add_argument("--generator", default=None, help="LocoGen ONNX (omit for a clip-only timeline)")
+    ap.add_argument("--generator_mode", default="locogen", choices=("locogen", "cliploop"), help="cliploop: time-scaled real-clip source (tools/f1_cliploop_source.py)")
+    ap.add_argument("--cliploop_libs", default="walk=data/motions/f1_walk,data/motions/f1_walk_cmd run=data/motions/f1_run_e1g,data/motions/f1_run_cmd")
     ap.add_argument("--timeline", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--json", required=True)
@@ -109,7 +111,13 @@ def main():
     ctrl_adr = np.array([model.actuator(f"motor_{n}").id for n in names])
     obs_dim = len(names) * 2 + 3 + 3 + len(names) + 6
 
-    gen = CS.LocoGenSource(LG.LocoGenRuntime(args.generator), root_vel=args.root_vel) if args.generator else None
+    if args.generator_mode == "cliploop":
+        import f1_cliploop_source as CL
+
+        libs = dict(spec.split("=", 1) for spec in args.cliploop_libs.split())
+        gen = CL.ClipLoopSource(libs, index_cache=str(REPO / "work/cliploop_index.json"))
+    else:
+        gen = CS.LocoGenSource(LG.LocoGenRuntime(args.generator), root_vel=args.root_vel) if args.generator else None
     mgr = CS.ReferenceManager(gen, K=K, T_blend=args.T_blend)
     mgr.add_events(events)
 
@@ -206,7 +214,7 @@ def main():
         pr = np.einsum("ij,bj->bi", Hr, out["body_pos"][i] - out["root_pos"][i])
         pf = np.einsum("ij,bj->bi", Hf, ref_body[i] - out["ref_rp"][i])
         local_err[i] = np.linalg.norm(pr - pf, axis=1).mean()
-    res = {"timeline": args.timeline, "policy": Path(args.policy).name, "generator": Path(args.generator).name if args.generator else None,
+    res = {"timeline": args.timeline, "policy": Path(args.policy).name, "generator": Path(args.generator).name if args.generator else None, "generator_mode": args.generator_mode,
            "frames": int(n), "duration_s": float(n * DT), "success": fell_at is None, "fell_at": fell_at,
            "min_base_z": float(out["root_pos"][:, 2].min()), "max_tilt_rad": float(out["tilt"].max()),
            "joint_err_mean_rad": float(joint_err_mean.mean()), "joint_err_frame_max_mean_rad": float(joint_err.mean()),

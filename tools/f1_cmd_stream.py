@@ -286,6 +286,9 @@ class ReferenceManager:
         else:
             out = self.gen.step()
         p, quat, q, info = out
+        if getattr(self.gen, "jump", False):  # clip switch / loop of a non-parametric source
+            self.need_offset = True
+            self.gen.jump = False
         # a gait-mode change inside the generator (walk <-> run, -> stand, stand -> walk) is a pose jump too:
         # inertialise it like a source switch so the tracker's goal window stays continuous
         if self.clip is None and self.last_mode is not None and info.get("mode") != self.last_mode:
