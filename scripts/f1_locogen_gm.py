@@ -102,6 +102,7 @@ def main():
     ap.add_argument("--hidden", default="512,512,512")
     ap.add_argument("--w_foot", type=float, default=5.0)
     ap.add_argument("--w_stance", type=float, default=5.0)
+    ap.add_argument("--style_dim", type=int, default=0, help="per-clip style embedding dim (v2: 16)")
     ap.add_argument("--libs", default="walk=data/motions/f1_walk,data/motions/f1_walk_cmd run=data/motions/f1_run_e1g,data/motions/f1_run_cmd")
     ap.add_argument("--no_dataset", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
@@ -131,7 +132,7 @@ def _main(a, summary):
     t0 = time.time()
     boot.run([py, str(HERE / "scripts/f1_locogen_train.py"), "--dataset", str(ds), "--out_dir", str(out_dir), "--steps", str(a.steps),
               "--batch", str(a.batch), "--lr", str(a.lr), "--hidden", a.hidden, "--w_foot", str(a.w_foot), "--w_stance", str(a.w_stance),
-              "--seed", str(a.seed)], cwd=HERE, tail=6, timeout=6 * 3600)
+              "--seed", str(a.seed), "--style_dim", str(a.style_dim)], cwd=HERE, tail=6, timeout=6 * 3600)
     summary["train_seconds"] = round(time.time() - t0, 1)
     out = WS / "output"
     out.mkdir(exist_ok=True)
