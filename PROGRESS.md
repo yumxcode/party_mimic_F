@@ -1,4 +1,19 @@
-# PROGRESS — F1 29DOF PartyMimic：舞蹈（A14 续跑，已交付）→ 走 / 跑 / 合一通用跟踪器（进行中）
+# PROGRESS — F1 29DOF PartyMimic
+
+## A. 当前任务（2026-12-04 起）：速度指令 cmd=(vx,vy,ω) + 走/跑切换 + 无缝切回动捕（外挂轻量实时条件运动生成器）
+
+跟踪器 `f1_all_e6b_s0` ckpt 8000 **冻结不重训**；跟踪器输入统一为 50 Hz 参考动作流（`docs/reference_stream_interface.md`）。
+
+| 阶段 | 状态 | 说明 / 产物 |
+|---|---|---|
+| 0 开工核实 | 完成 | A17 报告目录在沙箱内不可读；烘入版 ONNX = 策略 + goal 缓冲按 `time_step` 查表，goal 只依赖参考的 p/R/v/w/q/qd；远端 UMR e4ea1c0 共 210 段，本地 129 段一致，新增 81 段已同步到 `data/umr_f1/`（`docs/umr_f1_inventory.md`：3264 s 原始数据） |
+| 1 方案调研 | 完成 | `docs/survey_conditional_motion_generator.md`：四路线对比（运动匹配 / 相位-模式网络 / 流式生成 / 步态规划），选**相位/模式条件网络生成器 LocoGen**（PFNN/MANN 一族）+ 根轨迹由命令给定 + 脚锁 IK 后处理 + 惯性化片段切换；走跑切换 = 显式模式 one-hot + 按速度自动（1.5→run、1.2→walk 滞回）；运动匹配为回退方案 |
+| 2 参考流接口 | 完成 | `tools/f1_export_stream_onnx.py`（烘入版 → 外部 goal 版图手术，权重不动，自检逐位相同 0.0）；`tools/f1_ref_stream.py`（MotionLib 同款重采样/速度/goal）；`tools/f1_stream_equiv.py`：16 段 goal max diff ≤ 9.2e-5，CPU MuJoCo 闭环逐帧关节差 ≤ 1.9e-5 rad、根位置 ≤ 5e-6 m → **与烘入版等价**（`eval/f1_all_e6b_s0/ckpt8k/stream_equiv.json`） |
+| 3 数据 | 进行中 | 新增 81 段（from_g1_walk 1914 s、cmu_slow_top25 218 s、s2_l 102 s、stage2_in 42 s）→ 转换、九门、入库 |
+| 4 训练 | 待做 | gradmotion 训练 LocoGen |
+| 5 集成 / sim2sim | 待做 | `tools/f1_closed_loop.py` |
+| 6 验收 | 待做 | `docs/acceptance_plan_cmd.md` 训练前定稿 |
+| 7 交付 | 待做 | 报告、视频、入库 |
 
 > 可随时中断续接的进度文件。时间均为 CST。
 
