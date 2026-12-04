@@ -9,10 +9,10 @@
 | 0 开工核实 | 完成 | A17 报告目录在沙箱内不可读；烘入版 ONNX = 策略 + goal 缓冲按 `time_step` 查表，goal 只依赖参考的 p/R/v/w/q/qd；远端 UMR e4ea1c0 共 210 段，本地 129 段一致，新增 81 段已同步到 `data/umr_f1/`（`docs/umr_f1_inventory.md`：3264 s 原始数据） |
 | 1 方案调研 | 完成 | `docs/survey_conditional_motion_generator.md`：四路线对比（运动匹配 / 相位-模式网络 / 流式生成 / 步态规划），选**相位/模式条件网络生成器 LocoGen**（PFNN/MANN 一族）+ 根轨迹由命令给定 + 脚锁 IK 后处理 + 惯性化片段切换；走跑切换 = 显式模式 one-hot + 按速度自动（1.5→run、1.2→walk 滞回）；运动匹配为回退方案 |
 | 2 参考流接口 | 完成 | `tools/f1_export_stream_onnx.py`（烘入版 → 外部 goal 版图手术，权重不动，自检逐位相同 0.0）；`tools/f1_ref_stream.py`（MotionLib 同款重采样/速度/goal）；`tools/f1_stream_equiv.py`：16 段 goal max diff ≤ 9.2e-5，CPU MuJoCo 闭环逐帧关节差 ≤ 1.9e-5 rad、根位置 ≤ 5e-6 m → **与烘入版等价**（`eval/f1_all_e6b_s0/ckpt8k/stream_equiv.json`） |
-| 3 数据 | 进行中 | 新增 81 段（from_g1_walk 1914 s、cmu_slow_top25 218 s、s2_l 102 s、stage2_in 42 s）→ 转换、九门、入库 |
-| 4 训练 | 待做 | gradmotion 训练 LocoGen |
-| 5 集成 / sim2sim | 待做 | `tools/f1_closed_loop.py` |
-| 6 验收 | 待做 | `docs/acceptance_plan_cmd.md` 训练前定稿 |
+| 3 数据 | 完成 | 远端 210 段 vs 本地 129 段差异：新增 81 段已同步（`tools/f1_umr_inventory.py`，`docs/umr_f1_inventory.md`）。新增段走**原走跑配方 v7 + 九门不变**（`tools/f1_cmd_data_build.py`）：入库 `data/motions/f1_walk_cmd` 133 段 2013 s（from_g1_walk 108 段 1824 s 0.09–0.85 m/s；cmu_slow_top25 25 段 189 s）、`f1_run_cmd` 13 段 56 s（s2_l 9、stage2_in 4）；18 段未入库（`work/cmd_rejected.json`：速度超包络 8、平贴 6、关节速度 4、站距 3、手臂 1，有重叠）。生成器数据集 = f1_walk + f1_walk_cmd + f1_run_e1g + f1_run_cmd（走 4203 s、跑 370 s、站立 649 s，含左右镜像，镜像 FK 核对 0 误差） |
+| 4 训练 | **已提交：TASK_20261204_179（账号 93，项目 PRO_20261204_017，远端 main ebbef72）** | LocoGen：输入相位 Fourier(4)+步频+cmd(3)+模式 one-hot，输出 29 关节 + 根高/倾角 + 根速度 + 足接触；损失含 FK 脚位置与支撑脚世界速度；AdamW 3e-4、batch 4096、20k 步、EMA、seed 0；数据集在任务内由入库动作库重建（`scripts/f1_locogen_gm.py`）。lab_notebook exp_ef99fb00。本地只做过 300 步/6k 步 CPU 冒烟（`work/locogen/cpu_preview`，不交付） |
+| 5 集成 / sim2sim | 代码完成，待交付模型评测 | `tools/f1_cmd_stream.py`（生成器源 + 片段源重锚定 + 惯性化切换管理器：入点姿态最近搜索、每次切换可设混合时长、释放后先站 1 s）；`tools/f1_closed_loop.py`（CPU MuJoCo 闭环 + 段/切换指标）；时间线 `data/testsets/cmd_timelines/{walk_speeds,walk_run,dance,switching}.json`；视频 `tools/f1_cmd_video.py`（指令｜参考｜策略三栏）。CPU 预览模型跑通 4 条时间线不跌倒（walk_speeds 48 s、dance 44 s、switching 56 s），指标仅作流程验证 |
+| 6 验收 | 门已定稿 | `docs/acceptance_plan_cmd.md`（训练前，12-04 03:10）：V1 速度误差前向 0.3/0.6/1.0 ≤ 0.20 m/s、1.4 ≤ 0.30、侧 0.15、转 0.15 rad/s；V2 走跑切换 2.0±0.4 进入 ≤ 2.0 s；V3 舞蹈段关节误差 ≤ 从零起播基线 + 0.05 rad、局部误差 ≤ 基线 + 0.03 m；V4 互切 ≥ 80% 切换 ≤ 0.5 s、不跌倒；V5 生成器 ≤ 1 ms、策略 ≤ 3 ms |
 | 7 交付 | 待做 | 报告、视频、入库 |
 
 > 可随时中断续接的进度文件。时间均为 CST。
