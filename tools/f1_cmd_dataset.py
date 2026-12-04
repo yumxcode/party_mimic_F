@@ -131,7 +131,10 @@ def mirror_joints(q, names):
     return out
 
 
-def process_clip(path: Path, cat: str, fk: TorchFK, win_smooth: int):
+def process_clip(path: Path, cat: str, fk: TorchFK, win_smooth: int, stand_pitch_max: float = 0.0, zero_stand_cmd: bool = False):
+    """stand_pitch_max (deg): standing frames with a larger |pitch| / |roll| (bows, bends in the HDM / CMU trials)
+    are dropped -- they are not locomotion and pull the stand regression into a 35 deg crouch (v1e stop);
+    zero_stand_cmd: the command label of standing frames is set to 0 so the idle pose does not vary with wz."""
     s = RefStream.from_motion_file(str(path))
     p, quat, q = s.root_p.astype(np.float64), s.root_quat.astype(np.float64), s.q.astype(np.float64)
     T = len(q)
@@ -165,8 +168,14 @@ def process_clip(path: Path, cat: str, fk: TorchFK, win_smooth: int):
         phase[:] = 0.0
         step_hz[:] = 0.0
     phase[stand] = 0.0
+    if zero_stand_cmd:
+        cmd[stand] = 0.0
+    keep = np.ones(T, bool)
+    if stand_pitch_max > 0:
+        keep[stand & ((np.abs(pitch) > np.radians(stand_pitch_max)) | (np.abs(roll) > np.radians(stand_pitch_max)))] = False
     return dict(q=q, z=p[:, 2].copy(), roll=roll, pitch=pitch, v=v, cmd=cmd, contact=contact.astype(np.float32),
-                phase=phase, step_hz=step_hz, mode=mode, root_p=p, root_quat=quat, feet=feet, R=R, yaw=yaw)
+                phase=phase, step_hz=step_hz, mode=mode, root_p=p, root_quat=quat, feet=feet, R=R, yaw=yaw, keep=keep,
+                frame=np.arange(T))  # original frame index: pairs are formed only across consecutive kept frames
 
 
 def mirror_clip(d, names):
@@ -211,6 +220,8 @@ def main():
     ap.add_argument("--win_smooth", type=int, default=50)
     ap.add_argument("--mirror", action="store_true")
     ap.add_argument("--min_frames", type=int, default=50)
+    ap.add_argument("--stand_pitch_max", type=float, default=0.0, help="deg; standing frames beyond this |pitch|/|roll| are dropped (v3: 15)")
+    ap.add_argument("--zero_stand_cmd", action="store_true", help="standing frames get command label 0 (v3)")
     a = ap.parse_args()
     names = f1_joint_names()
     fk = TorchFK()
@@ -222,21 +233,25 @@ def main():
         assert cat in ("walk", "run"), cat
         for dd in dirs.split(","):
             for p in sorted(Path(dd).glob("*.npz")):
-                d = process_clip(p, cat, fk, a.win_smooth)
+                d = process_clip(p, cat, fk, a.win_smooth, a.stand_pitch_max, a.zero_stand_cmd)
                 variants = [d]
                 if a.mirror:
                     dm = mirror_clip(d, names)
                     dm["root_quat"] = quat_from_R(dm["R"])
                     variants.append(dm)
                     mirror_err = max(mirror_err, check_mirror(fk, names, d))
+                n_all = len(d["q"])
                 for vi, v_ in enumerate(variants):
+                    if a.stand_pitch_max > 0 and not v_["keep"].all():  # the mirror keeps the same frames
+                        k_ = v_["keep"]
+                        v_ = {kk: (vv[k_] if isinstance(vv, np.ndarray) and vv.shape[:1] == (n_all,) else vv) for kk, vv in v_.items()}
                     n = len(v_["q"])
                     if n < a.min_frames:
                         continue
                     for k in cols:
                         cols[k].append(v_[k])
                     clip_ids.append(np.full(n, len(clips), np.int64))
-                    frames.append(np.arange(n))
+                    frames.append(v_["frame"] if "frame" in v_ else np.arange(n))
                     clips.append({"path": str(p), "cat": cat, "mirror": vi == 1, "frames": n,
                                   "v_mean": float(np.hypot(v_["cmd"][:, 0], v_["cmd"][:, 1]).mean()),
                                   "frac_stand": float((v_["mode"] == 2).mean()), "gait_ok": bool(np.isfinite(v_["step_hz"]).mean() > 0.5)})

@@ -132,7 +132,8 @@ class LocoGenSource:
     def step(self):
         cmd, mode = self.filter.step()
         cad = self.cadence_for(mode)
-        out = self.rt.step(self.phase % 1.0, cad, cmd, mode)
+        cmd_in = np.zeros(3) if mode == "stand" else cmd  # the idle pose must not depend on a residual wz
+        out = self.rt.step(self.phase % 1.0, cad, cmd_in, mode)
         if self.root_vel == "impose":
             v = cmd.copy()
         elif self.root_vel == "net":
@@ -212,6 +213,7 @@ class ReferenceManager:
         self.last_frame = None
         self.need_offset = False
         self.hold_until = -1
+        self.last_mode = None
 
     def add_events(self, events):
         self.events = sorted(events, key=lambda e: e["f"])
@@ -284,6 +286,12 @@ class ReferenceManager:
         else:
             out = self.gen.step()
         p, quat, q, info = out
+        # a gait-mode change inside the generator (walk <-> run, -> stand, stand -> walk) is a pose jump too:
+        # inertialise it like a source switch so the tracker's goal window stays continuous
+        if self.clip is None and self.last_mode is not None and info.get("mode") != self.last_mode:
+            self.need_offset = True
+            self.log.append({"f": self.n, "event": "mode", "from": self.last_mode, "to": info.get("mode")})
+        self.last_mode = info.get("mode") if self.clip is None else None
         if self.need_offset and self.last_frame is not None:
             self._apply_inertialization(p, quat, q)
             self.need_offset = False
