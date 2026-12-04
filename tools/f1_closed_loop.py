@@ -231,6 +231,16 @@ def main():
             if ok.sum() > 5:
                 err_r = vs_robot[a0:fb][ok] - ct[ok]
                 err_f = vs_ref[a0:fb][ok] - ct[ok]
+                # entry time: the robot's smoothed forward speed first reaches the command band (+/- max(0.2, 20 %)) and stays 0.5 s
+                tgt = float(np.hypot(ct[ok][-1, 0], ct[ok][-1, 1])) * np.sign(ct[ok][-1, 0]) if np.hypot(ct[ok][-1, 0], ct[ok][-1, 1]) > 0.15 else 0.0
+                tol = max(0.2, 0.2 * abs(tgt)) if abs(tgt) > 0.15 else 0.1
+                vsx = vs_robot[fa:fb, 0]
+                entry = None
+                for i in range(len(vsx)):
+                    if (np.abs(vsx[i:] - tgt) <= tol).all() and len(vsx) - i >= 25:
+                        entry = round((fa + i - fa) * DT, 2)
+                        break
+                seg["entry_time_s"] = entry
                 seg.update({"cmd_mean": ct[ok].mean(0).round(3).tolist(),
                             "robot_err_mean": np.abs(err_r).mean(0).round(4).tolist(), "robot_err_rms": np.sqrt((err_r ** 2).mean(0)).round(4).tolist(),
                             "robot_vel_mean": vs_robot[a0:fb][ok].mean(0).round(3).tolist(),

@@ -147,7 +147,7 @@ class LocoGenSource:
         self.pos[:2] += rot_z(self.psi)[:2, :2] @ v[:2] * DT
         self.pos[2] = out["z"]
         if mode != "stand":
-            self.phase += cad * DT
+            self.phase += cad * DT / 2  # phase is per gait CYCLE (two steps), cadence is steps per second
         R = rpy_to_R(out["roll"], out["pitch"], self.psi)
         quat = mat_to_quat(R)
         self.last = (self.pos.copy(), quat, out["q"].astype(np.float64), {"mode": mode, "cmd": cmd.copy(), "cmd_target": self.filter.target.copy(), "v": v,
