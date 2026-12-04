@@ -94,7 +94,7 @@ def main():
     print(f"dataset {N} frames, {len(clips)} clips, pairs train {len(train_pairs)} val {len(val_pairs)} (val clips {len(val_clips)})", flush=True)
     clip_ids = d["clip"].astype(np.int64)
     n_clips = int(clip_ids.max()) + 1
-    style_emb = nn.Embedding(n_clips, a.style_dim) if a.style_dim > 0 else None
+    style_emb = nn.Embedding(n_clips, a.style_dim).to(dev) if a.style_dim > 0 else None
     if style_emb is not None:
         nn.init.normal_(style_emb.weight, std=0.5)
     X_t, Y_t = torch.tensor(X, device=dev), torch.tensor(Y, device=dev)
