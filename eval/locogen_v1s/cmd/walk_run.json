@@ -1,0 +1,530 @@
+{
+ "timeline": "/Users/yumx/code/party_mimic_F/data/testsets/cmd_timelines/walk_run.json",
+ "policy": "f1_all_e6b_s0_ckpt8k_B3_walk1_weichai_f1_29.stream.onnx",
+ "generator": "locogen.onnx",
+ "generator_mode": "locogen",
+ "frames": 2300,
+ "duration_s": 46.0,
+ "success": true,
+ "fell_at": null,
+ "min_base_z": 0.5519515435226746,
+ "max_tilt_rad": 0.176368238309212,
+ "joint_err_mean_rad": 0.0325046792173817,
+ "joint_err_frame_max_mean_rad": 0.1274852220860622,
+ "latency_ms_per_frame": {
+  "generator_stream": 0.5600434215921664,
+  "policy_onnx": 0.8340805704961035,
+  "loop_total": 1.742837211889267
+ },
+ "events": [
+  {
+   "f": 50,
+   "event": "label",
+   "label": "walk1.0"
+  },
+  {
+   "f": 57,
+   "event": "mode",
+   "from": "stand",
+   "to": "walk"
+  },
+  {
+   "f": 350,
+   "event": "label",
+   "label": "auto_run2.0"
+  },
+  {
+   "f": 374,
+   "event": "mode",
+   "from": "walk",
+   "to": "run"
+  },
+  {
+   "f": 700,
+   "event": "label",
+   "label": "auto_walk1.0"
+  },
+  {
+   "f": 739,
+   "event": "mode",
+   "from": "run",
+   "to": "walk"
+  },
+  {
+   "f": 1000,
+   "event": "label",
+   "label": "explicit_run1.3"
+  },
+  {
+   "f": 1000,
+   "event": "mode",
+   "from": "walk",
+   "to": "run"
+  },
+  {
+   "f": 1300,
+   "event": "label",
+   "label": "explicit_walk1.3"
+  },
+  {
+   "f": 1300,
+   "event": "mode",
+   "from": "run",
+   "to": "walk"
+  },
+  {
+   "f": 1600,
+   "event": "label",
+   "label": "run2.0"
+  },
+  {
+   "f": 1600,
+   "event": "mode",
+   "from": "walk",
+   "to": "run"
+  },
+  {
+   "f": 1900,
+   "event": "label",
+   "label": "walk0.5"
+  },
+  {
+   "f": 1939,
+   "event": "mode",
+   "from": "run",
+   "to": "walk"
+  },
+  {
+   "f": 2150,
+   "event": "label",
+   "label": "stop"
+  },
+  {
+   "f": 2167,
+   "event": "mode",
+   "from": "walk",
+   "to": "stand"
+  }
+ ],
+ "segments": [
+  {
+   "label": "start",
+   "f": [
+    0,
+    50
+   ],
+   "kind": "gen",
+   "duration_s": 1.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.013099181421819388,
+   "local_body_err_steady_m": 0.0041258760537448,
+   "joint_err_frame_max_steady_rad": 0.04747549333868001,
+   "tilt_steady_rad": 0.009074837467003617,
+   "clips": [],
+   "joint_err_mean_rad": 0.013618983958810775,
+   "joint_err_frame_max_mean_rad": 0.04883691285216567,
+   "joint_err_p95_rad": 0.05590788393230682,
+   "local_body_err_mean_m": 0.003920046131774712,
+   "max_tilt_rad": 0.01289310092299227
+  },
+  {
+   "label": "walk1.0",
+   "f": [
+    50,
+    350
+   ],
+   "kind": "gen",
+   "duration_s": 6.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.02417192122890951,
+   "local_body_err_steady_m": 0.013483655099420806,
+   "joint_err_frame_max_steady_rad": 0.0962867067509618,
+   "tilt_steady_rad": 0.05838803582612608,
+   "entry_time_s": 1.42,
+   "cmd_mean": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "robot_err_mean": [
+    0.1297,
+    0.1638,
+    0.1985
+   ],
+   "robot_err_rms": [
+    0.1396,
+    0.1791,
+    0.2192
+   ],
+   "robot_vel_mean": [
+    0.87,
+    0.007,
+    -0.037
+   ],
+   "ref_err_mean": [
+    0.0421,
+    0.0543,
+    0.2266
+   ],
+   "modes": [
+    "stand",
+    "walk"
+   ],
+   "clips": [],
+   "joint_err_mean_rad": 0.024935622261989025,
+   "joint_err_frame_max_mean_rad": 0.09863203795348441,
+   "joint_err_p95_rad": 0.1909275685530773,
+   "local_body_err_mean_m": 0.0141023061500332,
+   "max_tilt_rad": 0.176368238309212
+  },
+  {
+   "label": "auto_run2.0",
+   "f": [
+    350,
+    700
+   ],
+   "kind": "gen",
+   "duration_s": 7.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.040821100974428745,
+   "local_body_err_steady_m": 0.026167397925979462,
+   "joint_err_frame_max_steady_rad": 0.16443102845879706,
+   "tilt_steady_rad": 0.061223485030783245,
+   "entry_time_s": null,
+   "cmd_mean": [
+    2.0,
+    0.0,
+    0.0
+   ],
+   "robot_err_mean": [
+    0.6644,
+    0.0838,
+    0.1571
+   ],
+   "robot_err_rms": [
+    0.6655,
+    0.0963,
+    0.1794
+   ],
+   "robot_vel_mean": [
+    1.336,
+    -0.032,
+    0.047
+   ],
+   "ref_err_mean": [
+    0.0529,
+    0.0496,
+    0.1292
+   ],
+   "modes": [
+    "run",
+    "walk"
+   ],
+   "clips": [],
+   "joint_err_mean_rad": 0.03986940836687214,
+   "joint_err_frame_max_mean_rad": 0.15934861921045576,
+   "joint_err_p95_rad": 0.23863935777439668,
+   "local_body_err_mean_m": 0.025396525003486343,
+   "max_tilt_rad": 0.07939154885605341
+  },
+  {
+   "label": "auto_walk1.0",
+   "f": [
+    700,
+    1000
+   ],
+   "kind": "gen",
+   "duration_s": 6.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.02499888087698957,
+   "local_body_err_steady_m": 0.01372032682180539,
+   "joint_err_frame_max_steady_rad": 0.09988547934791166,
+   "tilt_steady_rad": 0.05945904465318928,
+   "entry_time_s": 1.68,
+   "cmd_mean": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "robot_err_mean": [
+    0.1449,
+    0.1629,
+    0.1866
+   ],
+   "robot_err_rms": [
+    0.1658,
+    0.1789,
+    0.209
+   ],
+   "robot_vel_mean": [
+    0.855,
+    -0.018,
+    0.018
+   ],
+   "ref_err_mean": [
+    0.0461,
+    0.0546,
+    0.224
+   ],
+   "modes": [
+    "run",
+    "walk"
+   ],
+   "clips": [],
+   "joint_err_mean_rad": 0.027551277718632385,
+   "joint_err_frame_max_mean_rad": 0.10930477940399431,
+   "joint_err_p95_rad": 0.22520815724720816,
+   "local_body_err_mean_m": 0.015134424245678346,
+   "max_tilt_rad": 0.09730604998894408
+  },
+  {
+   "label": "explicit_run1.3",
+   "f": [
+    1000,
+    1300
+   ],
+   "kind": "gen",
+   "duration_s": 6.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.03262540144909868,
+   "local_body_err_steady_m": 0.017955589429297175,
+   "joint_err_frame_max_steady_rad": 0.11353492259510163,
+   "tilt_steady_rad": 0.04931761063551136,
+   "entry_time_s": 0.62,
+   "cmd_mean": [
+    1.3,
+    0.0,
+    0.0
+   ],
+   "robot_err_mean": [
+    0.194,
+    0.1132,
+    0.1627
+   ],
+   "robot_err_rms": [
+    0.1951,
+    0.125,
+    0.1929
+   ],
+   "robot_vel_mean": [
+    1.106,
+    -0.003,
+    0.005
+   ],
+   "ref_err_mean": [
+    0.0117,
+    0.0487,
+    0.2009
+   ],
+   "modes": [
+    "run"
+   ],
+   "clips": [],
+   "joint_err_mean_rad": 0.03251250894007825,
+   "joint_err_frame_max_mean_rad": 0.11293008165264534,
+   "joint_err_p95_rad": 0.19001292649305024,
+   "local_body_err_mean_m": 0.018184028761957936,
+   "max_tilt_rad": 0.07492748996199419
+  },
+  {
+   "label": "explicit_walk1.3",
+   "f": [
+    1300,
+    1600
+   ],
+   "kind": "gen",
+   "duration_s": 6.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.032177013346227426,
+   "local_body_err_steady_m": 0.016624967694399955,
+   "joint_err_frame_max_steady_rad": 0.11895462201180015,
+   "tilt_steady_rad": 0.05854655967701997,
+   "entry_time_s": null,
+   "cmd_mean": [
+    1.3,
+    0.0,
+    0.0
+   ],
+   "robot_err_mean": [
+    0.3017,
+    0.1296,
+    0.1623
+   ],
+   "robot_err_rms": [
+    0.3023,
+    0.145,
+    0.1855
+   ],
+   "robot_vel_mean": [
+    0.998,
+    -0.029,
+    -0.005
+   ],
+   "ref_err_mean": [
+    0.0141,
+    0.0585,
+    0.1749
+   ],
+   "modes": [
+    "walk"
+   ],
+   "clips": [],
+   "joint_err_mean_rad": 0.032086701677534794,
+   "joint_err_frame_max_mean_rad": 0.1184729022392672,
+   "joint_err_p95_rad": 0.197973326041026,
+   "local_body_err_mean_m": 0.016406811664633873,
+   "max_tilt_rad": 0.06214527248776232
+  },
+  {
+   "label": "run2.0",
+   "f": [
+    1600,
+    1900
+   ],
+   "kind": "gen",
+   "duration_s": 6.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.041676884651040934,
+   "local_body_err_steady_m": 0.026900455784091157,
+   "joint_err_frame_max_steady_rad": 0.16613602613903145,
+   "tilt_steady_rad": 0.05891277292379843,
+   "entry_time_s": null,
+   "cmd_mean": [
+    2.0,
+    0.0,
+    0.0
+   ],
+   "robot_err_mean": [
+    0.672,
+    0.0822,
+    0.156
+   ],
+   "robot_err_rms": [
+    0.6729,
+    0.0922,
+    0.1804
+   ],
+   "robot_vel_mean": [
+    1.328,
+    0.003,
+    -0.054
+   ],
+   "ref_err_mean": [
+    0.0386,
+    0.0485,
+    0.1339
+   ],
+   "modes": [
+    "run"
+   ],
+   "clips": [],
+   "joint_err_mean_rad": 0.04187568604708439,
+   "joint_err_frame_max_mean_rad": 0.16729333147992861,
+   "joint_err_p95_rad": 0.24464471470687346,
+   "local_body_err_mean_m": 0.02717079233703284,
+   "max_tilt_rad": 0.09768283671573172
+  },
+  {
+   "label": "walk0.5",
+   "f": [
+    1900,
+    2150
+   ],
+   "kind": "gen",
+   "duration_s": 5.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.03131633738114353,
+   "local_body_err_steady_m": 0.01479600380750105,
+   "joint_err_frame_max_steady_rad": 0.1352540652290025,
+   "tilt_steady_rad": 0.052736555112941376,
+   "entry_time_s": null,
+   "cmd_mean": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "robot_err_mean": [
+    0.1031,
+    0.1161,
+    0.079
+   ],
+   "robot_err_rms": [
+    0.1202,
+    0.131,
+    0.091
+   ],
+   "robot_vel_mean": [
+    0.414,
+    0.014,
+    0.016
+   ],
+   "ref_err_mean": [
+    0.0933,
+    0.0068,
+    0.073
+   ],
+   "modes": [
+    "run",
+    "walk"
+   ],
+   "clips": [],
+   "joint_err_mean_rad": 0.03283789166878869,
+   "joint_err_frame_max_mean_rad": 0.1346354387300946,
+   "joint_err_p95_rad": 0.23541610808435415,
+   "local_body_err_mean_m": 0.016101782984620745,
+   "max_tilt_rad": 0.0770331879659386
+  },
+  {
+   "label": "stop",
+   "f": [
+    2150,
+    2300
+   ],
+   "kind": "gen",
+   "duration_s": 3.0,
+   "src_frac_gen": 1.0,
+   "joint_err_steady_rad": 0.0265249934366664,
+   "local_body_err_steady_m": 0.012084093489064024,
+   "joint_err_frame_max_steady_rad": 0.14007183602097,
+   "tilt_steady_rad": 0.05048495237106062,
+   "entry_time_s": 0.24,
+   "cmd_mean": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "robot_err_mean": [
+    0.0278,
+    0.0297,
+    0.0079
+   ],
+   "robot_err_rms": [
+    0.0341,
+    0.052,
+    0.0099
+   ],
+   "robot_vel_mean": [
+    0.014,
+    -0.009,
+    -0.004
+   ],
+   "ref_err_mean": [
+    0.0004,
+    0.0,
+    0.0002
+   ],
+   "modes": [
+    "stand",
+    "walk"
+   ],
+   "clips": [],
+   "joint_err_mean_rad": 0.028183387752261944,
+   "joint_err_frame_max_mean_rad": 0.12902232620237086,
+   "joint_err_p95_rad": 0.16189852245474454,
+   "local_body_err_mean_m": 0.013479175512162194,
+   "max_tilt_rad": 0.09927950687640741
+  }
+ ],
+ "switches": [],
+ "final_frames_ok": true
+}
