@@ -112,6 +112,7 @@ def main():
     ap.add_argument("--style_dim", type=int, default=0, help="per-clip style embedding dim (v2: 16)")
     ap.add_argument("--libs", default="walk=data/motions/f1_walk,data/motions/f1_walk_cmd run=data/motions/f1_run_e1g,data/motions/f1_run_cmd")
     ap.add_argument("--no_dataset", action="store_true")
+    ap.add_argument("--dataset_flags", default="--mirror", help="extra flags of tools/f1_cmd_dataset.py (v3: --mirror --stand_pitch_max 15 --zero_stand_cmd)")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
     summary = {"tag": a.tag, "boot": boot.BOOT}
@@ -135,7 +136,7 @@ def _main(a, summary):
     out_dir.mkdir(parents=True, exist_ok=True)
     ds = out_dir / "dataset.npz"
     if not a.no_dataset or not ds.exists():
-        boot.run([py, str(HERE / "tools/f1_cmd_dataset.py"), "--libs", *a.libs.split(), "--out", str(ds), "--mirror"], cwd=HERE, tail=3)
+        boot.run([py, str(HERE / "tools/f1_cmd_dataset.py"), "--libs", *a.libs.split(), "--out", str(ds), *a.dataset_flags.split()], cwd=HERE, tail=3)
     t0 = time.time()
     boot.run([py, str(HERE / "scripts/f1_locogen_train.py"), "--dataset", str(ds), "--out_dir", str(out_dir), "--steps", str(a.steps),
               "--batch", str(a.batch), "--lr", str(a.lr), "--hidden", a.hidden, "--w_foot", str(a.w_foot), "--w_stance", str(a.w_stance),
