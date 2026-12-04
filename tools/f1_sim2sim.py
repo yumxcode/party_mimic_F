@@ -43,6 +43,11 @@ motion npz): with the project's kp/kd the F1 cannot even hold its default pose u
 (ankle kp 60/45 N·m/rad vs the ~216 N·m/rad toppling stiffness, see F1_29DOF/f1_kp_kd.json
 "pd_free_stand"), so the oracle falls and is NOT an upper bound on the policy metrics.
 
+--onnx_ext <stream.onnx> --motion_npz <motion.npz>: the external-reference variant of the policy
+(tools/f1_export_stream_onnx.py: the 730-d goal vector is a graph input) fed by the reference stream of
+tools/f1_ref_stream.py built from the motion file. Same loop, same metrics; the rollout must equal the baked
+--onnx one frame by frame (tools/f1_stream_equiv.py).
+
 Usage:
   python tools/f1_sim2sim.py --onnx eval/f1_dance_v1_dance1_subject3_255_706.onnx \
       --mjcf assets/f1/f1_party.xml --out eval/dance1_subject3.npz --json eval/dance1_subject3.json
@@ -53,12 +58,16 @@ import argparse
 import ast
 import json
 import re
+import sys
 import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import mujoco
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from f1_ref_stream import RefStream  # noqa: E402
 
 try:
     import onnxruntime as ort
@@ -253,9 +262,56 @@ class OraclePolicy:
                 np.repeat(self.rw[f][None], B, 0), self.rq[min(f + 1, self.T - 1)])
 
 
+def fk_body_pos(mjcf: Path, names: list[str], tracked: list[str], rp, rq, jq):
+    """Tracked-body world positions by MuJoCo FK of the reference poses (T, len(tracked), 3)."""
+    m = mujoco.MjModel.from_xml_path(str(mjcf))
+    data = mujoco.MjData(m)
+    qadr = np.array([m.jnt_qposadr[m.joint(n).id] for n in names])
+    bid = [m.body(n).id for n in tracked]
+    bp = np.zeros((len(jq), len(tracked), 3))
+    for f in range(len(jq)):
+        mujoco.mj_resetData(m, data)
+        data.qpos[0:3] = rp[f]
+        data.qpos[3:7] = rq[f]
+        data.qpos[qadr] = jq[f]
+        mujoco.mj_forward(m, data)
+        bp[f] = data.xpos[bid]
+    return bp
+
+
+class StreamOnnxPolicy:
+    """External-goal ONNX driven by a reference stream (RefStream from a motion file here; the live closed loop
+    in tools/f1_closed_loop.py uses the same goal features from a generator / clip player). Same query() contract
+    as OnnxPolicy: the reference bodies are FK of the stream's frames, used for the metrics only."""
+
+    def __init__(self, path: str, motion_npz: str, mjcf: Path, names: list[str], tracked: list[str]):
+        self.sess = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
+        self.meta = dict(self.sess.get_modelmeta().custom_metadata_map)
+        assert self.meta.get("reference_interface") == "external_goal", self.meta.get("reference_interface")
+        self.name = Path(path).name
+        self.stream = RefStream.from_motion_file(motion_npz, K=int(self.meta["goal_frames"]))
+        self.T = len(self.stream)
+        self.meta["motion_num_frames"] = str(self.T)
+        self.meta["motion"] = Path(motion_npz).stem
+        self.rp, self.rq, self.jq = self.stream.root_p, self.stream.root_quat, self.stream.q
+        self.bp = fk_body_pos(mjcf, names, tracked, self.rp, self.rq, self.jq)
+        self.bq_all = np.repeat(self.rq[:, None, :], len(tracked), axis=1)
+
+    def query(self, obs_hist, f):
+        assert self.stream.ready(f), f"stream not ready for frame {f}"
+        s = self.stream
+        i = f - s.offset
+        a = self.sess.run(None, {"obs_history": obs_hist, "goal": s.goal(f)[None]})[0][0]
+        B = self.bp.shape[1]
+        return (a, s.q[i], s.d["qd"][i], self.bp[i], self.bq_all[i], np.repeat(s.d["root_v"][i][None], B, 0),
+                np.repeat(s.d["root_w"][i][None], B, 0), s.next_anchor_quat(f))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--onnx", default=None)
+    ap.add_argument("--onnx_ext", default=None, help="external-goal ONNX (tools/f1_export_stream_onnx.py)")
+    ap.add_argument("--motion_npz", default=None, help="reference stream for --onnx_ext")
     ap.add_argument("--oracle_npz", default=None, help="sanity check: PD replay of this motion instead of a policy")
     ap.add_argument("--mjcf", default=str(REPO / "assets/f1/f1_party.xml"))
     ap.add_argument("--out", default=None, help="rollout npz (also writes <stem>_motion.npz for check_motion_f1.py)")
@@ -265,7 +321,8 @@ def main():
                     help="self-check: teleport the robot to the reference every frame instead of stepping (A2/A3 ~ 0, "
                          "A4/A5 = the reference's gates; exercises the full-length frame alignment and the motion npz)")
     args = ap.parse_args()
-    assert args.onnx or args.oracle_npz, "--onnx or --oracle_npz"
+    assert args.onnx or args.oracle_npz or args.onnx_ext, "--onnx, --onnx_ext or --oracle_npz"
+    assert not args.onnx_ext or args.motion_npz, "--onnx_ext needs --motion_npz"
 
     tables = f1_tables()
     names = list(tables["F1_JOINT_NAMES"])
@@ -279,7 +336,12 @@ def main():
     alpha = np.array([0.25 * e / p for e, p in zip(effort, kp)])
     tracked = list(_tracked_bodies())
 
-    if args.onnx:
+    if args.onnx_ext:
+        pol = StreamOnnxPolicy(args.onnx_ext, args.motion_npz, Path(args.mjcf), names, tracked)
+        meta = pol.meta
+        assert meta["joint_names"].split(",") == names, "ONNX joint order differs from f1_constants"
+        H = int(meta["observation_history"])
+    elif args.onnx:
         pol = OnnxPolicy(args.onnx)
         meta = pol.meta
         assert meta["joint_names"].split(",") == names, "ONNX joint order differs from f1_constants"
