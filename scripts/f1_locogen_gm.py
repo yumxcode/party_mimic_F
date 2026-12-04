@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""gradmotion bootstrap: build the LocoGen training set from the repository's gated libraries and train the
+conditional locomotion generator (tools/f1_locogen.py) on the GPU.
+
+Steps inside the task container:
+  1. environment: a python with CUDA torch, numpy, scipy, mujoco, onnx, onnxruntime. The image's python is tried
+     first; otherwise a uv venv is created and torch comes from the Aliyun mirror of the cu128 wheels (the same
+     route scripts/f1_train.py uses), the rest from PyPI / the Aliyun PyPI mirror.
+  2. dataset: tools/f1_cmd_dataset.py on data/motions/{f1_walk,f1_walk_cmd,f1_run_e1g,f1_run_cmd} (+ mirror)
+  3. training: scripts/f1_locogen_train.py (--steps, --batch) -> output/<tag>/locogen.onnx etc.
+  4. publish: everything copied to /workspace/output as <tag>_<file>[.pt] (the only directory the platform lists)
+
+Usage:
+    gm-run party_mimic_F/scripts/f1_locogen_gm.py --tag locogen_v1 --steps 20000 --batch 4096
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import f1_train as boot  # noqa: E402
+
+WS, HERE = boot.WS, boot.HERE
+TORCH_INDEX = "https://mirrors.aliyun.com/pytorch-wheels/cu128/"
+PYPI_MIRROR = "https://mirrors.aliyun.com/pypi/simple/"
+NEEDED = ("torch", "numpy", "scipy", "mujoco", "onnx", "onnxruntime")
+
+
+def probe(python: str) -> tuple[bool, str]:
+    code = (
+        "import importlib.util, sys\n"
+        "miss = [m for m in ['numpy','scipy','mujoco','onnx','onnxruntime'] if importlib.util.find_spec(m) is None]\n"
+        "try:\n"
+        "    import torch\n"
+        "    cuda = torch.cuda.is_available()\n"
+        "except Exception:\n"
+        "    miss.append('torch'); cuda = False\n"
+        "print('MISSING', miss, 'CUDA', cuda, 'PY', sys.version.split()[0])\n"
+    )
+    p = subprocess.run([python, "-c", code], capture_output=True, text=True)
+    out = (p.stdout + p.stderr).strip().splitlines()
+    line = next((o for o in out if o.startswith("MISSING")), f"MISSING {list(NEEDED)} CUDA False PY ?")
+    return p.returncode == 0 and "MISSING [] CUDA True" in line, line
+
+
+def ensure_env(log):
+    for cand in ("python3", "python"):
+        ok, line = probe(cand)
+        log.append(f"probe {cand}: {line}")
+        if ok:
+            return cand, None
+    venv = WS / "locogen_venv"
+    if not (venv / "bin" / "python").exists():
+        boot.run(["uv", "venv", str(venv), "--python", "3.12"], cwd=WS, tail=3)
+    py = str(venv / "bin" / "python")
+    env = dict(os.environ, UV_HTTP_TIMEOUT="600")
+    boot.run(["uv", "pip", "install", "--python", py, "torch", "--index-url", TORCH_INDEX], cwd=WS, env=env, tail=4, timeout=3000)
+    boot.run(["uv", "pip", "install", "--python", py, "numpy", "scipy", "mujoco", "onnx", "onnxruntime", "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, timeout=1800)
+    ok, line = probe(py)
+    log.append(f"probe venv: {line}")
+    if not ok:
+        raise SystemExit(f"environment incomplete: {line}")
+    return py, None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tag", default="locogen_v1")
+    ap.add_argument("--steps", type=int, default=20000)
+    ap.add_argument("--batch", type=int, default=4096)
+    ap.add_argument("--lr", type=float, default=3e-4)
+    ap.add_argument("--hidden", default="512,512,512")
+    ap.add_argument("--w_foot", type=float, default=5.0)
+    ap.add_argument("--w_stance", type=float, default=5.0)
+    ap.add_argument("--libs", default="walk=data/motions/f1_walk,data/motions/f1_walk_cmd run=data/motions/f1_run_e1g,data/motions/f1_run_cmd")
+    ap.add_argument("--no_dataset", action="store_true")
+    ap.add_argument("--seed", type=int, default=0)
+    a = ap.parse_args()
+    summary = {"tag": a.tag, "boot": boot.BOOT}
+    try:
+        _main(a, summary)
+    finally:
+        (WS / "locogen_gm_summary.json").write_text(json.dumps(summary, indent=1))
+        print("\n[boot] ===== bootstrap summary =====", flush=True)
+        for line in boot.BOOT:
+            print(line, flush=True)
+
+
+def _main(a, summary):
+    log = []
+    py, _ = ensure_env(log)
+    summary["env"] = log
+    out_dir = WS / "output_locogen" / a.tag
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ds = out_dir / "dataset.npz"
+    if not a.no_dataset or not ds.exists():
+        boot.run([py, str(HERE / "tools/f1_cmd_dataset.py"), "--libs", *a.libs.split(), "--out", str(ds), "--mirror"], cwd=HERE, tail=3)
+    t0 = time.time()
+    boot.run([py, str(HERE / "scripts/f1_locogen_train.py"), "--dataset", str(ds), "--out_dir", str(out_dir), "--steps", str(a.steps),
+              "--batch", str(a.batch), "--lr", str(a.lr), "--hidden", a.hidden, "--w_foot", str(a.w_foot), "--w_stance", str(a.w_stance),
+              "--seed", str(a.seed)], cwd=HERE, tail=6, timeout=6 * 3600)
+    summary["train_seconds"] = round(time.time() - t0, 1)
+    out = WS / "output"
+    out.mkdir(exist_ok=True)
+    for name in ("locogen.onnx", "locogen.json", "locogen_last.pt", "train_log.json"):
+        src = out_dir / name
+        if src.exists():
+            shutil.copy2(src, out / f"{a.tag}_{name}.pt")
+            boot.blog(f"published {a.tag}_{name}.pt ({src.stat().st_size / 1e6:.1f} MB)")
+    shutil.copy2(out_dir / "dataset.json", out / f"{a.tag}_dataset.json.pt")
+    boot.blog("DONE")
+
+
+if __name__ == "__main__":
+    main()
