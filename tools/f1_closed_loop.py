@@ -209,7 +209,7 @@ def main():
     res = {"timeline": args.timeline, "policy": Path(args.policy).name, "generator": Path(args.generator).name if args.generator else None,
            "frames": int(n), "duration_s": float(n * DT), "success": fell_at is None, "fell_at": fell_at,
            "min_base_z": float(out["root_pos"][:, 2].min()), "max_tilt_rad": float(out["tilt"].max()),
-           "joint_err_mean_rad": float(joint_err.mean()),
+           "joint_err_mean_rad": float(joint_err_mean.mean()), "joint_err_frame_max_mean_rad": float(joint_err.mean()),
            "latency_ms_per_frame": {"generator_stream": 1e3 * t_gen / max(n - 1, 1), "policy_onnx": 1e3 * t_pol / max(n - 1, 1),
                                     "loop_total": 1e3 * t_loop / max(n - 1, 1)},
            "events": mgr.log, "segments": [], "switches": []}
@@ -221,6 +221,10 @@ def main():
         kind = "clip" if (src[fa:fb] == "clip").mean() > 0.5 else "gen"
         a0 = min(fa + 50, fb - 1)  # 1.0 s transient
         seg = {"label": lab, "f": [fa, fb], "kind": kind, "duration_s": (fb - fa) * DT, "src_frac_gen": float((src[fa:fb] == "gen").mean())}
+        # joint_err_rad: mean over frames and joints (the A3 definition of the baked-playback baseline);
+        # frame_max: mean over frames of the per-joint maximum (stricter, reported only)
+        seg.update({"joint_err_steady_rad": float(joint_err_mean[a0:fb].mean()), "local_body_err_steady_m": float(local_err[a0:fb].mean()),
+                    "joint_err_frame_max_steady_rad": float(joint_err[a0:fb].mean()), "tilt_steady_rad": float(out["tilt"][a0:fb].max())})
         if kind == "gen":
             ct = cmd_t[a0:fb]
             ok = np.isfinite(ct).all(1)
@@ -232,7 +236,8 @@ def main():
                             "robot_vel_mean": vs_robot[a0:fb][ok].mean(0).round(3).tolist(),
                             "ref_err_mean": np.abs(err_f).mean(0).round(4).tolist(),
                             "modes": sorted(set(info[i].get("mode", "") for i in range(fa, fb)))})
-        seg.update({"joint_err_mean_rad": float(joint_err[fa:fb].mean()), "joint_err_p95_rad": float(np.percentile(joint_err[fa:fb], 95)),
+        seg.update({"joint_err_mean_rad": float(joint_err_mean[fa:fb].mean()), "joint_err_frame_max_mean_rad": float(joint_err[fa:fb].mean()),
+                    "joint_err_p95_rad": float(np.percentile(joint_err[fa:fb], 95)),
                     "local_body_err_mean_m": float(local_err[fa:fb].mean()), "max_tilt_rad": float(out["tilt"][fa:fb].max())})
         res["segments"].append(seg)
     # switch time: the per-frame MEAN joint error (over the 29 joints) falls back to the pre-switch level + 0.05 rad

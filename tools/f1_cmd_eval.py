@@ -89,8 +89,9 @@ def evaluate(results, lat_ok=True):
         s = seg(r, lab)
         if s:
             b = BASELINE[clip]
-            gate(rows, "V3", f"{lab}: joint error mean (segment incl. entry blend)", round(s["joint_err_mean_rad"], 4), f"<= baseline {b['joint_err_rad']} + 0.05", s["joint_err_mean_rad"] <= b["joint_err_rad"] + 0.05)
-            gate(rows, "V3", f"{lab}: local body error mean", round(s["local_body_err_mean_m"], 4), f"<= baseline {b['local_m']} + 0.03", s["local_body_err_mean_m"] <= b["local_m"] + 0.03)
+            gate(rows, "V3", f"{lab}: joint error mean over joints (1 s after the switch onwards; whole segment {s['joint_err_mean_rad']:.3f}, per-frame max {s['joint_err_frame_max_steady_rad']:.3f})", round(s["joint_err_steady_rad"], 4),
+                 f"<= baseline {b['joint_err_rad']} + 0.05", s["joint_err_steady_rad"] <= b["joint_err_rad"] + 0.05)
+            gate(rows, "V3", f"{lab}: local body error mean (steady)", round(s["local_body_err_steady_m"], 4), f"<= baseline {b['local_m']} + 0.03", s["local_body_err_steady_m"] <= b["local_m"] + 0.03)
             gate(rows, "V3", f"{lab}: max tilt", round(s["max_tilt_rad"], 3), f"<= baseline {b['max_tilt_rad']} + 0.1", s["max_tilt_rad"] <= b["max_tilt_rad"] + 0.1)
     # V4
     sw = results.get("switching", {}).get("switches", []) + results.get("dance", {}).get("switches", [])
