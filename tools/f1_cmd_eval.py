@@ -44,8 +44,9 @@ def gate(rows, gid, item, value, lim, ok, note=""):
     rows.append({"gate": gid, "item": item, "value": value, "limit": lim, "pass": bool(ok), "note": note})
 
 
-def evaluate(results, lat_ok=True):
+def evaluate(results, lat_ok=True, skate=None):
     rows = []
+    skate = skate or {}
     r = results.get("walk_speeds", {})
     ok_all = r.get("success", False)
     gate(rows, "V1", "walk_speeds: no fall over 48 s", r.get("success"), "no fall", ok_all)
@@ -54,7 +55,9 @@ def evaluate(results, lat_ok=True):
         if s and "robot_err_mean" in s:
             v = s["robot_err_mean"][0]
             gate(rows, "V1", f"{lab}: |robot vx - cmd| mean", round(v, 4), lim, v <= lim and ok_all)
-            gate(rows, "V1", f"{lab}: |reference vx - cmd| mean (stream self-check)", round(s["ref_err_mean"][0], 4), 0.10, s["ref_err_mean"][0] <= 0.10)
+            gate(rows, "V1", f"{lab}: |reference vx - cmd| mean (always ~0: the root is imposed) + reference stance-foot skate", round(s["ref_err_mean"][0], 4), 0.10,
+                 s["ref_err_mean"][0] <= 0.10 and (skate.get(lab, {}).get("stance_speed_mean_m_s") is None or skate[lab]["stance_speed_mean_m_s"] <= 0.30),
+                 note=f"skate {skate.get(lab, {}).get('stance_speed_mean_m_s')} m/s, slip/stance {skate.get(lab, {}).get('slip_per_stance_cm')} cm")
     s = seg(r, "side_vy0.3")
     if s and "robot_err_mean" in s:
         gate(rows, "V1", "side_vy0.3: |robot vy - cmd|", round(s["robot_err_mean"][1], 4), 0.15, s["robot_err_mean"][1] <= 0.15 and ok_all)
@@ -78,8 +81,11 @@ def evaluate(results, lat_ok=True):
         if s and "robot_vel_mean" in s:
             v = s["robot_vel_mean"][0]
             gate(rows, "V2", f"{lab}: robot vx in {target} +/- {tol}", round(v, 3), f"[{target - tol:.2f}, {target + tol:.2f}]", abs(v - target) <= tol and r.get("success", False))
+    for lab, target, tol in (("auto_run2.0", 2.0, 0.4), ("auto_walk1.0", 1.0, 0.2)):
+        s = seg(r, lab)
+        if s and "entry_time_s" in s:
+            gate(rows, "V2", f"{lab}: robot speed enters {target} +/- {tol} and holds 0.5 s", s["entry_time_s"], "<= 2.0 s", s["entry_time_s"] is not None and s["entry_time_s"] <= 2.0)
     if r.get("success"):
-        # entry time into the band, measured on the robot's smoothed velocity (needs the npz)
         gate(rows, "V2", "walk_run: gait modes seen in the stream", sorted(set(sum((s.get("modes", []) for s in r.get("segments", [])), []))), "run and walk",
              {"run", "walk"} <= set(sum((s.get("modes", []) for s in r.get("segments", [])), [])))
     # V3
@@ -140,9 +146,17 @@ def main():
         results[name] = run_timeline(name, a.policy, a.generator, out_dir, a.root_vel, a.T_blend)
         r = results[name]
         print(f"== {name}: " + ("ERROR " + r["error"][-300:] if "error" in r else f"success={r['success']} frames={r['frames']} max_tilt={r['max_tilt_rad']:.3f}"), flush=True)
-    rows = evaluate(results)
+    # reference stance-foot skating of the walk_speeds stream (tools/f1_ref_skate.py)
+    skate = {}
+    ws = out_dir / "walk_speeds.npz"
+    if ws.exists():
+        sk = out_dir / "walk_speeds_skate.json"
+        subprocess.run([sys.executable, str(REPO / "tools/f1_ref_skate.py"), "--rollout", str(ws), "--json", str(sk)], capture_output=True, text=True)
+        if sk.exists():
+            skate = json.loads(sk.read_text()).get("reference_stream", {})
+    rows = evaluate(results, skate=skate)
     (out_dir / "acceptance_cmd.json").write_text(json.dumps({"policy": a.policy, "generator": a.generator, "root_vel": a.root_vel, "T_blend": a.T_blend,
-                                                             "gates": rows, "results": results}, indent=1))
+                                                             "gates": rows, "reference_skate": skate, "results": results}, indent=1))
     n_pass = sum(r["pass"] for r in rows)
     print(f"\n{len(rows)} gate items, {n_pass} pass, {len(rows) - n_pass} fail")
     for r in rows:
