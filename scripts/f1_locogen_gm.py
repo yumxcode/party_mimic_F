@@ -33,7 +33,9 @@ PYPI_MIRROR = "https://mirrors.aliyun.com/pypi/simple/"
 NEEDED = ("torch", "numpy", "scipy", "mujoco", "onnx", "onnxruntime")
 
 
-def probe(python: str) -> tuple[bool, str]:
+def probe(python: str) -> tuple[bool, str, list]:
+    """(ok, line, missing): the image python often has CUDA torch but not mujoco / onnx; the missing list is
+    returned so that a venv inheriting the image's torch only installs what is lacking."""
     code = (
         "import importlib.util, sys\n"
         "miss = [m for m in ['numpy','scipy','mujoco','onnx','onnxruntime'] if importlib.util.find_spec(m) is None]\n"
@@ -47,33 +49,38 @@ def probe(python: str) -> tuple[bool, str]:
     try:
         p = subprocess.run([python, "-c", code], capture_output=True, text=True)
     except (OSError, ValueError) as e:
-        return False, f"MISSING {list(NEEDED)} CUDA False PY ? ({e.__class__.__name__})"
+        return False, f"MISSING {list(NEEDED)} CUDA False PY ? ({e.__class__.__name__})", list(NEEDED)
     out = (p.stdout + p.stderr).strip().splitlines()
     line = next((o for o in out if o.startswith("MISSING")), f"MISSING {list(NEEDED)} CUDA False PY ?")
-    return p.returncode == 0 and "MISSING [] CUDA True" in line, line
+    missing = [m for m in NEEDED if m in line.replace("'", "").replace("[", " ").replace("]", " ").replace(",", " ").split()]
+    return p.returncode == 0 and "MISSING [] CUDA True" in line, line, missing
 
 
 def ensure_env(log):
-    cands = [sys.executable, "python3", "python"]
-    if os.environ.get("LOCOGEN_PY"):
-        cands.insert(0, os.environ["LOCOGEN_PY"])
-    for cand in cands:
-        ok, line = probe(cand)
-        if os.environ.get("LOCOGEN_ALLOW_CPU") and "MISSING []" in line:
-            ok = True  # local test only
-        log.append(f"probe {cand}: {line}")
-        if ok:
-            return cand, None
+    """1. the image python as is; 2. a venv with --system-site-packages on top of it (inherits CUDA torch) plus the
+    missing modules; 3. a fresh venv with torch from the Aliyun PyPI mirror (official CUDA build with its nvidia
+    wheels; the pytorch-wheels cu128 mirror serves a CPU-only 'torch' here: TASK_20261204_179, CUDA False)."""
+    base = os.environ.get("LOCOGEN_PY") or "python3"
+    ok, line, missing = probe(base)
+    log.append(f"probe {base}: {line}")
+    if ok or (os.environ.get("LOCOGEN_ALLOW_CPU") and not missing):
+        return base, None
+    has_torch_cuda = "CUDA True" in line
+    env = dict(os.environ, UV_HTTP_TIMEOUT="600")
     venv = WS / "locogen_venv"
     if not (venv / "bin" / "python").exists():
-        boot.run(["uv", "venv", str(venv), "--python", "3.12"], cwd=WS, tail=3)
+        boot.run(["uv", "venv", str(venv), "--python", base] + (["--system-site-packages"] if has_torch_cuda else []), cwd=WS, tail=3)
     py = str(venv / "bin" / "python")
-    env = dict(os.environ, UV_HTTP_TIMEOUT="600")
-    boot.run(["uv", "pip", "install", "--python", py, "torch", "--index-url", TORCH_INDEX], cwd=WS, env=env, tail=4, timeout=3000)
-    boot.run(["uv", "pip", "install", "--python", py, "numpy", "scipy", "mujoco", "onnx", "onnxruntime", "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, timeout=1800)
-    ok, line = probe(py)
+    if has_torch_cuda:
+        pkgs = [m for m in missing if m != "torch"]
+        if pkgs:
+            boot.run(["uv", "pip", "install", "--python", py, *pkgs, "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, timeout=1800)
+    else:
+        boot.run(["uv", "pip", "install", "--python", py, "torch", "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, timeout=3600)
+        boot.run(["uv", "pip", "install", "--python", py, *[m for m in NEEDED if m != "torch"], "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, timeout=1800)
+    ok, line, missing = probe(py)
     log.append(f"probe venv: {line}")
-    if not ok:
+    if not ok and not (os.environ.get("LOCOGEN_ALLOW_CPU") and not missing):
         raise SystemExit(f"environment incomplete: {line}")
     return py, None
 
@@ -105,6 +112,9 @@ def _main(a, summary):
     log = []
     py, _ = ensure_env(log)
     summary["env"] = log
+    for line in log:
+        boot.blog(line)
+    boot.blog(f"python used: {py}")
     out_dir = WS / "output_locogen" / a.tag
     out_dir.mkdir(parents=True, exist_ok=True)
     ds = out_dir / "dataset.npz"
