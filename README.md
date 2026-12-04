@@ -1,5 +1,14 @@
 # party_mimic_F — PartyMimic on the F1 29DOF humanoid (dance + walk + run motion tracking + MuJoCo sim2sim)
 
+**2026-12-04 — velocity commands, walk/run switching and seamless mocap-clip switching (frozen tracker + external lightweight generator):**
+`docs/survey_conditional_motion_generator.md` (survey / selection), `docs/reference_stream_interface.md` (50 Hz reference-stream interface; the baked
+ONNX and the external-goal ONNX are frame-by-frame equivalent on 16 clips), `docs/cmd_data_record.md` (UMR e4ea1c0 inventory + gate record),
+`docs/acceptance_plan_cmd.md` (gates), `docs/sim2sim_report_cmd.md` (results: delivered hybrid configuration 37/51 gate items, unpassed items listed),
+`docs/cmd_usage.md` (how to drive it). Code: `tools/f1_export_stream_onnx.py`, `tools/f1_ref_stream.py`, `tools/f1_locogen.py` (+ `scripts/f1_locogen_train.py`,
+`scripts/f1_locogen_gm.py`), `tools/f1_cmd_stream.py`, `tools/f1_cliploop_source.py`, `tools/f1_closed_loop.py`, `tools/f1_cmd_eval.py`, `tools/f1_ref_skate.py`,
+`tools/f1_cmd_video.py`; timelines `data/testsets/cmd_timelines/`; videos `videos/cmd_hybrid_*.mp4`.
+
+
 PartyMimic (Roboparty, MIT) adapted to the NIO F1 29DOF humanoid, trained on retargeted dance (LAFAN1
 via GMR) and walk/run (UMR F1 data + walk/run recipe) libraries on the gradmotion platform, and replayed
 in plain MuJoCo. Dance line: `docs/sim2sim_report.md`. Walk/run/unified line: `docs/sim2sim_report_walk_run.md`.
@@ -12,7 +21,8 @@ data/motions/f1/*.npz                49 dance clips (232 s, v6 recipe, all nine 
 data/motions/f1_walk/, f1_run/      walk 70 clips / 381 s, run 33 clips / 115 s (UMR F1 data, walk/run recipe v7); *_w9recipe = v1 archive
 data/motions/f1_all/                unified library = walk 70 + run 33 + dance 49 = 152 clips
 data/testsets/f1_walk_accept|f1_run_accept|f1_dance_accept/, f1_walk_holdout|f1_run_holdout|f1_holdout/   acceptance and held-out clips (references)
-data/umr_f1/                         UMR F1 retargeted data (129 clips, Lee-Weather/UMR) + self-retargeted outputs under work/
+data/umr_f1/                         UMR F1 retargeted data (210 clips at e4ea1c0, Lee-Weather/UMR; not in git) + self-retargeted outputs under work/
+data/motions/f1_walk_cmd/, f1_run_cmd/   cmd-generator libraries from the 81 new UMR clips (walk 133 clips / 2013 s, run 13 / 56 s; unchanged recipe + nine gates)
 data/motions/f1_v5recipe/, f1_v6_14clips/   archived earlier libraries (v5 GMR only; v6 14-clip set)
 tools/f1_flatten_feet.py             v6 recipe: stance-sole flatness compression on a v5 CSV (ankle-only)
 scripts/f1_train.py                  gradmotion bootstrap: clone PartyMimic, add F1, uv sync, train, export ONNX (--motion_dir, --export_dirs)
