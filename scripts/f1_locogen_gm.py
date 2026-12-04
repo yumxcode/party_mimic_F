@@ -67,15 +67,23 @@ def ensure_env(log):
         return base, None
     has_torch_cuda = "CUDA True" in line
     env = dict(os.environ, UV_HTTP_TIMEOUT="600")
+    if has_torch_cuda:
+        # install the missing modules into the image python itself (user site; no venv: a uv venv with
+        # --system-site-packages does not see this image's packages -- TASK_20261204_196)
+        pkgs = [m for m in missing if m != "torch"]
+        r = boot.run([base, "-m", "pip", "install", "--user", "-q", *pkgs, "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, check=False, timeout=1800)
+        if r.returncode != 0:
+            boot.run(["uv", "pip", "install", "--system", "--python", base, *pkgs, "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, timeout=1800)
+        ok, line, missing = probe(base)
+        log.append(f"probe {base} after install: {line}")
+        if ok or (os.environ.get("LOCOGEN_ALLOW_CPU") and not missing):
+            return base, None
+        raise SystemExit(f"environment incomplete after installing {pkgs}: {line}")
     venv = WS / "locogen_venv"
     if not (venv / "bin" / "python").exists():
-        boot.run(["uv", "venv", str(venv), "--python", base] + (["--system-site-packages"] if has_torch_cuda else []), cwd=WS, tail=3)
+        boot.run(["uv", "venv", str(venv), "--python", base], cwd=WS, tail=3)
     py = str(venv / "bin" / "python")
-    if has_torch_cuda:
-        pkgs = [m for m in missing if m != "torch"]
-        if pkgs:
-            boot.run(["uv", "pip", "install", "--python", py, *pkgs, "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, timeout=1800)
-    else:
+    if True:
         boot.run(["uv", "pip", "install", "--python", py, "torch", "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, timeout=3600)
         boot.run(["uv", "pip", "install", "--python", py, *[m for m in NEEDED if m != "torch"], "-i", PYPI_MIRROR], cwd=WS, env=env, tail=4, timeout=1800)
     ok, line, missing = probe(py)
