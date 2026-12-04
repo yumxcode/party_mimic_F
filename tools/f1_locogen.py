@@ -41,10 +41,11 @@ def mode_onehot(mode):
     return o
 
 
-def raw_input(phase, step_hz, cmd, mode) -> np.ndarray:
-    """(IN_DIM,) float32 raw generator input"""
-    return np.concatenate((phase_features(phase)[0], np.array([step_hz], np.float32), np.asarray(cmd, np.float32).reshape(3),
-                           mode_onehot(mode))).astype(np.float32)
+def raw_input(phase, step_hz, cmd, mode, style=None) -> np.ndarray:
+    """(IN_DIM,) [+ style dim] float32 raw generator input; ``style`` is the per-clip style embedding (v2 models)."""
+    x = np.concatenate((phase_features(phase)[0], np.array([step_hz], np.float32), np.asarray(cmd, np.float32).reshape(3),
+                        mode_onehot(mode))).astype(np.float32)
+    return x if style is None else np.concatenate((x, np.asarray(style, np.float32))).astype(np.float32)
 
 
 def input_names() -> list[str]:
@@ -66,6 +67,28 @@ class LocoGenRuntime:
         self.sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
         self.meta = meta or json.loads(Path(onnx_path).with_suffix(".json").read_text())
         self.cadence = self.meta["cadence_table"]["table"]
+        self.styles = self.meta.get("style_table")  # v2: per-clip embeddings + mean speed + category
+        self._style_cache = {}
+
+    def style_for(self, mode: str, speed: float):
+        """v2 models: the embedding of the training clip of this gait category whose mean speed is closest to the
+        commanded speed (so the regressed gait keeps a real clip's stride / cadence); stand -> the mean embedding.
+        v1 models: None."""
+        if not self.styles:
+            return None
+        key = (mode, round(speed, 1))
+        if key in self._style_cache:
+            return self._style_cache[key]
+        emb = np.asarray(self.styles["embedding"], np.float32)
+        cat = np.asarray(self.styles["category"])
+        vm = np.asarray(self.styles["v_mean"], np.float64)
+        if mode == "stand":
+            v = emb.mean(0)
+        else:
+            sel = np.nonzero(cat == ("run" if mode == "run" else "walk"))[0]
+            v = emb[sel[np.argmin(np.abs(vm[sel] - speed))]]
+        self._style_cache[key] = v
+        return v
 
     def cadence_for(self, mode: str, speed: float) -> float:
         """median steps/s of the training data for the mode and speed (0.1 m/s bins, clamped)"""
@@ -78,21 +101,23 @@ class LocoGenRuntime:
                     return float(tab[j])
         return 0.0
 
-    def step(self, phase: float, step_hz: float, cmd, mode) -> dict:
-        x = raw_input(phase, step_hz, cmd, mode)[None]
+    def step(self, phase: float, step_hz: float, cmd, mode, style=None) -> dict:
+        if style is None and self.styles:
+            style = self.style_for(mode, float(np.hypot(cmd[0], cmd[1])))
+        x = raw_input(phase, step_hz, cmd, mode, style)[None]
         y = self.sess.run(None, {"x": x})[0][0]
         return {"q": y[:N_J].copy(), "z": float(y[N_J]), "roll": float(y[N_J + 1]), "pitch": float(y[N_J + 2]),
                 "v": y[N_J + 3:N_J + 6].copy(), "contact": 1.0 / (1.0 + np.exp(-y[N_J + 6:N_J + 8]))}  # logits -> probabilities
 
 
-def build_torch_model(hidden=(512, 512, 512)):
+def build_torch_model(hidden=(512, 512, 512), in_dim=IN_DIM):
     import torch
     from torch import nn
 
     class Net(nn.Module):
         def __init__(self):
             super().__init__()
-            layers, d = [], IN_DIM
+            layers, d = [], in_dim
             for h in hidden:
                 layers += [nn.Linear(d, h), nn.ELU()]
                 d = h
@@ -138,7 +163,7 @@ def export_onnx(net, stats: dict, out: str, meta: dict):
 
     dev = next(net.parameters()).device
     wrapped = NormalizedLocoGen(net, *(torch.tensor(stats[k], dtype=torch.float32, device=dev) for k in ("x_mean", "x_std", "y_mean", "y_std"))).eval()
-    x = torch.zeros(1, IN_DIM, device=dev)
+    x = torch.zeros(1, meta["in_dim"], device=dev)
     torch.onnx.export(wrapped.module, (x,), out, input_names=["x"], output_names=["y"], opset_version=17, dynamo=False,
                       dynamic_axes={"x": {0: "b"}, "y": {0: "b"}})
     import json

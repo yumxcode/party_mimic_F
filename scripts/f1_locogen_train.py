@@ -64,6 +64,7 @@ def main():
     ap.add_argument("--hidden", default="512,512,512")
     ap.add_argument("--val_frac", type=float, default=0.1)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--style_dim", type=int, default=0, help="per-clip style embedding dimension (v2: 16; 0 = off)")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--threads", type=int, default=0, help="torch CPU threads (local smoke test)")
     ap.add_argument("--log_every", type=int, default=1000)
@@ -91,7 +92,13 @@ def main():
     val_pairs = pairs[is_val[pairs]]
     train_pairs = pairs[~is_val[pairs]]
     print(f"dataset {N} frames, {len(clips)} clips, pairs train {len(train_pairs)} val {len(val_pairs)} (val clips {len(val_clips)})", flush=True)
+    clip_ids = d["clip"].astype(np.int64)
+    n_clips = int(clip_ids.max()) + 1
+    style_emb = nn.Embedding(n_clips, a.style_dim) if a.style_dim > 0 else None
+    if style_emb is not None:
+        nn.init.normal_(style_emb.weight, std=0.5)
     X_t, Y_t = torch.tensor(X, device=dev), torch.tensor(Y, device=dev)
+    CL_t = torch.tensor(clip_ids, device=dev)
     R_all = quat_to_mat_torch(torch.tensor(d["root_quat"], dtype=torch.float32, device=dev))
     P_all = torch.tensor(d["root_p"], dtype=torch.float32, device=dev)
     Ry_all = yaw_mat_torch(R_all)
@@ -99,23 +106,30 @@ def main():
     F_all = torch.tensor(d["frame"], device=dev)
     K_all = torch.tensor(d["clip"], device=dev)
     x_mean, x_std = X_t.mean(0), X_t.std(0).clamp(min=1e-6)
+    n_raw = len(x_mean)
+    if style_emb is not None:  # the raw dims keep their stats; the embedding dims pass through (mean 0, std 1)
+        x_mean = torch.cat((x_mean, torch.zeros(a.style_dim, device=dev)))
+        x_std = torch.cat((x_std, torch.ones(a.style_dim, device=dev)))
     y_mean, y_std = Y_t.mean(0), Y_t.std(0).clamp(min=1e-6)
     fk = TorchFK(device=a.device)
-    net = LG.build_torch_model(tuple(int(h) for h in a.hidden.split(","))).to(dev)
-    ema = LG.build_torch_model(tuple(int(h) for h in a.hidden.split(","))).to(dev)
+    in_dim = LG.IN_DIM + a.style_dim
+    net = LG.build_torch_model(tuple(int(h) for h in a.hidden.split(",")), in_dim=in_dim).to(dev)
+    ema = LG.build_torch_model(tuple(int(h) for h in a.hidden.split(",")), in_dim=in_dim).to(dev)
     ema.load_state_dict(net.state_dict())
-    opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=1e-4)
+    params = list(net.parameters()) + (list(style_emb.parameters()) if style_emb is not None else [])
+    opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.steps, eta_min=a.lr * 0.05)
     bce = nn.BCEWithLogitsLoss()
     NJ = LG.N_J
 
-    def outputs(idx):
-        x = (X_t[idx] - x_mean) / x_std
-        y = net(x)
-        return y_mean + y_std * y
+    def inputs(idx):
+        x = (X_t[idx] - x_mean[:n_raw]) / x_std[:n_raw]
+        if style_emb is not None:
+            x = torch.cat((x, style_emb(CL_t[idx])), 1)
+        return x
 
     def losses(idx, model):
-        x = (X_t[idx] - x_mean) / x_std
+        x = inputs(idx)
         y = y_mean + y_std * model(x)
         yt = Y_t[idx]
         lq = torch.nn.functional.mse_loss(y[:, :NJ], yt[:, :NJ])
@@ -130,7 +144,7 @@ def main():
         j = idx + 1
         assert (F_all[idx] + 1 == F_all[j]).all() and (K_all[idx] == K_all[j]).all()
         f0 = feet_world(fk, R_all[idx], qh, P_all[idx])
-        f1 = feet_world(fk, R_all[j], y_mean[:NJ] + y_std[:NJ] * model(((X_t[j] - x_mean) / x_std))[:, :NJ], P_all[j])
+        f1 = feet_world(fk, R_all[j], y_mean[:NJ] + y_std[:NJ] * model(inputs(j))[:, :NJ], P_all[j])
         stance = (C_all[idx] > 0.5) & (C_all[j] > 0.5)
         lstance = (((f1 - f0) ** 2).sum(-1) * stance).sum() / stance.sum().clamp(min=1)
         total = lq + lroot + 0.5 * lv + 0.2 * lc + a.w_foot * lfoot + a.w_stance * lstance
@@ -177,11 +191,18 @@ def main():
     stats = {"x_mean": x_mean.cpu().numpy(), "x_std": x_std.cpu().numpy(), "y_mean": y_mean.cpu().numpy(), "y_std": y_std.cpu().numpy()}
     ck = {"net": net.state_dict(), "ema": ema.state_dict(), "stats": {k: v for k, v in stats.items()}, "args": vars(a),
           "steps": a.steps, "val_clips": sorted(int(c) for c in val_clips)}
+    style_table = None
+    if style_emb is not None:
+        emb = style_emb.weight.detach().cpu().numpy()
+        style_table = {"embedding": emb.round(5).tolist(), "v_mean": [c["v_mean"] for c in meta["clips"]],
+                       "category": [(("walk" if c["cat"] == "walk" else "run") if c["cat"] in ("walk", "run") else c["cat"]) for c in meta["clips"]],
+                       "clips": [c["path"] + (" (mirror)" if c["mirror"] else "") for c in meta["clips"]]}
     torch.save(ck, out_dir / "locogen_last.pt")
     ema.eval()
-    export_meta = {"dataset": a.dataset, "steps": a.steps, "hidden": a.hidden, "modes": list(LG.MODES), "in_dim": LG.IN_DIM,
-                   "out_dim": LG.OUT_DIM, "input_names": LG.input_names(), "output_names": LG.output_names(),
-                   "cadence_table": meta["cadence_table"], "weights": "ema", "val": log["val"][-1]["val_ema"]}
+    export_meta = {"dataset": a.dataset, "steps": a.steps, "hidden": a.hidden, "modes": list(LG.MODES), "in_dim": LG.IN_DIM + a.style_dim,
+                   "out_dim": LG.OUT_DIM, "input_names": LG.input_names() + [f"style{i}" for i in range(a.style_dim)], "output_names": LG.output_names(),
+                   "cadence_table": meta["cadence_table"], "style_dim": a.style_dim, "style_table": style_table,
+                   "weights": "ema", "val": log["val"][-1]["val_ema"]}
     LG.export_onnx(ema, stats, str(out_dir / "locogen.onnx"), export_meta)
     log["final_val"] = log["val"][-1]
     (out_dir / "train_log.json").write_text(json.dumps(log, indent=1))
@@ -189,10 +210,10 @@ def main():
     import onnxruntime as ort
 
     sess = ort.InferenceSession(str(out_dir / "locogen.onnx"), providers=["CPUExecutionProvider"])
-    xs = torch.tensor(X[:512], device=dev)
     with torch.no_grad():
+        xs = torch.cat(((X_t[:512] - x_mean[:n_raw]) / x_std[:n_raw], style_emb(CL_t[:512])), 1) if style_emb is not None else (X_t[:512] - x_mean) / x_std
         ref = LG.NormalizedLocoGen(ema, *(torch.tensor(stats[k], device=dev) for k in ("x_mean", "x_std", "y_mean", "y_std")))(xs).cpu().numpy()
-    got = sess.run(None, {"x": X[:512].astype(np.float32)})[0]
+    got = sess.run(None, {"x": xs.cpu().numpy()})[0]
     log["onnx_vs_torch_max_abs"] = float(np.abs(ref - got).max())
     (out_dir / "train_log.json").write_text(json.dumps(log, indent=1))
     print("DONE", json.dumps({"final_val": log["final_val"]["val_ema"], "onnx_vs_torch_max_abs": log["onnx_vs_torch_max_abs"]}), flush=True)
