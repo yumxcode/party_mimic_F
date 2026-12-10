@@ -13,8 +13,8 @@
 | 训练 | ucloud `scripts/f1_ucloud_sim2real_train.sh`：`f1_dance_dr_v1_s0_ucloud`（sim_r 0.8485，term 0.00053）与 `f1_dance_dr_v1_a50_s0_ucloud`（sim_r 0.8125，term 0）；12k it / 4096 envs / seed 0；日志/checkpoint `eval/f1_dance_dr_v1_*_ucloud/` |
 | 选定舞蹈 | `dance2_subject4_6300_6450`：4.98 s、10 步、单撑 70.7 %、腾空 1.6 %、jerk 405、上身能量 3.89、范围 13.7 rad；九门全过；`tools/f1_dance_select.py` |
 | 部署 ONNX | `deliver/deploy_kit/f1_dance_dr_v1_a50_s0_ucloud/`：deploy ONNX 35 MB + yaml + check.npz + 参考 npz + manifest；接口与现有部署一致（proprio 930 / root_quat_hist 80 / ref_joint_pos 348 / ref_root 84 → action 29）；CPU MuJoCo deploy 回放 249/249，joint_err 0.0444 |
-| sim2sim 对比 | nominal：joint_err 0.0540 → **0.0445**，踝力矩 9.99 → **8.26 N·m**，双撑踝误差 0.0887 → **0.0574**，双撑 wy_std 0.390 → 0.374；**CoM −3 cm：旧 74 帧跌倒，交付 249/249 完成，pitch_rel 7.58° → 1.52°，com_x_rel +6.81 → −0.82 cm**；DR-only（x1.0）com_lean 跌倒 74（pitch_rel 10.96°）→ 踝 scale x0.5 是必要条件 |
-| 未解决 | 观测延迟未训练；real_proxy（噪声/延迟/倾斜 + CoM + 接触/执行器）仍跌倒 62/249；双撑 wy_std 仅 −4 %；部署旧参考 `dance1_subject3_255_706` 无真实腾空相，用户“腾空期”口径待确认 |
+| sim2sim 对比 | nominal：joint_err 0.0540 → **0.0445**，踝力矩 9.99 → **8.26 N·m**，双撑踝误差 0.0887 → **0.0574**，双撑 3–5 Hz 频带 RMS 0.0407 → **0.0159（−61 %）**；**CoM −3 cm：旧 74 帧跌倒，交付 249/249 完成，pitch_rel 7.58° → 1.52°，com_x_rel +6.81 → −0.82 cm**；DR-only（x1.0）com_lean 跌倒 74（pitch_rel 10.96°）→ 踝 scale x0.5 是必要条件 |
+| 未解决 | 观测延迟未训练；real_proxy（噪声/延迟/倾斜 + CoM + 接触/执行器）仍跌倒 62/249；总 wy_std 仅 −4 %（4 Hz 频带 −61 %）；部署旧参考 `dance1_subject3_255_706` 无真实腾空相，用户“腾空期”口径待确认 |
 | 产物 | 报告 `docs/sim2sim_report.md` §12；视频 `videos/f1_sim2real_dance2_6300_6450_{old,new}.mp4`；实验 `lab_notebook exp_5b74a802`；分支 `sim2real_dr` |
 
 ## A. 当前任务（2026-12-04 起）：速度指令 cmd=(vx,vy,ω) + 走/跑切换 + 无缝切回动捕（外挂轻量实时条件运动生成器）
