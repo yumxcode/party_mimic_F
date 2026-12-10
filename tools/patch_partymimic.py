@@ -39,6 +39,67 @@ def patch(path: Path, old: str, new: str, marker: str | None = None) -> None:
     print(f"[patch] ok: {path.name}")
 
 
+def patch_sensing_stateless_imu(repo: Path) -> None:
+    """Stateless IMU mounting tilt and gyro bias for the policy observation (F1 sim2real DR).
+
+    The training stack runs the collection step as a CUDA graph and train.py asserts that the sensing
+    chain is stateless (no IMU filters, no delays). PartyMimic's ``SensingCfg`` therefore has no way to
+    randomize an IMU mounting tilt / gyro bias. This patch adds two stateless fields, sampled per
+    episode into xi and applied in ``ObsPipeline.raw_obs``:
+        R_att = R @ so3_exp([tilt_roll, tilt_pitch, 0]),  ang_vel = R_att^T w + gyro_bias.
+    No filter state, so the CUDA-graph assert still passes and the world model sees the same xi."""
+    sensing = repo / "src" / "partymimic" / "sensing.py"
+    dr = repo / "src" / "partymimic" / "dr.py"
+
+    patch(sensing,
+          '''    imu: ImuCfg | None = None
+    joint_vel_filter: JointVelFilterCfg | None = None''',
+          '''    imu: ImuCfg | None = None
+    joint_vel_filter: JointVelFilterCfg | None = None
+    imu_tilt: float = 0.0
+    """Stateless mounting roll/pitch half-range (rad), per episode (CUDA-graph safe; no filter chain)."""
+    gyro_bias: float = 0.0
+    """Stateless per-axis gyro bias half-range (rad/s), per episode."""''',
+          marker="imu_tilt: float = 0.0")
+
+    patch(sensing,
+          '''        else:
+            R_att = R
+            ang_vel = (R.transpose(-1, -2) @ w.unsqueeze(-1)).squeeze(-1)''',
+          '''        else:
+            R_att = R
+            if self.cfg.imu_tilt > 0:  # F1 stateless IMU mounting tilt
+                rp = self.layout.get(xi, "imu_tilt")
+                tilt = so3_exp(torch.cat((rp, torch.zeros_like(rp[..., :1])), -1))
+                R_att = R @ tilt
+            ang_vel = (R_att.transpose(-1, -2) @ w.unsqueeze(-1)).squeeze(-1)
+            if self.cfg.gyro_bias > 0:  # F1 stateless gyro bias
+                ang_vel = ang_vel + self.layout.get(xi, "gyro_bias")''',
+          marker="F1 stateless IMU mounting tilt")
+
+    patch(dr,
+          '''        if s.imu is not None:
+            add("imu_tilt", [0.0, 0.0], [max(s.imu.tilt, 1e-6)] * 2)
+            add("gyro_bias", [0.0] * 3, [max(s.imu.gyro_bias, 1e-6)] * 3)''',
+          '''        if s.imu is not None or s.imu_tilt > 0 or s.gyro_bias > 0:
+            tilt = s.imu.tilt if s.imu is not None else s.imu_tilt
+            bias = s.imu.gyro_bias if s.imu is not None else s.gyro_bias
+            add("imu_tilt", [0.0, 0.0], [max(tilt, 1e-6)] * 2)
+            add("gyro_bias", [0.0] * 3, [max(bias, 1e-6)] * 3)''',
+          marker="s.imu_tilt > 0 or s.gyro_bias > 0")
+
+    patch(dr,
+          '''        if s.imu is not None:
+            xi[env_ids, L.slices["imu_tilt"]] = torch.empty(n, 2, device=dev).uniform_(-s.imu.tilt, s.imu.tilt)
+            xi[env_ids, L.slices["gyro_bias"]] = torch.empty(n, 3, device=dev).uniform_(-s.imu.gyro_bias, s.imu.gyro_bias)''',
+          '''        if s.imu is not None or s.imu_tilt > 0 or s.gyro_bias > 0:
+            tilt = s.imu.tilt if s.imu is not None else s.imu_tilt
+            bias = s.imu.gyro_bias if s.imu is not None else s.gyro_bias
+            xi[env_ids, L.slices["imu_tilt"]] = torch.empty(n, 2, device=dev).uniform_(-tilt, tilt)
+            xi[env_ids, L.slices["gyro_bias"]] = torch.empty(n, 3, device=dev).uniform_(-bias, bias)''',
+          marker="F1 stateless gyro bias (reset)")
+
+
 def main(repo: Path) -> None:
     src = repo / "src" / "partymimic"
 
@@ -58,6 +119,7 @@ FEET = [robot.tracked_bodies.index(b) for b in _FEET] if all(b in robot.tracked_
 FEET = [robot.tracked_bodies.index(b) for b in _FEET] if all(b in robot.tracked_bodies for b in _FEET) else []''')
 
     patch_collect_eager_switch(repo / "src" / "partymimic" / "train.py")
+    patch_sensing_stateless_imu(repo)
 
 
 def patch_collect_eager_switch(path: Path) -> None:
