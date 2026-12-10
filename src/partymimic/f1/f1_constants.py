@@ -127,9 +127,8 @@ DEFAULT_JOINT_POS = {
 #     (Table A.1 noise widened to the F1 encoder/IMU chain), stateless IMU mounting tilt +-2 deg and gyro
 #     bias +-0.02 rad/s per episode (patch_partymimic.py; the training stack's stateful IMU filter chain is
 #     disabled by train.py's CUDA-graph assert, so the tilt/bias are applied statelessly);
-#   * joint encoder offset: ankle 0.03 rad, other joints 0.01 rad.
-# External pushes are not randomized: PartyMimic's collection CUDA graph asserts that no pushes are
-# enabled (train.py), and the reported gaps are tracking/oscillation gaps rather than fall robustness.
+#   * joint encoder offset: ankle 0.03 rad, other joints 0.01 rad;
+#   * mild external pushes every 6-12 s (0.1 m/s, 0.05 rad/s).
 ANKLE_SCALE_MULT = float(os.environ.get("PM_F1_ANKLE_SCALE_MULT", "1.0"))
 DR_PROFILE = os.environ.get("PM_F1_DR_PROFILE", "baseline")
 
@@ -152,6 +151,8 @@ def _dr(profile: str) -> tuple[DomainRandCfg, SensingCfg, tuple[tuple[float, flo
             pd_gain_scale=((tuple(range(len(F1_JOINT_NAMES))), (0.8, 1.2), (0.7, 1.3)),),
             armature_range=(0.8, 1.2),
             damping_range=(0.5, 2.0),
+            push_interval_s=(6.0, 12.0),
+            push_velocity=(0.1, 0.1, 0.0, 0.05, 0.05, 0.05),
         )
         sensing = SensingCfg(noise_joint_pos=0.02, noise_joint_vel=0.8, noise_ang_vel=0.3,
                              noise_gravity=0.08, noise_ref_ori=0.08, imu_tilt=0.035, gyro_bias=0.02)
