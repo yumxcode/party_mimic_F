@@ -1,0 +1,29 @@
+# f1_dance_dr_v1_s0_ucloud — sim2real DR control (ankle action_scale x1.0)
+
+**对照组**（2026-12-10，ucloud）：与 `f1_dance_dr_v1_a50_s0_ucloud` 完全相同的 dr_v1 配置、49 段 v6 舞蹈库、
+12k it / 4096 envs / seed 0、上游 `8ee9894`，唯一差别是踝 action_scale 保持基线的 **1.0078 / 1.2133 rad**
+（x1.0）。用于回答“踝 action_scale 缩小到底带来什么”。
+
+## 文件
+
+| 文件 | 内容 |
+|---|---|
+| `f1_dance_dr_v1_s0_ucloud_deploy.onnx`（35 MB） | 部署图，接口同 `f1_dance_dr_v1_a50_s0_ucloud` |
+| `f1_dance_dr_v1_s0_ucloud_deploy.yaml` | action_scale 踝 1.0078/1.2133（基线值） |
+| `f1_dance_dr_v1_s0_ucloud_deploy.check.npz` | 冒烟输入 + torch 输出 |
+| `reference/dance2_subject4_6300_6450.npz` | 同一选定舞蹈参考 |
+| `manifest.json` / `manifest.csv` | 片段与回放指标 |
+
+## 结果（CPU MuJoCo，ucloud）
+
+| 项 | DR x1.0（本包） | DR x0.5（交付包） | 旧策略 f1_dance_v6b_s0 |
+|---|---|---|---|
+| nominal joint_err | 0.0456 | **0.0445** | 0.0540 |
+| nominal 踝误差 / 踝力矩 | 0.0588 / 9.34 | **0.0578 / 8.26** | 0.0665 / 9.99 |
+| nominal 双撑 wy_std | 0.400 | **0.374** | 0.390 |
+| com_lean（CoM −3 cm） | **跌倒 74/249**，pitch_rel 10.96°，com_x_rel +8.61 cm | **成功 249/249**，pitch_rel 1.52°，com_x_rel −0.82 cm | 跌倒 74/249，pitch_rel 7.58°，com_x_rel +6.81 cm |
+| real_proxy | 跌倒 55/249 | 跌倒 62/249 | 跌倒 51–66/249 |
+
+结论：dr_v1 单独（x1.0）改善了 nominal 跟踪与双撑误差，但**不能**修复 CoM 后仰缺口（反而更早跌倒）；
+踝 action_scale x0.5 才是让策略在 −3 cm CoM 下完成整段、把后仰从 7.58° 压到 1.52° 的关键。
+训练侧 12k：sim_r 0.8485、term_frac 0.00053、ep_len 135.9。

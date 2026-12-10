@@ -1,4 +1,9 @@
-# Sim2real 策略模型（三个）
+# Sim2real 策略模型
+
+**2026-12-10 sim2real DR 线（新）**：`deliver/deploy_kit/f1_dance_dr_v1_a50_s0_ucloud/`（交付：dr_v1 + 踝 action_scale x0.5，选定舞蹈
+`dance2_subject4_6300_6450`）与 `deliver/deploy_kit/f1_dance_dr_v1_s0_ucloud/`（对照：dr_v1 + 踝 x1.0）。部署接口与下面的
+三个历史策略完全一致（外部参考 deploy 图：`proprio [930]` / `root_quat_hist [80]` / `ref_joint_pos [348]` /
+`ref_root [84]` → `action [29]`）。报告与对比见 `docs/sim2sim_report.md` §12。
 
 本地对比视频 `videos/f1_all_e6b_compare_*.mp4`、`videos/f1_all_compare_*.mp4`、`videos/f1_dance_v6b_compare.mp4` 所用的三个策略的 checkpoint（PartyMimic / mjlab 训练栈 `.pt`，2026-12-02 导出）：
 

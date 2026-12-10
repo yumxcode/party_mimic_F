@@ -1,5 +1,22 @@
 # PROGRESS — F1 29DOF PartyMimic
 
+## 0. 当前任务（2026-12-10 起）：已部署舞蹈策略的 sim2real gap 闭环（DR → 重训 → sim2sim → 部署 ONNX）
+
+**状态（2026-12-10）：完成。** 旧策略 `f1_dance_v6b_s0`（TASK_20261128_111）三类 gap（腾空踝 0.16–0.18 rad / 10–12 N·m、
+双撑 4 Hz wy_std 0.41 vs 0.25、f=150..225 约 3° 后仰 CoM_x +2.6–3.2 cm）→ `dr_v1` + 踝 action_scale x0.5 重训
+（ucloud 12k it / 4096 envs / seed 0；gradmotion 不可用）→ 选定舞蹈 `dance2_subject4_6300_6450` 导出 deploy ONNX。
+
+| 项 | 结果 |
+|---|---|
+| DR 配置 | `src/partymimic/f1/f1_constants.py` `dr_v1`：接触 solref、PD/armature/damping/**forcerange x0.7–1.0**、质量/CoM x ±4 cm、关节零偏、观测噪声、无状态 IMU 倾斜/零偏；动作延迟保留基线 1–4 子步；观测延迟未训练（stateful 链被采集图断言禁用） |
+| 踝 action_scale | 基线 1.0078/1.2133 → **0.5039/0.6067（x0.5）**；对照 x1.0（DR-only） |
+| 训练 | ucloud `scripts/f1_ucloud_sim2real_train.sh`：`f1_dance_dr_v1_s0_ucloud`（sim_r 0.8485，term 0.00053）与 `f1_dance_dr_v1_a50_s0_ucloud`（sim_r 0.8125，term 0）；12k it / 4096 envs / seed 0；日志/checkpoint `eval/f1_dance_dr_v1_*_ucloud/` |
+| 选定舞蹈 | `dance2_subject4_6300_6450`：4.98 s、10 步、单撑 70.7 %、腾空 1.6 %、jerk 405、上身能量 3.89、范围 13.7 rad；九门全过；`tools/f1_dance_select.py` |
+| 部署 ONNX | `deliver/deploy_kit/f1_dance_dr_v1_a50_s0_ucloud/`：deploy ONNX 35 MB + yaml + check.npz + 参考 npz + manifest；接口与现有部署一致（proprio 930 / root_quat_hist 80 / ref_joint_pos 348 / ref_root 84 → action 29）；CPU MuJoCo deploy 回放 249/249，joint_err 0.0444 |
+| sim2sim 对比 | nominal：joint_err 0.0540 → **0.0445**，踝力矩 9.99 → **8.26 N·m**，双撑踝误差 0.0887 → **0.0574**，双撑 wy_std 0.390 → 0.374；**CoM −3 cm：旧 74 帧跌倒，交付 249/249 完成，pitch_rel 7.58° → 1.52°，com_x_rel +6.81 → −0.82 cm**；DR-only（x1.0）com_lean 跌倒 74（pitch_rel 10.96°）→ 踝 scale x0.5 是必要条件 |
+| 未解决 | 观测延迟未训练；real_proxy（噪声/延迟/倾斜 + CoM + 接触/执行器）仍跌倒 62/249；双撑 wy_std 仅 −4 %；部署旧参考 `dance1_subject3_255_706` 无真实腾空相，用户“腾空期”口径待确认 |
+| 产物 | 报告 `docs/sim2sim_report.md` §12；视频 `videos/f1_sim2real_dance2_6300_6450_{old,new}.mp4`；实验 `lab_notebook exp_5b74a802`；分支 `sim2real_dr` |
+
 ## A. 当前任务（2026-12-04 起）：速度指令 cmd=(vx,vy,ω) + 走/跑切换 + 无缝切回动捕（外挂轻量实时条件运动生成器）
 
 跟踪器 `f1_all_e6b_s0` ckpt 8000 **冻结不重训**；跟踪器输入统一为 50 Hz 参考动作流（`docs/reference_stream_interface.md`）。
