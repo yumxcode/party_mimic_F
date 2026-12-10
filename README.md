@@ -14,9 +14,9 @@ DR + 踝 action_scale 改进：`src/partymimic/f1/f1_constants.py` 的 `dr_v1`�
 质量/CoM、关节零偏、观测噪声、无状态 IMU 倾斜/零偏；动作延迟保留基线 1–4 子步；观测延迟未训练）+ 踝
 action_scale **x0.5（0.5039/0.6067 rad）**；选定舞蹈 `dance2_subject4_6300_6450`（4.98 s、10 步、单撑 70.7 %、
 真实腾空 1.6 %、九门全过）导出 deploy ONNX。结果（CPU MuJoCo，ucloud）：nominal joint_err 0.0540 → **0.0445**、
-踝力矩 9.99 → **8.26 N·m**、双撑踝误差 0.0887 → **0.0574**；**CoM −3 cm 后仰测试旧策略 74 帧跌倒，交付策略
+踝力矩 9.99 → **8.26 N·m**、双撑踝误差 0.0887 → **0.0574**、双撑 3–5 Hz 频带 RMS 0.0407 → **0.0159（−61 %）**；**CoM −3 cm 后仰测试旧策略 74 帧跌倒，交付策略
 249/249 完成，pitch_rel 7.58° → 1.52°、com_x_rel +6.81 → −0.82 cm**；双撑 wy_std 仅 0.390 → 0.374。未解决：
-观测延迟（stateful 链被采集图断言禁用）、real_proxy 压力测试仍跌倒、4 Hz 微晃改善有限。交付包
+观测延迟（stateful 链被采集图断言禁用）、real_proxy 压力测试仍跌倒、总 wy_std 仅 −4 %（4 Hz 频带 −61 %）。交付包
 `deliver/deploy_kit/f1_dance_dr_v1_a50_s0_ucloud/`，对照 `f1_dance_dr_v1_s0_ucloud/`；视频
 `videos/f1_sim2real_dance2_6300_6450_{old,new}.mp4`；报告 `docs/sim2sim_report.md` §12。
 
