@@ -38,6 +38,7 @@ def main() -> None:
     ap.add_argument("--copy_dirs", default="", help="comma list of extra dirs to copy into the task tree")
     ap.add_argument("--motion_dir", default="data/motions/f1", help="library for the native evaluation")
     ap.add_argument("--select", default="best", help="best (native frame-weighted return) | fixed:<checkpoint file name>")
+    ap.add_argument("--pm_commit", default="", help="check out this upstream PartyMimic commit after the clone")
     args = ap.parse_args()
     summary = {"tag": args.tag, "boot": boot.BOOT}
     try:
@@ -52,6 +53,13 @@ def main() -> None:
 def _main(args, summary: dict) -> None:
     pm = WS / "PartyMimic"
     boot.clone_partyMimic(pm)
+    if args.pm_commit:
+        f = boot.run(["git", "fetch", "-q", "--depth", "1", "origin", args.pm_commit], cwd=pm, check=False)
+        c = boot.run(["git", "checkout", "-q", args.pm_commit], cwd=pm, check=False)
+        head = boot.run(["git", "rev-parse", "HEAD"], cwd=pm, check=False).stdout.strip()
+        if f.returncode != 0 or c.returncode != 0 or head != args.pm_commit:
+            raise SystemExit(f"PartyMimic HEAD {head!r} != --pm_commit {args.pm_commit}")
+        boot.blog(f"PartyMimic HEAD: {head}")
     boot.blog(f"PartyMimic HEAD: {boot.run(['git', 'rev-parse', 'HEAD'], cwd=pm, check=False).stdout.strip()}")
     copy_dirs = ["src/partymimic/f1", "assets/f1", "data/motions/f1", "data/testsets/f1_holdout"]
     copy_dirs += [d.strip() for d in args.copy_dirs.split(",") if d.strip()]

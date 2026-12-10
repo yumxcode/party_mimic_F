@@ -249,6 +249,12 @@ def main() -> None:
                          "them gets an ONNX export (e.g. walk/run acceptance clip dirs). Default: dance set only")
     ap.add_argument("--contact_reward", type=float, default=0.0,
                     help="PartyMimic --contact_reward (InstantTrack foot-contact reward, training only); 0: off")
+    ap.add_argument("--ankle_scale_mult", type=float, default=1.0,
+                    help="scale on the two ankle action_scale entries of f1_constants.action_scale (1.0 = the "
+                         "deployed baseline ~1.0/1.2 rad per action; 0.5/0.25 = reduced candidates); also the "
+                         "value the exported ONNX embeds")
+    ap.add_argument("--dr_profile", default="baseline", choices=("baseline", "dr_v1"),
+                    help="domain-randomization / sensing profile of src/partymimic/f1/f1_constants.py")
     ap.add_argument("--ckpt_minutes", type=float, default=20.0,
                     help="PartyMimic --ckpt_minutes: also checkpoint every n minutes (0: only every --ckpt_every)")
     ap.add_argument("--skip_sync", action="store_true")
@@ -277,6 +283,11 @@ def main() -> None:
 
 
 def _main(args, summary: dict) -> None:
+    # f1_constants.py reads these at import; the training process and the ONNX export both inherit them
+    os.environ["PM_F1_ANKLE_SCALE_MULT"] = str(args.ankle_scale_mult)
+    os.environ["PM_F1_DR_PROFILE"] = args.dr_profile
+    summary["ankle_scale_mult"] = args.ankle_scale_mult
+    summary["dr_profile"] = args.dr_profile
     pm = WS / "PartyMimic"
     clone_partyMimic(pm)
     if args.pm_commit:
@@ -336,7 +347,9 @@ def _main(args, summary: dict) -> None:
         ld = pm / "logs" / tag
         ld.mkdir(parents=True, exist_ok=True)
         (ld / "bootstrap_cmd.json").write_text(json.dumps({"cmd": cmd, "pm_ref": PM_REF, "pm_head": head,
-                                                           "PM_F1_EAGER_COLLECT": env["PM_F1_EAGER_COLLECT"]}, indent=2))
+                                                           "PM_F1_EAGER_COLLECT": env["PM_F1_EAGER_COLLECT"],
+                                                           "PM_F1_ANKLE_SCALE_MULT": os.environ["PM_F1_ANKLE_SCALE_MULT"],
+                                                           "PM_F1_DR_PROFILE": os.environ["PM_F1_DR_PROFILE"]}, indent=2))
         blog(f"=== train {tag}: {iterations} iterations, {num_envs} envs, PM_F1_EAGER_COLLECT={env['PM_F1_EAGER_COLLECT']} ===")
         p = run(cmd, cwd=pm, env=env, check=check, tail=60)
         if require_ckpt and not (ld / "last.pt").exists():

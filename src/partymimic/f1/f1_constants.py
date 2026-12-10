@@ -28,7 +28,9 @@ import numpy as np
 from mjlab.actuator import BuiltinPositionActuatorCfg
 from mjlab.entity import EntityArticulationInfoCfg, EntityCfg
 
+from partymimic.dr import DomainRandCfg
 from partymimic.robot import MotionArrays, RobotSpec
+from partymimic.sensing import SensingCfg
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 MJCF_PATH = os.path.join(REPO, "assets", "f1", "f1_party.xml")
@@ -88,9 +90,17 @@ def gains(joint_name: str) -> tuple[float, float, float, float]:
 
 
 def action_scale(joint_name: str) -> float:
-    """BeyondMimic's 0.25 * effort / stiffness (rad per unit action)."""
+    """BeyondMimic's 0.25 * effort / stiffness (rad per unit action).
+
+    The ankle effort limits (241.9 / 218.4 N·m, parallel linkage) make the formula give ~1.0 / 1.2 rad per
+    unit action, i.e. one unit of action moves the ankle target by a full radian. ``PM_F1_ANKLE_SCALE_MULT``
+    scales the two ankle joints only (1.0 = the deployed baseline; 0.5 / 0.25 = the reduced candidates).
+    """
     kp, _, effort, _ = gains(joint_name)
-    return 0.25 * effort / kp
+    s = 0.25 * effort / kp
+    if joint_name.startswith(("left_ankle", "right_ankle")):
+        s *= ANKLE_SCALE_MULT
+    return s
 
 
 DEFAULT_JOINT_POS = {
@@ -98,6 +108,59 @@ DEFAULT_JOINT_POS = {
     ".*_knee_pitch_joint": 0.45,
     ".*_ankle_pitch_joint": -0.1585,
 }
+
+# ------------------------------------------------------------------ sim2real domain randomization
+# The deployed F1 dance policy (f1_dance_v6b_s0) was trained with PartyMimic's default DR (friction
+# 0.3-1.2, joint offset 0.01 rad, CoM offset of the com_body). The real-robot replay showed three gaps:
+#   (1) flight phase: ankle tracking error 0.16-0.18 rad and 10-12 N·m vs MuJoCo 0.06 rad / 2 N·m;
+#   (2) double support: a 4 Hz pitch micro-oscillation (wy_std 0.41 vs 0.25);
+#   (3) f=150..225: a ~3 deg backward lean (CoM_x +2.6..3.2 cm).
+# ``dr_v1`` adds the terms that target those gaps, with ranges from the F1 actuator / contact data:
+#   * contact: foot-sphere solref time constant 0.004-0.02 s, damping ratio 0.8-2.0 (foot pad + floor
+#     compliance; MuJoCo averages the two geoms' solref, so the foot side alone moves the contact);
+#   * actuator: kp x0.8-1.2, kd x0.7-1.3 (motor torque constant / current loop), armature x0.8-1.2 and
+#     passive damping x0.5-2.0 (the ankle lag and flight-phase torque gap); action command lag 1-4
+#     physics substeps (5-20 ms, PartyMimic's --act_lag default 1,4) is the control/estimator delay;
+#   * mass: com_body mass x0.9-1.1, per-link mass x0.9-1.1 (pseudo-inertia), CoM x +-4 cm (the measured
+#     +2.6..3.2 cm backward shift), y/z +-5 cm;
+#   * observation: joint pos 0.02 rad, joint vel 0.8 rad/s, ang vel 0.3 rad/s, gravity 0.08, ref ori 0.08
+#     (Table A.1 noise widened to the F1 encoder/IMU chain), stateless IMU mounting tilt +-2 deg and gyro
+#     bias +-0.02 rad/s per episode (patch_partymimic.py; the training stack's stateful IMU filter chain is
+#     disabled by train.py's CUDA-graph assert, so the tilt/bias are applied statelessly);
+#   * joint encoder offset: ankle 0.03 rad, other joints 0.01 rad;
+#   * mild external pushes every 6-12 s (0.1 m/s, 0.05 rad/s).
+ANKLE_SCALE_MULT = float(os.environ.get("PM_F1_ANKLE_SCALE_MULT", "1.0"))
+DR_PROFILE = os.environ.get("PM_F1_DR_PROFILE", "baseline")
+
+
+def _dr(profile: str) -> tuple[DomainRandCfg, SensingCfg, tuple[tuple[float, float], ...]]:
+    """(DomainRandCfg, SensingCfg, com_range) of a named profile. ``baseline`` = the deployed policy's
+    configuration (PartyMimic defaults); ``dr_v1`` = the sim2real-gap DR above."""
+    if profile == "baseline":
+        return (DomainRandCfg(), SensingCfg(),
+                ((-0.025, 0.025), (-0.05, 0.05), (-0.05, 0.05)))
+    if profile == "dr_v1":
+        dr = DomainRandCfg(
+            friction_range=(0.3, 1.2),
+            joint_offset={".*": 0.01, ".*ankle.*": 0.03},
+            com_mass_range=(0.9, 1.1),
+            link_mass_range=(0.9, 1.1),
+            solref_geoms=r".*ankle_roll_sphere.*",
+            solref_timeconst=(0.004, 0.02),
+            solref_dampratio=(0.8, 2.0),
+            pd_gain_scale=((tuple(range(len(F1_JOINT_NAMES))), (0.8, 1.2), (0.7, 1.3)),),
+            armature_range=(0.8, 1.2),
+            damping_range=(0.5, 2.0),
+            push_interval_s=(6.0, 12.0),
+            push_velocity=(0.1, 0.1, 0.0, 0.05, 0.05, 0.05),
+        )
+        sensing = SensingCfg(noise_joint_pos=0.02, noise_joint_vel=0.8, noise_ang_vel=0.3,
+                             noise_gravity=0.08, noise_ref_ori=0.08, imu_tilt=0.035, gyro_bias=0.02)
+        return dr, sensing, ((-0.04, 0.04), (-0.05, 0.05), (-0.05, 0.05))
+    raise ValueError(f"unknown PM_F1_DR_PROFILE {profile!r}")
+
+
+_DR, _SENSING, _COM_RANGE = _dr(DR_PROFILE)
 
 
 def get_spec() -> mujoco.MjSpec:
@@ -144,10 +207,12 @@ SPEC = RobotSpec(
     default_joint_pos=DEFAULT_JOINT_POS,
     action_scale={n: action_scale(n) for n in F1_JOINT_NAMES},
     com_body="lumbar_pitch_link",
-    com_range=((-0.025, 0.025), (-0.05, 0.05), (-0.05, 0.05)),
+    com_range=_COM_RANGE,
     robot_cfg=get_robot_cfg,
     motion_dir=MOTION_DIR,
     motion_glob="*.npz",
     load_motion=load_motion_npz,
     feet_bodies=("left_ankle_roll", "right_ankle_roll"),
+    dr=_DR,
+    sensing=_SENSING,
 )

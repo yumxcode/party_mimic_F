@@ -317,6 +317,9 @@ def main():
     ap.add_argument("--out", default=None, help="rollout npz (also writes <stem>_motion.npz for check_motion_f1.py)")
     ap.add_argument("--json", default=None)
     ap.add_argument("--max_frames", type=int, default=0, help="debug: stop after this many frames (0: whole clip)")
+    ap.add_argument("--ankle_scale_mult", type=float, default=1.0,
+                    help="value of PM_F1_ANKLE_SCALE_MULT the policy was trained/exported with (1.0 = baseline); "
+                         "only used to check the ONNX action_scale metadata and to replay it")
     ap.add_argument("--kinematic", action="store_true",
                     help="self-check: teleport the robot to the reference every frame instead of stepping (A2/A3 ~ 0, "
                          "A4/A5 = the reference's gates; exercises the full-length frame alignment and the motion npz)")
@@ -334,6 +337,9 @@ def main():
             if re.fullmatch(k, n):
                 q0[i] = v
     alpha = np.array([0.25 * e / p for e, p in zip(effort, kp)])
+    for i, n in enumerate(names):
+        if n.startswith(("left_ankle", "right_ankle")):
+            alpha[i] *= args.ankle_scale_mult
     tracked = list(_tracked_bodies())
 
     if args.onnx_ext:
