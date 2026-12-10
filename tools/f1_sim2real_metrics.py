@@ -65,18 +65,30 @@ def sample_condition(name: str, seed: int) -> dict:
     if name == "nominal":
         return dict(name=name, seed=seed)
     if name == "real_proxy":
+        # calibrated so the deployed baseline completes the clip: contact / actuator / mass terms only
+        # (the reported gaps are tracking and oscillation gaps, not falls); observation noise, delay and
+        # IMU tilt are added in the ``hard`` condition. The CoM offset is the reported +2.6..3.2 cm
+        # backward shift (negative x = backward in the root frame).
         return dict(
             name=name, seed=seed,
-            kp_scale=float(rng.uniform(0.85, 1.15)), kd_scale=float(rng.uniform(0.85, 1.15)),
-            armature_scale=float(rng.uniform(0.9, 1.2)), damping_scale=float(rng.uniform(0.5, 2.0)),
-            effort_scale=float(rng.uniform(0.8, 1.0)), lag=(1, 4),
-            noise=dict(joint_pos=0.02, joint_vel=0.8, ang_vel=0.3, gravity=0.08, ref_ori=0.08),
+            kp_scale=float(rng.uniform(0.95, 1.05)), kd_scale=float(rng.uniform(0.95, 1.05)),
+            armature_scale=float(rng.uniform(0.95, 1.1)), damping_scale=float(rng.uniform(0.7, 1.5)),
+            effort_scale=float(rng.uniform(0.9, 1.0)), lag=(1, 2),
+            noise=dict(joint_pos=0.015, joint_vel=0.6, ang_vel=0.25, gravity=0.06, ref_ori=0.06),
             obs_delay=int(rng.integers(0, 2)),
-            imu_tilt=[float(rng.uniform(-0.035, 0.035)), float(rng.uniform(-0.035, 0.035))],
-            gyro_bias=[float(rng.uniform(-0.02, 0.02)) for _ in range(3)],
-            friction=float(rng.uniform(0.4, 1.0)),
-            solref=[float(rng.uniform(0.004, 0.02)), float(rng.uniform(0.8, 2.0))],
+            imu_tilt=[float(rng.uniform(-0.02, 0.02)), float(rng.uniform(-0.02, 0.02))],
+            gyro_bias=[float(rng.uniform(-0.012, 0.012)) for _ in range(3)],
+            friction=float(rng.uniform(0.6, 1.0)),
+            solref=[float(rng.uniform(0.01, 0.025)), float(rng.uniform(0.9, 1.6))],
+            com_offset=[-0.03, 0.0, 0.0],
         )
+    if name == "com_lean":
+        # gap 3 only: the reported backward CoM shift, nominal physics otherwise.
+        return dict(name=name, seed=seed, kp_scale=1.0, kd_scale=1.0, armature_scale=1.0, damping_scale=1.0,
+                    effort_scale=1.0, lag=(0, 0),
+                    noise=dict(joint_pos=0.0, joint_vel=0.0, ang_vel=0.0, gravity=0.0, ref_ori=0.0),
+                    obs_delay=0, imu_tilt=[0.0, 0.0], gyro_bias=[0.0, 0.0, 0.0], friction=1.0,
+                    solref=[0.02, 1.0], com_offset=[-0.03, 0.0, 0.0])
     if name == "hard":
         return dict(
             name=name, seed=seed,
@@ -109,6 +121,9 @@ def apply_condition(model, cond: dict, names: list[str], ctrl_adr: np.ndarray, d
         model.geom_friction[g, 0] = cond["friction"]
         model.geom_solref[g, 0] = cond["solref"][0]
         model.geom_solref[g, 1] = cond["solref"][1]
+    if cond.get("com_offset") is not None:
+        bid = model.body("lumbar_pitch_link").id
+        model.body_ipos[bid, :3] += np.array(cond["com_offset"])
     return dict(friction_geoms=len(gids), ground_geoms=len(ground))
 
 
@@ -116,7 +131,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--onnx", required=True)
     ap.add_argument("--mjcf", default=str(REPO / "assets/f1/f1_party.xml"))
-    ap.add_argument("--condition", default="nominal", choices=("nominal", "real_proxy", "hard"))
+    ap.add_argument("--condition", default="nominal", choices=("nominal", "real_proxy", "com_lean", "hard"))
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--ankle_scale_mult", type=float, default=1.0)
     ap.add_argument("--out_npz", default=None)
@@ -215,11 +230,33 @@ def main() -> None:
     prev_target = data.ctrl[ctrl_adr].copy()
 
     rec = {k: [] for k in ("q", "q_ref", "body_pos", "ref_p", "root_pos", "ref_root_pos", "root_quat",
-                           "ref_root_quat", "actions", "ankle_tau", "wy", "pitch", "com_x", "force_l",
-                           "force_r", "phase")}
+                           "ref_root_quat", "actions", "ankle_tau", "wy", "pitch", "pitch_ref", "com_x",
+                           "com_x_ref", "force_l", "force_r", "phase")}
     foot_geoms = [model.geom(n).id for n in FOOT_GEOMS]
     left_g = set(foot_geoms[:4])
     right_g = set(foot_geoms[4:])
+
+    # reference CoM / pitch per frame (FK of the reference poses; the same whole-body CoM definition as
+    # the robot side), so the pitch / CoM numbers below are robot-minus-reference, not absolute pose.
+    ref_model = mujoco.MjModel.from_xml_path(str(args.mjcf))
+    ref_data = mujoco.MjData(ref_model)
+    ref_qadr = np.array([ref_model.jnt_qposadr[ref_model.joint(n).id] for n in names])
+    ref_ankle = [ref_model.body(n).id for n in ("left_ankle_roll", "right_ankle_roll")]
+    ref_com_x = np.zeros(T)
+    ref_pitch = np.zeros(T)
+    for f in range(T):
+        jq_f, qd_f, bp_f, bq_f, bv_f, bw_f, nq_f = pol.query(obs_hist, f)[1:]
+        mujoco.mj_resetData(ref_model, ref_data)
+        ref_data.qpos[0:3] = bp_f[0]
+        ref_data.qpos[3:7] = bq_f[0] / np.linalg.norm(bq_f[0])
+        ref_data.qpos[ref_qadr] = jq_f
+        mujoco.mj_forward(ref_model, ref_data)
+        Rr = quat_to_mat(bq_f[0])
+        midr = 0.5 * (ref_data.xpos[ref_ankle[0]] + ref_data.xpos[ref_ankle[1]])
+        comr = ref_data.subtree_com[0]
+        yawr = np.arctan2(Rr[1, 0], Rr[0, 0])
+        ref_com_x[f] = np.cos(yawr) * (comr[0] - midr[0]) + np.sin(yawr) * (comr[1] - midr[1])
+        ref_pitch[f] = np.arcsin(np.clip(-Rr[2, 0], -1.0, 1.0))
 
     def record(f, jq_, bp_, bq_):
         q = data.qpos[qadr].copy()
@@ -247,6 +284,8 @@ def main() -> None:
         rec["wy"].append(float(data.qvel[4]))
         rec["pitch"].append(float(np.arcsin(np.clip(-R[2, 0], -1.0, 1.0))))
         rec["com_x"].append(float(com_x))
+        rec["pitch_ref"].append(float(ref_pitch[f]))
+        rec["com_x_ref"].append(float(ref_com_x[f]))
         rec["force_l"].append(float(fl))
         rec["force_r"].append(float(fr))
         rec["phase"].append(phase)
@@ -305,7 +344,10 @@ def main() -> None:
             wy_abs_p95=round(float(np.percentile(np.abs(arrs["wy"][m]), 95)), 4),
             pitch_mean_deg=round(float(np.degrees(arrs["pitch"][m].mean())), 3),
             pitch_abs_mean_deg=round(float(np.degrees(np.abs(arrs["pitch"][m]).mean())), 3),
+            pitch_rel_mean_deg=round(float(np.degrees((arrs["pitch"][m] - arrs["pitch_ref"][m]).mean())), 3),
+            pitch_rel_abs_mean_deg=round(float(np.degrees(np.abs(arrs["pitch"][m] - arrs["pitch_ref"][m]).mean())), 3),
             com_x_mean_m=round(float(arrs["com_x"][m].mean()), 4),
+            com_x_rel_mean_m=round(float((arrs["com_x"][m] - arrs["com_x_ref"][m]).mean()), 4),
             com_x_p95_m=round(float(np.percentile(arrs["com_x"][m], 95)), 4),
         )
     # whole-clip metrics (same definitions as tools/f1_sim2sim.py)
@@ -330,7 +372,9 @@ def main() -> None:
         ankle_torque_mean=round(float(ankle_tau.mean()), 3),
         wy_std_all=round(float(arrs["wy"].std()), 4),
         pitch_mean_deg=round(float(np.degrees(arrs["pitch"].mean())), 3),
+        pitch_rel_mean_deg=round(float(np.degrees((arrs["pitch"] - arrs["pitch_ref"]).mean())), 3),
         com_x_mean_m=round(float(arrs["com_x"].mean()), 4),
+        com_x_rel_mean_m=round(float((arrs["com_x"] - arrs["com_x_ref"]).mean()), 4),
         per_phase=per_phase,
     )
     print(json.dumps(res, indent=1))
@@ -340,7 +384,8 @@ def main() -> None:
                  ref_q=arrs["q_ref"], root_pos=arrs["root_pos"], root_quat=arrs["root_quat"],
                  ref_root_pos=arrs["ref_root_pos"], ref_root_quat=arrs["ref_root_quat"],
                  actions=arrs["actions"], ankle_tau=arrs["ankle_tau"], wy=arrs["wy"], pitch=arrs["pitch"],
-                 com_x=arrs["com_x"], force_l=arrs["force_l"], force_r=arrs["force_r"], phase=arrs["phase"],
+                 com_x=arrs["com_x"], pitch_ref=arrs["pitch_ref"], com_x_ref=arrs["com_x_ref"],
+                 force_l=arrs["force_l"], force_r=arrs["force_r"], phase=arrs["phase"],
                  joint_names=np.array(names), body_names=np.array(
                      ["base_link", "left_hip_roll", "left_knee_pitch", "left_ankle_roll", "right_hip_roll",
                       "right_knee_pitch", "right_ankle_roll", "lumbar_pitch_link", "left_shoulder_roll_link",

@@ -279,6 +279,72 @@ def collect_graphed_step():''',
           marker="out = _episode_end(CG[\"out\"])")
 
 
+def patch_effort_dr(repo: Path) -> None:
+    """Add a per-episode actuator force-range (torque-limit) scale to PartyMimic's DomainRandCfg.
+
+    The task asks for torque-limit randomization; upstream has no such term. The scale is written to
+    ``sim.model.actuator_forcerange`` and read back into xi (``effort`` slice) so the world model / critic
+    see it. Requires the episode-end reset outside the collection graph (patch_reset_terms), because
+    masked resets cannot re-apply per-episode model fields."""
+    dr = repo / "src" / "partymimic" / "dr.py"
+    patch(dr,
+          '''    armature_range: tuple[float, float] | None = None
+    damping_range: tuple[float, float] | None = None
+    """Per-joint scale of the rotor armature / passive joint damping, per episode."""''',
+          '''    armature_range: tuple[float, float] | None = None
+    damping_range: tuple[float, float] | None = None
+    """Per-joint scale of the rotor armature / passive joint damping, per episode."""
+    effort_scale_range: tuple[float, float] | None = None
+    """Per-joint scale of the actuator force range (torque limit), per episode."""''',
+          marker="effort_scale_range: tuple[float, float] | None = None")
+
+    patch(dr,
+          '''        if c.damping_range is not None:
+            add("damping", [sum(c.damping_range) / 2] * J, [(c.damping_range[1] - c.damping_range[0]) / 2] * J)''',
+          '''        if c.damping_range is not None:
+            add("damping", [sum(c.damping_range) / 2] * J, [(c.damping_range[1] - c.damping_range[0]) / 2] * J)
+        if c.effort_scale_range is not None:
+            add("effort", [sum(c.effort_scale_range) / 2] * J, [(c.effort_scale_range[1] - c.effort_scale_range[0]) / 2] * J)''',
+          marker='add("effort"')
+
+    patch(dr,
+          '        self.ctrl_ids = torch.cat([a.global_ctrl_ids for a in ent.actuators]) if c.pd_gain_scale else None',
+          '        self.ctrl_ids = torch.cat([a.global_ctrl_ids for a in ent.actuators])',
+          marker='self.ctrl_ids = torch.cat([a.global_ctrl_ids for a in ent.actuators])\n')
+
+    patch(dr,
+          '''        if c.solref_geoms is not None:
+            fields.add("geom_solref")''',
+          '''        if c.solref_geoms is not None:
+            fields.add("geom_solref")
+        if c.effort_scale_range is not None:
+            fields.add("actuator_forcerange")''',
+          marker='fields.add("actuator_forcerange")')
+
+    patch(dr,
+          '''            xi[env_ids, L.slices["kp"]], xi[env_ids, L.slices["kd"]] = kp, kd''',
+          '''            xi[env_ids, L.slices["kp"]], xi[env_ids, L.slices["kd"]] = kp, kd
+        if c.effort_scale_range is not None:
+            ids = self.ctrl_ids
+            scale = torch.empty(n, self.J, device=dev).uniform_(*c.effort_scale_range)
+            default = sim.get_default_field("actuator_forcerange")[ids, :]
+            sim.model.actuator_forcerange[env_ids[:, None], ids, :] = default * scale.unsqueeze(-1)
+            xi[env_ids, L.slices["effort"]] = scale''',
+          marker='xi[env_ids, L.slices["effort"]] = scale')
+
+    mirror = repo / "src" / "partymimic" / "mirror.py"
+    patch(mirror,
+          '''        known = {"friction", "joint_offset", "com", "payload", "terrain", "com_mass", "link_mass", "kp", "kd",
+                 "armature", "damping", "solref", "imu_tilt", "gyro_bias"}''',
+          '''        known = {"friction", "joint_offset", "com", "payload", "terrain", "com_mass", "link_mass", "kp", "kd",
+                 "armature", "damping", "effort", "solref", "imu_tilt", "gyro_bias"}''',
+          marker='"armature", "damping", "effort"')
+    patch(mirror,
+          '        for name in ("kp", "kd", "armature", "damping"):',
+          '        for name in ("kp", "kd", "armature", "damping", "effort"):',
+          marker='("kp", "kd", "armature", "damping", "effort")')
+
+
 def main(repo: Path) -> None:
     src = repo / "src" / "partymimic"
 
@@ -302,6 +368,7 @@ FEET = [robot.tracked_bodies.index(b) for b in _FEET] if all(b in robot.tracked_
     patch_mirror_simcontext(repo)
     patch_pd_readback(repo)
     patch_reset_terms(repo)
+    patch_effort_dr(repo)
 
 
 def patch_collect_eager_switch(path: Path) -> None:
