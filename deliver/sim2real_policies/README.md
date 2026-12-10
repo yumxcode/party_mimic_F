@@ -1,7 +1,9 @@
 # Sim2real 策略模型
 
 **2026-12-10 sim2real DR 线（新）**：`deliver/deploy_kit/f1_dance_dr_v1_a50_s0_ucloud/`（交付：dr_v1 + 踝 action_scale x0.5，选定舞蹈
-`dance2_subject4_6300_6450`）与 `deliver/deploy_kit/f1_dance_dr_v1_s0_ucloud/`（对照：dr_v1 + 踝 x1.0）。部署接口与下面的
+`dance2_subject4_6300_6450`）与 `deliver/deploy_kit/f1_dance_dr_v1_s0_ucloud/`（对照：dr_v1 + 踝 x1.0）；
+`deliver/deploy_kit/f1_dance_dr_v3_a50_s0_ucloud/`（候选：dr_v1 + 躯干 payload ≤6 kg/±0.21 m，dance1 覆盖到
+2.6 cm；不替换主交付）。部署接口与下面的
 三个历史策略完全一致（外部参考 deploy 图：`proprio [930]` / `root_quat_hist [80]` / `ref_joint_pos [348]` /
 `ref_root [84]` → `action [29]`）。报告与对比见 `docs/sim2sim_report.md` §12。
 

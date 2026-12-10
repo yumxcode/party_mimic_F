@@ -245,7 +245,7 @@ A4 支撑帧数（gate 7 样本量）748/750、710/721、149/149、249/249（均
 |---|---|---|---|
 | 摩擦 | 0.3–1.2，每 env 一次 | 0.3–1.2，每 env 一次 | 保留基线；覆盖地面/鞋底摩擦 |
 | 关节零偏 | 0.01 rad，每 episode | 踝 0.03 rad，其余 0.01 rad | 踝编码器零位/安装偏差；对应 ~1.7° 的踝零位误差 |
-| 质量/质心 | com_body CoM ±2.5/5/5 cm，每 env | com_body 质量 ×0.9–1.1 + CoM x ±4 cm、y/z ±5 cm（均在 com_body/lumbar_pitch_link 系，通过 `body_ipos`）；逐连杆质量 ×0.9–1.1 | 该连杆 6.057 kg / 全身 32.22 kg = 18.8 %，所以 **局部 ±4 cm ⇒ 全身 CoM 仅 ±0.75 cm**；**没有覆盖**用户口述的全身 +2.6–3.2 cm 后移（等价于局部 −14…−17 cm 或 payload 项） |
+| 质量/质心 | com_body CoM ±2.5/5/5 cm，每 env | com_body 质量 ×0.9–1.1 + CoM x ±4 cm、y/z ±5 cm（均在 com_body/lumbar_pitch_link 系，通过 `body_ipos`）；逐连杆质量 ×0.9–1.1 | 该连杆 6.057 kg / 全身 32.22 kg = 18.8 %，所以 **局部 ±4 cm ⇒ 全身 CoM 仅 ±0.75 cm**；**没有覆盖**用户口述的全身 +2.6–3.2 cm 后移。dr_v2 把局部拉到 ±17 cm（全身 ±3.2 cm）已证伪；**dr_v3 改用躯干 payload（≤6 kg，局部 x ±0.21 m ⇒ 全身 ≈±3.3 cm）**，见 §12.6 |
 | 接触柔度 | 无（默认 solref 0.02/1.0） | 脚底 8 个接触球 solref 0.004–0.02 s / 0.8–2.0，每 episode | 脚垫/地板柔度，落地冲击；MuJoCo 对两几何 solref 取平均，脚侧即可改变接触 |
 | PD 增益 | 固定 kp/kd | kp ×0.8–1.2，kd ×0.7–1.3，每 episode/关节 | 电机转矩常数、电流环、驱动器差异；对应双撑微晃与腾空踝滞后 |
 | 转子惯量/阻尼 | 固定 | armature ×0.8–1.2，被动阻尼 ×0.5–2.0，每 episode/关节 | 踝并联机构的等效惯量/摩擦；腾空期 0.16–0.18 rad 滞后的主要来源 |
@@ -253,7 +253,7 @@ A4 支撑帧数（gate 7 样本量）748/750、710/721、149/149、249/249（均
 | 动作延迟 | `--act_lag 1,4`（5–20 ms，默认） | 同基线（1–4 子步） | 4 子步 = 整个 20 ms 控制周期，`set_act_lag` 断言 hi ≤ DECIMATION，无法再加宽；**不是新增项** |
 | 观测噪声 | joint_pos 0.01 / joint_vel 0.5 / ang_vel 0.2 / gravity 0.05 / ref_ori 0.05 | 0.02 / 0.8 / 0.3 / 0.08 / 0.08 | Table A.1 噪声按 F1 编码器/IMU 链加宽 |
 | IMU 安装倾斜/零偏 | 无（`ImuCfg` 未开） | 无状态倾斜 ±2°、陀螺零偏 ±0.02 rad/s，每 episode | 训练栈 stateful IMU 链被 `train.py` 的 CUDA-graph 断言禁用，故用无状态 patch（`patch_partymimic.py`） |
-| 观测延迟 | 无 | **未训练** | 同上：stateful 观测延迟链不可用；用动作指令延迟 + 观测噪声代替，列入“未解决” |
+| 观测延迟 | 无 | **dr_v1_delay：0/1 步，hold 0.5** | 已用 `PM_F1_EAGER_COLLECT=1` 训练 12k it（stateful 链，~1 it/s）；real_proxy obs_delay=1 结果混合，见 §12.6 |
 | 外部推力 | 无 | 无 | PartyMimic 采集图断言不允许 push；三类 gap 不是抗推/跌倒问题 |
 
 ### 12.2 踝 action_scale 对比（任务要求至少一组对照）
@@ -398,22 +398,41 @@ com_x_rel +1.05 cm、338 帧跌倒；局部 −2.98 cm（`eval/f1_sim2real/sweep
   x1.0 对照）**：结果**证伪**——nominal 单撑踝误差 0.0582 → 0.0616（+5.8 %）、joint_err 0.0445 → 0.0521
   （+17 %）；全身等效扫描 0.56/1.5/2.6/3.2 cm 在选定舞蹈与部署旧参考上**全部跌倒**（x0.5：选定
   79/80/84/80 帧，部署 50/42/40/39 帧；x1.0 仅在部署参考 0.56–2.6 cm 完成 750，3.2 cm 跌倒 592）。
-  说明把 lumbar_pitch_link 的 CoM 局部拉到 ±17 cm 不是可行的 payload 等效；下一步需要真正的躯干
-  payload（质量×位置）项，或先确认用户 CoM_x 的定义。
+  说明把 lumbar_pitch_link 的 CoM 局部拉到 ±17 cm 不是可行的 payload 等效。
+  **随后走完 payload 路线（dr_v3 / dr_v3_mid）**：在 lumbar_pitch_link 上加躯干 payload 质量点
+  （≤6 kg / ≤2.6 kg，局部 x ±0.21 m ⇒ 全身 CoM ≈ ±3.3 / ±1.6 cm），踝 x0.5，12k it，ucloud。
+  - nominal 选定舞蹈：dr_v3 joint_err 0.0469（dr_v1 x0.5 0.0445，+5.4 %）、单撑踝误差 0.0606
+    （0.0582，+4.1 %）、踝力矩 7.72（8.06，−4.2 %）、双撑 wy_std 0.417（0.374，+11.5 %）；
+    dr_v3_mid 单撑 0.0666（+14.4 %），剂量更差。
+  - **部署参考 dance1 的 nominal 新旧对照（“原本已对齐”的单撑未被牺牲）**：旧 0.0395 / 7.07，
+    dr_v1 x0.5 0.0393 / 7.11（−0.5 % / +0.6 %），**dr_v3 0.0357 / 6.76（−9.6 % / −4.4 %）**，
+    dr_v3_mid 0.0369 / 6.67（−6.6 % / −5.7 %），dr_v1_delay 0.0377 / 6.66（−4.6 % / −5.8 %）；
+    双撑 wy_std 旧 0.298 → 0.288–0.296。
+  - 全身等效扫描（dance1）：dr_v3 在 0.56/1.5/2.6 cm 完成 750，3.2 cm 跌倒 635；dr_v3_mid
+    0.56/1.5/2.6 cm 完成 750，3.2 cm 跌倒 615；dr_v1 x0.5 在 0.56/1.5 cm 跌倒、2.6/3.2 cm 反而完成
+    （非单调）。**payload 路线把 dance1 的可覆盖全身 CoM 提到 2.6 cm，但 3.2 cm 仍未覆盖。**
+  - 选定舞蹈：dr_v3/dr_v3_mid 在 0.56–3.2 cm 全部跌倒（98/84/86/138 与 102/156/75/79 帧）；
+    该片段对 CoM 偏移更敏感，payload 剂量不是决定因素。
+  阴性/部分结果产物：`scripts/f1_ucloud_sim2real_train_v3.sh`、`eval/f1_dance_dr_v3_{a50,mid}_a50_s0_ucloud/`、
+  `eval/f1_sim2real/v3_*.json`；dr_v3 作为部署参考候选放在
+  `deliver/deploy_kit/f1_dance_dr_v3_a50_s0_ucloud/`，不替换主交付（选定舞蹈仍用 dr_v1 x0.5）。
   **Blocked（需用户决定）**：(a) CoM_x 的定义（相对点：踝中点/根/支撑中心？坐标系？滤波/窗口？）；
-  (b) 是否接受躯干 payload（质量×位置，例如 ≤6 kg、前后 ±0.2 m）DR 项并在 ucloud 重训
-  （约 80 min/12k it）。在确认前不再追加训练。
-  阴性结果产物：`scripts/f1_ucloud_sim2real_train_v2.sh`、`eval/f1_dance_dr_v2_{a50,s0}_s0_ucloud/`
-  （train_log.csv、last.pt）、`eval/f1_sim2real/v2_*.json`；dr_v2 不进入交付包。
-* **观测延迟未训练**：上游 `train.py` 的采集 CUDA 图断言禁用了 stateful 观测链；用动作指令延迟（1–4 子步）+
-  观测噪声代替。real_proxy 的 0–1 步观测延迟仍导致跌倒（62/249）。要真正覆盖，需要 eager 采集或给上游加
-  stateful 延迟的图捕获支持。
+  (b) 部署目标是 dance1 还是选定舞蹈：dance1 上 dr_v3 覆盖到 2.6 cm，选定舞蹈上任何策略都未超过
+  0.56 cm；(c) 是否接受 2.6 cm 覆盖（dr_v3）还是继续寻找 3.2 cm 的机制。在确认前不再追加训练。
+* **观测延迟 DR 已训练（dr_v1_delay）但 real_proxy 未改善**：用 `PM_F1_EAGER_COLLECT=1` + stateful
+  0/1 步延迟（hold 0.5）训练 12k it（~1 it/s）；nominal dance1 单撑 0.0377（旧 0.0395，−4.6 %）、
+  选定舞蹈 0.0629（dr_v1 x0.5 0.0582，+8.1 %）。real_proxy obs_delay=1（seed 0/1）：dr_v1_delay
+  53/93 帧 vs dr_v1 x0.5 62/76，两者都跌倒；d=0 67/64 vs 137/72。**延迟训练没有牺牲 dance1 的
+  单撑跟踪，但没有解决 real_proxy 跌倒**——观测延迟不是唯一限制，其余扰动组合仍是限制因素。
+  代码位置：`train.py` 的 stateful 断言已改为 `PM_F1_EAGER_COLLECT=1` 时跳过
+  （`tools/patch_partymimic.py::patch_stateful_eager`），`_collect_core` 的 eager 分支见
+  `patch_collect_eager_switch`。
 * **real_proxy 压力测试仍跌倒，观测延迟是主要放大因素但不是唯一原因**：obs_delay=0 vs 1 对照
   （`eval/f1_sim2real/real_proxy_d{0,1}_<policy>.json`）：旧 91 vs 51 帧、DR x1.0 69 vs 55、x0.5 137 vs 62；
   1 步观测延迟使跌倒提前 14–75 帧。d=0 仍跌倒，说明其余扰动的组合也有贡献。除观测延迟外，real_proxy 的
   kp/kd/armature/damping/effort/friction/solref/噪声/倾斜范围都在 dr_v1 训练范围内；此前“组合超出训练分布”
-  的表述应改为“观测延迟未训练 + 多项扰动的组合”。要真正覆盖观测延迟，需要图捕获安全的观测历史窗口平移
-  1 步（见 §12.7 第 4 条）或 eager 采集。
+  的表述应改为“观测延迟未训练 + 多项扰动的组合”。延迟训练（dr_v1_delay）后 d=1 仍跌倒 53/93 帧，
+  确认其余扰动也是限制（见上一条）。
 * **双撑 4 Hz 微晃：sim 内无法判定、基本未动**。可信指标只有双撑 wy_std 0.390 → 0.374（−4 %）。该片段
   双撑是 10/12 段 ≤0.2 s 的碎片，3–5 Hz 带内只有 1 个 FFT bin（4.05 vs 3.95 Hz），拼接带通的 −61 % 与
   PSD 5.4→2.6 Hz 是分段/分箱伪影（同法 2–8 Hz +27 %、逐段去趋势 −28 %、一阶差分 −7 %、二阶差分 +32 %、
@@ -438,10 +457,9 @@ com_x_rel +1.05 cm、338 帧跌倒；局部 −2.98 cm（`eval/f1_sim2real/sweep
 2. 在选定舞蹈 `dance2_subject4_6300_6450` 上采集：单脚支撑/腾空/双撑分相的踝跟踪误差与踝力矩、双撑 wy_std
    与 4 Hz 频谱、f=150..225（或对应窗口）的俯仰角与 CoM_x。
 3. 真机 IMU 安装倾斜/零偏、关节零偏、PD 增益/力矩限幅、控制/观测延迟的实测值，用于校准 DR 范围。
-4. **观测延迟的可执行方案**：优先在 `_collect_core` 里做**图捕获安全的观测历史窗口平移 1 步**（策略输入用
-   `oh_new` 的上一帧，物理步不变，CUDA 图仍是静态的；代价是策略看到 20 ms 旧观测）；若效果不足，退回
-   `PM_F1_EAGER_COLLECT=1` 的 eager 采集训练 stateful 延迟（吞吐约降一半）。请用户确认是否接受 eager 采集的
-   吞吐代价。
+4. **观测延迟**：已用 `PM_F1_EAGER_COLLECT=1` 训练 dr_v1_delay（12k it，3.35 h，~1 it/s）；dance1 单撑
+   未退化（−4.6 %），但 real_proxy d=1 仍跌倒（53/93 vs 62/76）。请用户确认是否值得为延迟训练付出约
+   2 倍吞吐，或优先解决其余扰动（接触/执行器/CoM）。
 
 ### 12.8 披露
 
@@ -464,6 +482,11 @@ com_x_rel +1.05 cm、338 帧跌倒；局部 −2.98 cm（`eval/f1_sim2real/sweep
 * dr_v2 阴性结果：`scripts/f1_ucloud_sim2real_train_v2.sh`（com_range x ±0.17 m ⇒ 全身 ±3.2 cm），
   `eval/f1_dance_dr_v2_{a50,s0}_s0_ucloud/`（train_log.csv、last.pt），`eval/f1_sim2real/v2_*.json`；
   nominal 单撑 +5.8 %、全身 0.56–3.2 cm 扫描全跌倒 → 证伪，不进入交付包。
+* dr_v3 / dr_v3_mid payload：`scripts/f1_ucloud_sim2real_train_v3.sh`，
+  `eval/f1_dance_dr_v3_{a50,mid}_a50_s0_ucloud/`（train_log.csv、last.pt、CHECKPOINT.md），
+  `eval/f1_sim2real/v3_*.json`；dr_v3 候选包 `deliver/deploy_kit/f1_dance_dr_v3_a50_s0_ucloud/`。
+* dr_v1_delay：`eval/f1_dance_dr_v1_delay_a50_s0_ucloud/`（train_log.csv、last.pt、CHECKPOINT.md），
+  `eval/f1_sim2real/v3_real_proxy_delay_*.json`；dance1 单撑未退化但 real_proxy 未改善，不进入交付包。
 * 多腾空片段复测：`scripts/f1_ucloud_multi_flight.sh`，3 片段 × 3 策略 × nominal/real_proxy；原始 JSON
   `eval/f1_sim2real/multi_<policy>_<clip>_<cond>.json`；真实无接触腾空仅 2–28 帧（3–9 段、最长 1–6 帧）。
 * 观测延迟归因：`eval/f1_sim2real/real_proxy_d{0,1}_<policy>.json`；obs_delay=0/1 对照旧 91/51、
