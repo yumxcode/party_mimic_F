@@ -1,0 +1,107 @@
+{
+  "frames": 577,
+  "fps": 50.0,
+  "ground": {
+    "min_foot_z_m": -0.009909820543672758,
+    "frame": 528,
+    "pass": true,
+    "threshold_m": -0.015
+  },
+  "self_penetration": {
+    "min_pair_distance_m": 0.17741180146124882,
+    "pair": [
+      "left_wrist_roll_link",
+      "base_link"
+    ],
+    "frame": 334,
+    "pass": true,
+    "threshold_m": 0.005
+  },
+  "joint_limits": {
+    "violations": 0,
+    "examples": [],
+    "pass": true
+  },
+  "joint_velocities": {
+    "exceeding": [],
+    "margin": 1.5,
+    "pass": true
+  },
+  "root_height": {
+    "min_m": 0.5699935202377352,
+    "max_m": 0.6174997105385323,
+    "band": [
+      0.35,
+      1.0
+    ],
+    "pass": true
+  },
+  "continuity": {
+    "pass": true,
+    "quat_continuous": true,
+    "finite": true
+  },
+  "foot_flatness": {
+    "gating": true,
+    "thresholds": {
+      "pitch_deg": 15.0,
+      "roll_deg": 10.0,
+      "mode": "loaded",
+      "flat_min_pct": 90.0,
+      "contact_h": 0.03
+    },
+    "left": {
+      "phase": "loaded",
+      "frames": 264,
+      "flat_pct": 97.72727272727273,
+      "pitch_p95_deg": 6.620436773451818,
+      "roll_p95_deg": 8.813033643216352,
+      "pass": "True"
+    },
+    "right": {
+      "phase": "loaded",
+      "frames": 291,
+      "flat_pct": 99.3127147766323,
+      "pitch_p95_deg": 6.857774305666439,
+      "roll_p95_deg": 5.006962309904053,
+      "pass": "True"
+    },
+    "pass": "True"
+  },
+  "arm_quality": {
+    "gating": true,
+    "any_sat_pct": 0.0,
+    "max_sat_pct": 10.0,
+    "worst_joints": [],
+    "wrist_rom_pct": {
+      "left_wrist_pitch_joint": 10.435275416711495,
+      "left_wrist_roll_joint": 21.148186819503717,
+      "right_wrist_pitch_joint": 7.379738458619209,
+      "right_wrist_roll_joint": 10.636126076529383
+    },
+    "pass": true
+  },
+  "stance_openness": {
+    "gating": true,
+    "double_support_frames": 380,
+    "ds_gap_over_hipw": {
+      "mean": 1.3139723904862646,
+      "p5": 1.0987916001135871,
+      "min_mean": 1.15,
+      "min_p5": 0.7
+    },
+    "both_hiproll_adducted": {
+      "pct": 0.0,
+      "threshold_deg": 3.0,
+      "max_pct": 3.0,
+      "l_hiproll_mean_deg": 2.699703343846441,
+      "r_hiproll_mean_deg": -4.4564311219279595
+    },
+    "pass": true
+  },
+  "jerk_advisory": {
+    "max_ang_acc_rad_s2": 221.27414837983602,
+    "gating": false
+  },
+  "overall_pass": true
+}
