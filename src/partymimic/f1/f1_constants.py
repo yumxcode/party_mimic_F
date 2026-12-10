@@ -119,21 +119,16 @@ DEFAULT_JOINT_POS = {
 #   * contact: foot-sphere solref time constant 0.004-0.02 s, damping ratio 0.8-2.0 (foot pad + floor
 #     compliance; MuJoCo averages the two geoms' solref, so the foot side alone moves the contact);
 #   * actuator: kp x0.8-1.2, kd x0.7-1.3 (motor torque constant / current loop), armature x0.8-1.2 and
-#     passive damping x0.5-2.0 (the ankle lag and flight-phase torque gap), **force range x0.7-1.0**
-#     (torque limit); action command lag 1-4 physics substeps (5-20 ms) is PartyMimic's default
-#     (--act_lag 1,4) and is retained — it is the whole 20 ms control period, so it cannot be widened
-#     without changing the physics substep. The training stack's stateful observation-delay chain is
-#     disabled by train.py's CUDA-graph assert; observation delay is therefore represented by the
-#     action-command lag + observation noise, and is listed as unresolved in the report.
+#     passive damping x0.5-2.0 (the ankle lag and flight-phase torque gap); action command lag 1-4
+#     physics substeps (5-20 ms, PartyMimic's --act_lag default 1,4) is the control/estimator delay;
 #   * mass: com_body mass x0.9-1.1, per-link mass x0.9-1.1 (pseudo-inertia), CoM x +-4 cm (the measured
 #     +2.6..3.2 cm backward shift), y/z +-5 cm;
 #   * observation: joint pos 0.02 rad, joint vel 0.8 rad/s, ang vel 0.3 rad/s, gravity 0.08, ref ori 0.08
 #     (Table A.1 noise widened to the F1 encoder/IMU chain), stateless IMU mounting tilt +-2 deg and gyro
 #     bias +-0.02 rad/s per episode (patch_partymimic.py; the training stack's stateful IMU filter chain is
 #     disabled by train.py's CUDA-graph assert, so the tilt/bias are applied statelessly);
-#   * joint encoder offset: ankle 0.03 rad, other joints 0.01 rad.
-# External pushes are not randomized: PartyMimic's collection CUDA graph asserts that no pushes are
-# enabled (train.py), and the reported gaps are tracking/oscillation gaps rather than fall robustness.
+#   * joint encoder offset: ankle 0.03 rad, other joints 0.01 rad;
+#   * mild external pushes every 6-12 s (0.1 m/s, 0.05 rad/s).
 ANKLE_SCALE_MULT = float(os.environ.get("PM_F1_ANKLE_SCALE_MULT", "1.0"))
 DR_PROFILE = os.environ.get("PM_F1_DR_PROFILE", "baseline")
 
@@ -156,7 +151,8 @@ def _dr(profile: str) -> tuple[DomainRandCfg, SensingCfg, tuple[tuple[float, flo
             pd_gain_scale=((tuple(range(len(F1_JOINT_NAMES))), (0.8, 1.2), (0.7, 1.3)),),
             armature_range=(0.8, 1.2),
             damping_range=(0.5, 2.0),
-            effort_scale_range=(0.7, 1.0),
+            push_interval_s=(6.0, 12.0),
+            push_velocity=(0.1, 0.1, 0.0, 0.05, 0.05, 0.05),
         )
         sensing = SensingCfg(noise_joint_pos=0.02, noise_joint_vel=0.8, noise_ang_vel=0.3,
                              noise_gravity=0.08, noise_ref_ori=0.08, imu_tilt=0.035, gyro_bias=0.02)
