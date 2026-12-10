@@ -4,6 +4,7 @@
   5.0
  ],
  "dt": 0.02,
+ "min_frames_for_one_period": 17,
  "files": [
   {
    "name": "old",
@@ -11,16 +12,25 @@
    "frames": 249,
    "wy_std_all": 0.52495,
    "wy_std_double": 0.38952,
-   "band_rms_all": 0.12372,
-   "band_rms_double": 0.04066,
-   "psd_peak_all": [
-    3.614457831325301,
-    12.346469803494513
-   ],
-   "psd_peak_double": [
+   "band_rms_all_contig": 0.12372,
+   "band_rms_double_contig": 0.16567,
+   "band_rms_double_concat": 0.04066,
+   "psd_peak_double_concat": [
     5.405405405405405,
     2.4436949904239973
-   ]
+   ],
+   "double_valid": false,
+   "double_invalid_reason": "longest double-support run 10 frames = 0.20 s < one period at 3.0 Hz (17 frames = 0.34 s)",
+   "double_runs": 10,
+   "double_longest_frames": 10,
+   "double_longest_s": 0.2,
+   "double_bins_in_band": 1,
+   "flight_runs": 9,
+   "flight_longest_frames": 3,
+   "flight_longest_s": 0.06,
+   "single_runs": 17,
+   "single_longest_frames": 36,
+   "single_longest_s": 0.72
   },
   {
    "name": "dr0.5",
@@ -28,16 +38,25 @@
    "frames": 249,
    "wy_std_all": 0.51504,
    "wy_std_double": 0.37415,
-   "band_rms_all": 0.11683,
-   "band_rms_double": 0.01587,
-   "psd_peak_all": [
-    2.008032128514056,
-    12.719233634335636
-   ],
-   "psd_peak_double": [
+   "band_rms_all_contig": 0.11683,
+   "band_rms_double_contig": 0.15826,
+   "band_rms_double_concat": 0.01587,
+   "psd_peak_double_concat": [
     2.6315789473684212,
     3.200251684851047
-   ]
+   ],
+   "double_valid": false,
+   "double_invalid_reason": "longest double-support run 10 frames = 0.20 s < one period at 3.0 Hz (17 frames = 0.34 s)",
+   "double_runs": 12,
+   "double_longest_frames": 10,
+   "double_longest_s": 0.2,
+   "double_bins_in_band": 1,
+   "flight_runs": 7,
+   "flight_longest_frames": 4,
+   "flight_longest_s": 0.08,
+   "single_runs": 19,
+   "single_longest_frames": 59,
+   "single_longest_s": 1.18
   }
  ]
 }
