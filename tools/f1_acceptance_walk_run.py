@@ -95,8 +95,8 @@ def gait(py: str, npz: Path, out: Path) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--onnx_dir", required=True)
-    ap.add_argument("--tag", required=True)
+    ap.add_argument("--onnx_dir", default="", help="directory of baked per-clip ONNX files <tag>_<clip>.onnx (unless --deploy_onnx)")
+    ap.add_argument("--tag", default="")
     ap.add_argument("--plan", required=True, help="JSON {clips: [{clip, kind, skill}]}")
     ap.add_argument("--ref_dir", action="append", default=[], help="directory holding the reference npz (repeatable)")
     ap.add_argument("--out", required=True)
@@ -107,7 +107,12 @@ def main() -> None:
     ap.add_argument("--gate7_mode", choices=("stance", "loaded"), default="stance",
                     help="W4/R4 flatness phase: stance (plan rev v1-v3, 10/8 deg) or loaded (plan rev v4, 15/10 deg + roll ratio)")
     ap.add_argument("--python", default=sys.executable)
+    ap.add_argument("--deploy_onnx", default=None,
+                    help="judge a deploy ONNX (tools/export_deploy_onnx.py: raw inputs proprio / root_quat_hist / "
+                         "ref_joint_pos / ref_root) instead of per-clip baked ONNX files: step 1 replays each clip's "
+                         "reference npz with tools/f1_deploy_check.py; --onnx_dir / --tag are then unused")
     args = ap.parse_args()
+    assert args.deploy_onnx or (args.onnx_dir and args.tag), "--onnx_dir and --tag (baked ONNX files) or --deploy_onnx"
     if args.gate7_mode == "loaded":
         check_plan_thresholds.mode = "loaded"
         check_plan_thresholds.window = (args.loaded_head_frac, args.loaded_tail_frac)
@@ -128,18 +133,22 @@ def main() -> None:
     all_pass = True
     for c in clips:
         clip, kind, skill = c["clip"], c["kind"], c["skill"]
-        onnx = Path(args.onnx_dir) / f"{args.tag}_{clip}.onnx"
-        if not onnx.exists():
-            rows.append({"clip": clip, "skill": skill, "kind": kind, "error": f"missing {onnx}", "pass": False})
-            all_pass = False
-            continue
         ref = next((Path(d) / f"{clip}.npz" for d in args.ref_dir if (Path(d) / f"{clip}.npz").exists()), None)
         if ref is None:
             rows.append({"clip": clip, "skill": skill, "kind": kind, "error": "reference npz not found", "pass": False})
             all_pass = False
             continue
         stem = out / clip
-        p = run([py, str(REPO / "tools" / "f1_sim2sim.py"), "--onnx", str(onnx), "--out", f"{stem}.npz", "--json", f"{stem}.json"])
+        if args.deploy_onnx:
+            p = run([py, str(REPO / "tools" / "f1_deploy_check.py"), "--onnx", args.deploy_onnx, "--motion", str(ref),
+                     "--out", f"{stem}.npz", "--json", f"{stem}.json"])
+        else:
+            onnx = Path(args.onnx_dir) / f"{args.tag}_{clip}.onnx"
+            if not onnx.exists():
+                rows.append({"clip": clip, "skill": skill, "kind": kind, "error": f"missing {onnx}", "pass": False})
+                all_pass = False
+                continue
+            p = run([py, str(REPO / "tools" / "f1_sim2sim.py"), "--onnx", str(onnx), "--out", f"{stem}.npz", "--json", f"{stem}.json"])
         if p.returncode != 0 or not Path(f"{stem}.json").exists():
             rows.append({"clip": clip, "skill": skill, "kind": kind, "error": (p.stderr or p.stdout)[-800:], "pass": False})
             all_pass = False
