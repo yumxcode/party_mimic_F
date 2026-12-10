@@ -127,6 +127,15 @@ def apply_condition(model, cond: dict, names: list[str], ctrl_adr: np.ndarray, d
     return dict(friction_geoms=len(gids), ground_geoms=len(ground))
 
 
+def _runs(mask: np.ndarray) -> tuple[int, int]:
+    """(number of contiguous True runs, longest run in frames) of a boolean phase mask."""
+    m = np.asarray(mask, int)
+    d = np.diff(np.concatenate(([0], m, [0])))
+    starts, ends = np.where(d == 1)[0], np.where(d == -1)[0]
+    lens = ends - starts
+    return int(len(lens)), int(lens.max()) if len(lens) else 0
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--onnx", required=True)
@@ -335,6 +344,7 @@ def main() -> None:
             continue
         per_phase[pname] = dict(
             frames=int(m.sum()), fraction=round(float(m.mean()), 4), valid=True,
+            segments=_runs(m)[0], longest_frames=_runs(m)[1], longest_s=round(_runs(m)[1] * dt, 3),
             ankle_err_ref_mean=round(float(ankle_err_ref[m].mean()), 4),
             ankle_err_ref_p95=round(float(np.percentile(ankle_err_ref[m], 95)), 4),
             ankle_err_target_mean=round(float(ankle_err_tgt[m].mean()), 4),
