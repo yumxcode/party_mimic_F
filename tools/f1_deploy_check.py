@@ -41,8 +41,6 @@ def main():
     ap.add_argument("--json", default=None)
     ap.add_argument("--max_frames", type=int, default=0, help="debug: stop after this many frames (0: whole clip)")
     ap.add_argument("--dump_inputs", default=None, help="debug: save the graph inputs of every step (npz)")
-    ap.add_argument("--ankle_scale_mult", type=float, default=1.0,
-                    help="value of PM_F1_ANKLE_SCALE_MULT the policy was trained with (1.0 = baseline)")
     args = ap.parse_args()
 
     import onnxruntime as ort
@@ -62,9 +60,6 @@ def main():
             if re.fullmatch(k, n):
                 q0[i] = v
     alpha = np.array([0.25 * e / p for e, p in zip(effort, kp)])
-    for i, n in enumerate(names):
-        if n.startswith(("left_ankle", "right_ankle")):
-            alpha[i] *= args.ankle_scale_mult
     tracked = list(S._tracked_bodies())
     P = 3 * J + 6  # proprio entries per history step
     H = int(ins["proprio"][0]) // P
