@@ -253,9 +253,11 @@ def main() -> None:
                     help="scale on the two ankle action_scale entries of f1_constants.action_scale (1.0 = the "
                          "deployed baseline ~1.0/1.2 rad per action; 0.5/0.25 = reduced candidates); also the "
                          "value the exported ONNX embeds")
-    ap.add_argument("--dr_profile", default="baseline", choices=("baseline", "dr_v1", "dr_v2"),
+    ap.add_argument("--dr_profile", default="baseline",
+                    choices=("baseline", "dr_v1", "dr_v2", "dr_v3", "dr_v3_mid", "dr_v1_delay"),
                     help="domain-randomization / sensing profile of src/partymimic/f1/f1_constants.py "
-                         "(dr_v2 = dr_v1 + whole-body-equivalent torso-payload CoM range)")
+                         "(dr_v3 = dr_v1 + torso payload mass x position, whole-body CoM ~+-3.3 cm; "
+                         "dr_v3_mid = ~+-1.6 cm dose control; dr_v1_delay = dr_v1 + 0/1-step observation delay)")
     ap.add_argument("--ckpt_minutes", type=float, default=20.0,
                     help="PartyMimic --ckpt_minutes: also checkpoint every n minutes (0: only every --ckpt_every)")
     ap.add_argument("--skip_sync", action="store_true")

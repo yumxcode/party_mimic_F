@@ -345,6 +345,123 @@ def patch_effort_dr(repo: Path) -> None:
           marker='("kp", "kd", "armature", "damping", "effort")')
 
 
+def patch_torso_payload(repo: Path) -> None:
+    """Add a torso payload (mass x fore-aft position) DR term to PartyMimic's DomainRandCfg.
+
+    The payload mass is added to ``torso_payload_body`` and the body CoM is moved to the payload point
+    (``body_ipos_new = (m_body * ipos_body + m_payload * p_payload) / (m_body + m_payload)``). This
+    shifts the whole-body CoM by ``m_payload * (p_payload - p_body_com) / (M + m_payload)``; with
+    m_payload <= 6 kg and |p_payload| <= 0.21 m on lumbar_pitch_link (6.057 kg), the whole-body CoM
+    covers about +-3.3 cm. The effective mass/position is written into xi (``torso_payload`` slice) so
+    the world model / critic see it, and is read back from the model after each episode reset."""
+    dr = repo / "src" / "partymimic" / "dr.py"
+    patch(dr,
+          '''    effort_scale_range: tuple[float, float] | None = None
+    """Per-joint scale of the actuator force range (torque limit), per episode."""''',
+          '''    effort_scale_range: tuple[float, float] | None = None
+    """Per-joint scale of the actuator force range (torque limit), per episode."""
+    torso_payload: float = 0.0
+    """Max point mass (kg) added to ``torso_payload_body`` at a random fore-aft position, per episode:
+    none with probability ``torso_payload_p0``, else uniform in [0, torso_payload]."""
+    torso_payload_p0: float = 0.25
+    torso_payload_body: str = "lumbar_pitch_link"
+    torso_payload_pos: tuple[float, float] = (-0.21, 0.21)
+    """Fore-aft half-range (m) of the payload position in the body frame (local x)."""''',
+          marker="torso_payload: float = 0.0")
+
+    patch(dr,
+          '''        if c.wrist_payload > 0:
+            add("payload", [c.wrist_payload / 2] * 2, [c.wrist_payload / 2] * 2)  # left, right wrist (kg)''',
+          '''        if c.wrist_payload > 0:
+            add("payload", [c.wrist_payload / 2] * 2, [c.wrist_payload / 2] * 2)  # left, right wrist (kg)
+        if c.torso_payload > 0:
+            add("torso_payload", [c.torso_payload / 2, 0.0], [c.torso_payload / 2, max(c.torso_payload_pos[1], 1e-6)])''',
+          marker='add("torso_payload"')
+
+    patch(dr,
+          '''        self.com_body_id = ent.indexing.body_ids[ent.find_bodies(robot.com_body)[0][0]]''',
+          '''        self.com_body_id = ent.indexing.body_ids[ent.find_bodies(robot.com_body)[0][0]]
+        self.torso_payload_id = (ent.indexing.body_ids[ent.find_bodies(c.torso_payload_body)[0][0]]
+                                 if c.torso_payload > 0 else None)''',
+          marker="self.torso_payload_id")
+
+    patch(dr,
+          '''        if c.wrist_payload > 0:
+            wn = [n for n in robot.tracked_bodies if "_wrist_" in n]
+            wn = [next(n for n in wn if n.startswith(s)) for s in ("left", "right")]
+            self.wrist_body_ids = ent.indexing.body_ids[[ent.body_names.index(n) for n in wn]]
+            fields.add("body_mass")''',
+          '''        if c.wrist_payload > 0:
+            wn = [n for n in robot.tracked_bodies if "_wrist_" in n]
+            wn = [next(n for n in wn if n.startswith(s)) for s in ("left", "right")]
+            self.wrist_body_ids = ent.indexing.body_ids[[ent.body_names.index(n) for n in wn]]
+            fields.add("body_mass")
+        if c.torso_payload > 0:
+            fields.add("body_mass")
+            fields.add("body_ipos")''',
+          marker='if c.torso_payload > 0:\n            fields.add("body_mass")')
+
+    patch(dr,
+          '''            xi[:, self.layout.slices["payload"]] = kg
+            b = self.wrist_body_ids
+            sim.model.body_mass[:, b] = sim.get_default_field("body_mass")[b] + kg
+            sim.recompute_constants(RecomputeLevel.set_const)''',
+          '''            xi[:, self.layout.slices["payload"]] = kg
+            b = self.wrist_body_ids
+            sim.model.body_mass[:, b] = sim.get_default_field("body_mass")[b] + kg
+            sim.recompute_constants(RecomputeLevel.set_const)
+        if c.torso_payload > 0:
+            b = self.torso_payload_id
+            xi[:, self.layout.slices["torso_payload"]] = 0.0
+            sim.model.body_mass[:, b] = sim.get_default_field("body_mass")[b]
+            sim.model.body_ipos[:, b] = sim.get_default_field("body_ipos")[b]''',
+          marker='xi[:, self.layout.slices["torso_payload"]] = 0.0')
+
+    patch(dr,
+          '''        if c.com_mass_range is not None:
+            b = self.com_body_id
+            xi[env_ids, L.slices["com_mass"]] = (sim.model.body_mass[env_ids, b] / sim.get_default_field("body_mass")[b]).unsqueeze(-1)
+            xi[env_ids, L.slices["com"]] = sim.model.body_ipos[env_ids, b] - sim.get_default_field("body_ipos")[b]''',
+          '''        if c.com_mass_range is not None:
+            b = self.com_body_id
+            xi[env_ids, L.slices["com_mass"]] = (sim.model.body_mass[env_ids, b] / sim.get_default_field("body_mass")[b]).unsqueeze(-1)
+            xi[env_ids, L.slices["com"]] = sim.model.body_ipos[env_ids, b] - sim.get_default_field("body_ipos")[b]
+        if c.torso_payload > 0:
+            b = self.torso_payload_id
+            m0 = sim.get_default_field("body_mass")[b]
+            p0 = sim.get_default_field("body_ipos")[b]
+            kg = torch.rand(n, device=dev) * c.torso_payload * (torch.rand(n, device=dev) >= c.torso_payload_p0)
+            x = torch.empty(n, device=dev).uniform_(*c.torso_payload_pos)
+            p = torch.stack([x, torch.zeros_like(x), torch.zeros_like(x)], -1)
+            m_new = m0 + kg
+            sim.model.body_mass[env_ids, b] = m_new
+            sim.model.body_ipos[env_ids, b] = (m0 * p0 + kg.unsqueeze(-1) * p) / m_new.unsqueeze(-1)
+            xi[env_ids, L.slices["torso_payload"]] = torch.stack([kg, x], -1)
+            sim.recompute_constants(RecomputeLevel.set_const)''',
+          marker='xi[env_ids, L.slices["torso_payload"]]')
+
+    mirror = repo / "src" / "partymimic" / "mirror.py"
+    patch(mirror,
+          '''        known = {"friction", "joint_offset", "com", "payload", "terrain", "com_mass", "link_mass", "kp", "kd",
+                 "armature", "damping", "effort", "solref", "imu_tilt", "gyro_bias"}''',
+          '''        known = {"friction", "joint_offset", "com", "payload", "terrain", "com_mass", "link_mass", "kp", "kd",
+                 "armature", "damping", "effort", "solref", "imu_tilt", "gyro_bias", "torso_payload"}''',
+          marker='"torso_payload"}')
+
+
+def patch_stateful_eager(repo: Path) -> None:
+    """Allow stateful sensing (filters, 0/1-step observation delays) when PM_F1_EAGER_COLLECT=1.
+
+    Upstream asserts ``not pipe.stateful`` because the collection step is a CUDA graph. With eager
+    collection (PM_F1_EAGER_COLLECT=1) the chain runs on the default stream, so the assert is skipped."""
+    train = repo / "src" / "partymimic" / "train.py"
+    patch(train,
+          'assert not pipe.stateful, f"{args.robot}: stateful sensing (filters, delays) is not supported"',
+          'if os.environ.get("PM_F1_EAGER_COLLECT", "0") != "1":  # F1: eager collection allows stateful sensing\n'
+          '    assert not pipe.stateful, f"{args.robot}: stateful sensing (filters, delays) is not supported"',
+          marker="F1: eager collection allows stateful sensing")
+
+
 def main(repo: Path) -> None:
     src = repo / "src" / "partymimic"
 
@@ -364,11 +481,13 @@ FEET = [robot.tracked_bodies.index(b) for b in _FEET] if all(b in robot.tracked_
 FEET = [robot.tracked_bodies.index(b) for b in _FEET] if all(b in robot.tracked_bodies for b in _FEET) else []''')
 
     patch_collect_eager_switch(repo / "src" / "partymimic" / "train.py")
+    patch_stateful_eager(repo)
     patch_sensing_stateless_imu(repo)
     patch_mirror_simcontext(repo)
     patch_pd_readback(repo)
     patch_reset_terms(repo)
     patch_effort_dr(repo)
+    patch_torso_payload(repo)
 
 
 def patch_collect_eager_switch(path: Path) -> None:

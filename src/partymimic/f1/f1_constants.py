@@ -22,6 +22,7 @@ documented for F1; 0.01 kg·m² is used (the legs are the only ones the gains we
 from __future__ import annotations
 
 import os
+from dataclasses import replace
 
 import mujoco
 import numpy as np
@@ -144,7 +145,11 @@ def _dr(profile: str) -> tuple[DomainRandCfg, SensingCfg, tuple[tuple[float, flo
     """(DomainRandCfg, SensingCfg, com_range) of a named profile. ``baseline`` = the deployed policy's
     configuration (PartyMimic defaults); ``dr_v1`` = the sim2real-gap DR above; ``dr_v2`` = dr_v1 with a
     whole-body-equivalent torso-payload CoM range (com_range x +-0.17 m on lumbar_pitch_link, 18.8 % of
-    mass => whole-body CoM +-3.2 cm, covering the user's +2.6..3.2 cm)."""
+    mass => whole-body CoM +-3.2 cm, covering the user's +2.6..3.2 cm); ``dr_v3`` = dr_v1 + a torso
+    payload mass x fore-aft position term (<=6 kg, +-0.21 m on lumbar_pitch_link => whole-body CoM
+    ~+-3.3 cm); ``dr_v3_mid`` = the same with <=2.6 kg (~+-1.6 cm) as a dose control; ``dr_v1_delay`` =
+    dr_v1 with a 0/1-policy-step observation delay held with probability 0.5 (stateful; train with
+    PM_F1_EAGER_COLLECT=1)."""
     if profile == "baseline":
         return (DomainRandCfg(), SensingCfg(),
                 ((-0.025, 0.025), (-0.05, 0.05), (-0.05, 0.05)))
@@ -166,10 +171,30 @@ def _dr(profile: str) -> tuple[DomainRandCfg, SensingCfg, tuple[tuple[float, flo
                              noise_gravity=0.08, noise_ref_ori=0.08, imu_tilt=0.035, gyro_bias=0.02)
         com_x = 0.04 if profile == "dr_v1" else 0.17
         return dr, sensing, ((-com_x, com_x), (-0.05, 0.05), (-0.05, 0.05))
+    if profile in ("dr_v3", "dr_v3_mid"):
+        base, sensing, com_range = _dr("dr_v1")
+        payload = 6.0 if profile == "dr_v3" else 2.6
+        return (replace(base, torso_payload=payload, torso_payload_p0=0.25,
+                        torso_payload_body="lumbar_pitch_link", torso_payload_pos=(-0.21, 0.21)),
+                sensing, com_range)
+    if profile == "dr_v1_delay":
+        base, sensing, com_range = _dr("dr_v1")
+        return base, replace(sensing, delay_hold_prob=0.5), com_range
     raise ValueError(f"unknown PM_F1_DR_PROFILE {profile!r}")
 
 
 _DR, _SENSING, _COM_RANGE = _dr(DR_PROFILE)
+
+# Effective DR ranges, printed at import so the training log / CHECKPOINT.md record what was applied.
+DR_SUMMARY = {"profile": DR_PROFILE, "com_range": _COM_RANGE, "ankle_scale_mult": ANKLE_SCALE_MULT}
+if DR_PROFILE in ("dr_v3", "dr_v3_mid"):
+    _payload = 6.0 if DR_PROFILE == "dr_v3" else 2.6
+    _shift_cm = _payload * 0.21 / (32.2196 + _payload) * 100.0
+    DR_SUMMARY.update({"torso_payload_kg": _payload, "torso_payload_pos_m": (-0.21, 0.21),
+                       "whole_body_com_x_cm": round(_shift_cm, 2)})
+if DR_PROFILE == "dr_v1_delay":
+    DR_SUMMARY.update({"delay_hold_prob": 0.5, "obs_delay_steps": "0/1"})
+print(f"[f1] DR_SUMMARY={DR_SUMMARY}", flush=True)
 
 
 def get_spec() -> mujoco.MjSpec:
