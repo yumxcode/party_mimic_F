@@ -277,7 +277,11 @@ A4 支撑帧数（gate 7 样本量）748/750、710/721、149/149、249/249（均
 
 1k 短训对照（同一 ucloud 环境）：sim_rew 0.793 @500（基线 0.796）、0.848 @1000（基线 0.816）、term 0、
 wm_err8 0.118 @1000（基线 0.179）——把回合结束移出采集 CUDA 图没有改变训练动力学。
-训练日志：`eval/f1_dance_dr_v1_{s0,a50_s0}_ucloud/train_log.csv`；checkpoint `last.pt` 同目录。
+训练日志：`eval/f1_dance_dr_v1_{s0,a50_s0}_ucloud/train_log.csv`；checkpoint `last.pt` 同目录：
+`f1_dance_dr_v1_s0_ucloud/last.pt` 135,278,337 B，md5 `902a155cd0d3d6e3ed13da264d158e38`；
+`f1_dance_dr_v1_a50_s0_ucloud/last.pt` 135,278,337 B，md5 `ecc0529a02cfe7c5d75b89f45a774fc9`。
+`.pt` 被 `.gitignore` 忽略且 >5 MB，未入 git；本地与 ucloud `/root/ucloud-tmp/sim2real_out/` 各一份，
+详见各自 `CHECKPOINT.md`。
 
 ### 12.4 选定舞蹈与部署 ONNX
 
@@ -314,6 +318,14 @@ body_err_local 14.3 mm，min_base_z 0.536 m；x1.0 249/249 成功，joint_err 0.
 | | 踝误差 / 力矩 | 0.0665 / 9.99 | 0.0588 / 9.34 | **0.0578 / 8.26** |
 | | pitch_rel / com_x_rel | 0.13° / −1.16 cm | 0.36° / −1.04 cm | 0.35° / −0.99 cm |
 
+分阶段 pitch_rel / com_x_rel（nominal；robot-minus-reference，正 pitch = 后仰，正 com_x = 重心前移）：
+
+| 阶段 | 旧 pitch_rel / com_x_rel | DR x1.0 | **DR x0.5** |
+|---|---|---|---|
+| 腾空 | 0.16° / −1.53 cm | −0.19° / −1.72 cm | **0.29° / −1.47 cm** |
+| 单脚支撑 | 0.13° / −1.10 cm | 0.41° / −0.97 cm | **0.37° / −0.90 cm** |
+| 双撑 | 0.13° / −1.26 cm | 0.36° / −1.10 cm | **0.28° / −1.23 cm** |
+
 **com_lean（CoM −3 cm，复现真机后仰缺口；旧/对照跌倒，交付完成）**
 
 | 策略 | 结果 | pitch_rel | com_x_rel |
@@ -321,6 +333,14 @@ body_err_local 14.3 mm，min_base_z 0.536 m；x1.0 249/249 成功，joint_err 0.
 | 旧 | 跌倒 74/249 | 7.58° | +6.81 cm |
 | DR x1.0 | 跌倒 74/249 | 10.96° | +8.61 cm |
 | **DR x0.5** | **成功 249/249** | **1.52°** | **−0.82 cm** |
+
+分阶段 pitch_rel / com_x_rel（com_lean；旧/DR x1.0 只统计跌倒前 74 帧，DR x0.5 全 249 帧）：
+
+| 阶段 | 旧（74 帧） | DR x1.0（74 帧） | **DR x0.5（249 帧）** |
+|---|---|---|---|
+| 腾空 | 11.64° / +9.34 cm | 16.42° / +12.89 cm | **2.65° / +0.89 cm** |
+| 单脚支撑 | 6.25° / +5.98 cm | 8.86° / +6.86 cm | **0.88° / −1.53 cm** |
+| 双撑 | 4.72° / +5.07 cm | 9.62° / +8.65 cm | **3.79° / +0.98 cm** |
 
 **real_proxy（噪声/延迟/倾斜 + CoM + 接触/执行器扰动，超出训练分布的压力测试）**
 
@@ -344,6 +364,8 @@ com_x_rel +1.05 cm（用户 ~3° / +2.6–3.2 cm），旧策略 338 帧跌倒。
    不是误差本身；真机 0.16–0.18 rad 的缺口需要真机复测确认。
 2. **双撑 4 Hz 俯仰微晃**：双撑 wy_std 0.390 → 0.374（−4 %）；但 **3–5 Hz 频带 RMS 0.0407 → 0.0159（−61 %）**，
    双撑 wy 的 PSD 主峰从 5.4 Hz 移到 2.6 Hz；总 wy_std 只降 4 % 是因为其他频段/运动成分占主导。
+   可复现：`tools/f1_wy_band.py`（FFT 带通 + Hann 窗 + 2–8 Hz PSD 峰），输入
+   `eval/f1_sim2real/wy_old.npz` / `wy_dr0.5.npz`，结果 `eval/f1_sim2real/wy_band.json`。
    双撑踝误差 0.0887 → 0.0574（−35 %），踝力矩 11.71 → 10.50 N·m（−10 %）。
    真机 0.41 vs MuJoCo 0.25 的口径还需要真机数据对齐。
 3. **后仰/CoM 缺口（主要收益）**：com_lean（−3 cm CoM）旧策略 74 帧跌倒，交付策略 249/249 完成；
@@ -382,6 +404,8 @@ com_x_rel +1.05 cm（用户 ~3° / +2.6–3.2 cm），旧策略 338 帧跌倒。
   TASK_20261210_337/338 因平台不可用未运行。
 * 对比视频：`videos/f1_sim2real_dance2_6300_6450_old.mp4`（参考｜旧策略）与
   `videos/f1_sim2real_dance2_6300_6450_new.mp4`（参考｜交付策略），各 5.0 s / 25 fps / 360×360。
+* 4 Hz 频带分析：`tools/f1_wy_band.py`，输入 `eval/f1_sim2real/wy_{old,dr0.5}.npz`（只含 wy/phase），
+  结果 `eval/f1_sim2real/wy_band.json`（3–5 Hz RMS 0.04066 → 0.01587，PSD 峰 5.41 → 2.63 Hz）。
 * 部署 ONNX 的数值校验：导出器自检 ONNX vs torch 最大差 6.7e-6；deploy 图 CPU MuJoCo 回放 249/249。
 * 旧策略在选定舞蹈上的 nominal joint_err 0.054（高于验收段的 0.033），因为该段更难（10 步、70.7 % 单撑）；
   新旧对比在同一参考、同一工具、同一扰动种子下完成。

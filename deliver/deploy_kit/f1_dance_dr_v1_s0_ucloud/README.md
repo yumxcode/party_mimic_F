@@ -14,6 +14,12 @@
 | `reference/dance2_subject4_6300_6450.npz` | 同一选定舞蹈参考 |
 | `manifest.json` / `manifest.csv` | 片段与回放指标 |
 
+## Checkpoint
+
+`eval/f1_dance_dr_v1_s0_ucloud/last.pt`（135,278,337 B，md5 `902a155cd0d3d6e3ed13da264d158e38`，12k it / 4096 envs / seed 0）。
+`.pt` 被 `.gitignore` 忽略且 >5 MB，未入 git；本地与 ucloud `/root/ucloud-tmp/sim2real_out/` 各一份。详见
+`eval/f1_dance_dr_v1_s0_ucloud/CHECKPOINT.md`。
+
 ## 结果（CPU MuJoCo，ucloud）
 
 | 项 | DR x1.0（本包） | DR x0.5（交付包） | 旧策略 f1_dance_v6b_s0 |

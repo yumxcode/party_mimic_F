@@ -14,6 +14,12 @@ seed 0，上游 PartyMimic `8ee9894`。部署接口与现有 `f1_dance_v6b_s0` �
 | `reference/dance2_subject4_6300_6450.npz` | 选定舞蹈参考（50 Hz PartyMimic npz，249 帧 / 4.98 s） |
 | `manifest.json` / `manifest.csv` | 片段与回放指标 |
 
+## Checkpoint
+
+`eval/f1_dance_dr_v1_a50_s0_ucloud/last.pt`（135,278,337 B，md5 `ecc0529a02cfe7c5d75b89f45a774fc9`，12k it / 4096 envs / seed 0）。
+`.pt` 被 `.gitignore` 忽略且 >5 MB，未入 git；本地与 ucloud `/root/ucloud-tmp/sim2real_out/` 各一份。详见
+`eval/f1_dance_dr_v1_a50_s0_ucloud/CHECKPOINT.md`。
+
 ## 接口（与现有部署一致）
 
 * 输入：`proprio`（H×93：q−q0、qd、根角速度、重力方向、上一拍动作）、`root_quat_hist`（H×8：机器人根四元数 +
