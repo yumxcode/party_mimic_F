@@ -41,7 +41,7 @@ seed 0，上游 PartyMimic `8ee9894`。部署接口与现有 `f1_dance_v6b_s0` �
 |---|---|
 | deploy 图回放（`tools/f1_deploy_check.py`，`--ankle_scale_mult 0.5`） | **成功 249/249**；joint_err **0.0444 rad**，body_err_local **14.3 mm**，min_base_z 0.536 m |
 | baked ONNX nominal（`tools/f1_sim2real_metrics.py`） | joint_err 0.0445 rad；踝误差 0.0578 rad；踝力矩 8.26 N·m；wy_std 0.515；pitch_rel 0.35°；com_x_rel −0.99 cm |
-| com_lean（CoM −3 cm，复现真机后仰缺口） | **成功 249/249**；pitch_rel **1.52°**（旧策略 7.58°，跌倒于 74 帧）；com_x_rel **−0.82 cm**（旧 +6.81 cm） |
+| com_lean（com_body 局部 −3 cm ⇒ 全身 CoM ≈−0.56 cm；用户全身 +2.6–3.2 cm 未覆盖） | **成功 249/249**；整段 pitch_rel **1.52°**（腾空 2.65°、单撑 0.88°、双撑 3.79°；旧策略 7.58°，跌倒于 74 帧）；com_x_rel **−0.82 cm**（旧 +6.81 cm）；代价：joint_err 0.1038、wy_std_all 1.334（nominal 0.0445/0.515）。全身等效扫描 1.5/2.6/3.2 cm 下分别跌倒 125/80/87 帧 |
 | real_proxy（噪声/延迟/倾斜 + CoM + 接触/执行器扰动） | 仍在 62/249 帧跌倒（旧 51–66）；观测延迟未训练，见“未解决” |
 
 训练侧：12k it 时 sim_r 0.8125、term_frac 0、ep_len 106.3（基线 12k：0.8213 / 0 / 103.1）；
@@ -54,6 +54,10 @@ seed 0，上游 PartyMimic `8ee9894`。部署接口与现有 `f1_dance_v6b_s0` �
 * 双撑总 wy_std 只从 0.390 降到 0.374（−4 %）；4 Hz 频带在该片段**不可判定**：双撑是 10/12 段 ≤0.2 s 碎片，
   3–5 Hz 带内仅 1 个 FFT bin，拼接带通的 −61 % 是分段伪影，连续带通只有 −4.5 %。gap #2 在 sim2sim 中基本未动；
   真机 0.41 vs MuJoCo 0.25 的口径尚未用真机数据对齐（窗口/滤波未给）。
+* **用户量级 CoM 未覆盖（gap #3 未解决）**：com_lean 的局部 −3 cm 只是全身 −0.56 cm；训练 DR 的 com_range
+  局部 ±4 cm ⇒ 全身 ±0.75 cm。全身等效扫描 0.56/1.5/2.6/3.2 cm：选定舞蹈 x0.5 在 1.5/2.6/3.2 cm 分别跌倒
+  125/80/87 帧；部署旧参考 x0.5 在 0.56/1.5 cm 跌倒 596/598，2.6/3.2 cm 反而完成（非单调、片段相关）。
+  需要 payload/更重连杆 CoM 项并重训。
 * 部署包旧参考 `dance1_subject3_255_706` 在 MuJoCo 里没有真实腾空相（0 帧）；选定舞蹈 `dance2_subject4_6300_6450`
   的腾空只有 9/7 段、最长 3/4 帧（60–80 ms），踝误差 −3 %/力矩 −22 % 只是碎帧统计；腾空 wy_std 反而 +17 %。
   gap #1 需换有连续腾空（≥25 帧）的片段或真机复测。

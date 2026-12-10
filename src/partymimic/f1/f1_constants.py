@@ -125,8 +125,10 @@ DEFAULT_JOINT_POS = {
 #     without changing the physics substep. The training stack's stateful observation-delay chain is
 #     disabled by train.py's CUDA-graph assert; observation delay is therefore represented by the
 #     action-command lag + observation noise, and is listed as unresolved in the report.
-#   * mass: com_body mass x0.9-1.1, per-link mass x0.9-1.1 (pseudo-inertia), CoM x +-4 cm (the measured
-#     +2.6..3.2 cm backward shift), y/z +-5 cm;
+#   * mass: com_body mass x0.9-1.1, per-link mass x0.9-1.1 (pseudo-inertia), CoM x +-4 cm and y/z +-5 cm
+#     in the com_body (lumbar_pitch_link) frame. That link is 6.057 kg of 32.22 kg = 18.8 %, so the
+#     whole-body CoM range is only +-0.75 cm; it does NOT cover the user's +2.6..3.2 cm whole-body shift
+#     (which would need a -14..-17 cm local offset or a payload/backpack term);
 #   * observation: joint pos 0.02 rad, joint vel 0.8 rad/s, ang vel 0.3 rad/s, gravity 0.08, ref ori 0.08
 #     (Table A.1 noise widened to the F1 encoder/IMU chain), stateless IMU mounting tilt +-2 deg and gyro
 #     bias +-0.02 rad/s per episode (patch_partymimic.py; the training stack's stateful IMU filter chain is
