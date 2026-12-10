@@ -393,8 +393,18 @@ com_x_rel +1.05 cm、338 帧跌倒；局部 −2.98 cm（`eval/f1_sim2real/sweep
   - 代价披露：x0.5 在 0.56 cm com_lean 下 joint_err 0.1038（nominal 0.0445）、wy_std_all 1.334（nominal 0.515）；
     分相位 pitch_rel 腾空 2.65°、单撑 0.88°、双撑 3.79°（27 帧/11 段/最长 6 帧，与用户 ~3° 同量级）——
     是以改变步态为代价完成整段，不是无代价地“消除后仰”。
-  结论：**质心 DR 未覆盖用户量级，gap #3 仅在全身 CoM ≤0.56 cm 下验证**。要覆盖 2.6–3.2 cm，需要加宽 DR
-  （payload/背包项或更重连杆的 CoM 项）并重训；本次资源/时间下列为未解决。
+  结论：**质心 DR 未覆盖用户量级，gap #3 仅在全身 CoM ≤0.56 cm 下验证**。
+  **已尝试加宽连杆 CoM（dr_v2：com_range x ±0.17 m ⇒ 全身 ±3.2 cm）并在 ucloud 重训 12k it（踝 x0.5；
+  x1.0 对照）**：结果**证伪**——nominal 单撑踝误差 0.0582 → 0.0616（+5.8 %）、joint_err 0.0445 → 0.0521
+  （+17 %）；全身等效扫描 0.56/1.5/2.6/3.2 cm 在选定舞蹈与部署旧参考上**全部跌倒**（x0.5：选定
+  79/80/84/80 帧，部署 50/42/40/39 帧；x1.0 仅在部署参考 0.56–2.6 cm 完成 750，3.2 cm 跌倒 592）。
+  说明把 lumbar_pitch_link 的 CoM 局部拉到 ±17 cm 不是可行的 payload 等效；下一步需要真正的躯干
+  payload（质量×位置）项，或先确认用户 CoM_x 的定义。
+  **Blocked（需用户决定）**：(a) CoM_x 的定义（相对点：踝中点/根/支撑中心？坐标系？滤波/窗口？）；
+  (b) 是否接受躯干 payload（质量×位置，例如 ≤6 kg、前后 ±0.2 m）DR 项并在 ucloud 重训
+  （约 80 min/12k it）。在确认前不再追加训练。
+  阴性结果产物：`scripts/f1_ucloud_sim2real_train_v2.sh`、`eval/f1_dance_dr_v2_{a50,s0}_s0_ucloud/`
+  （train_log.csv、last.pt）、`eval/f1_sim2real/v2_*.json`；dr_v2 不进入交付包。
 * **观测延迟未训练**：上游 `train.py` 的采集 CUDA 图断言禁用了 stateful 观测链；用动作指令延迟（1–4 子步）+
   观测噪声代替。real_proxy 的 0–1 步观测延迟仍导致跌倒（62/249）。要真正覆盖，需要 eager 采集或给上游加
   stateful 延迟的图捕获支持。
@@ -451,6 +461,9 @@ com_x_rel +1.05 cm、338 帧跌倒；局部 −2.98 cm（`eval/f1_sim2real/sweep
 * 全身 CoM 等效扫描：`scripts/f1_ucloud_com_sweep.sh` 把全身 CoM 位移换算为 com_body 局部偏移
   （local = whole_body / 0.1879；lumbar_pitch_link 6.057 kg / 32.22 kg），3 策略 × 2 片段 × 4 量级
   （0.56/1.5/2.6/3.2 cm）；原始 JSON `eval/f1_sim2real/sweep_<policy>_<clip>_<cm>.json`。
+* dr_v2 阴性结果：`scripts/f1_ucloud_sim2real_train_v2.sh`（com_range x ±0.17 m ⇒ 全身 ±3.2 cm），
+  `eval/f1_dance_dr_v2_{a50,s0}_s0_ucloud/`（train_log.csv、last.pt），`eval/f1_sim2real/v2_*.json`；
+  nominal 单撑 +5.8 %、全身 0.56–3.2 cm 扫描全跌倒 → 证伪，不进入交付包。
 * 多腾空片段复测：`scripts/f1_ucloud_multi_flight.sh`，3 片段 × 3 策略 × nominal/real_proxy；原始 JSON
   `eval/f1_sim2real/multi_<policy>_<clip>_<cond>.json`；真实无接触腾空仅 2–28 帧（3–9 段、最长 1–6 帧）。
 * 观测延迟归因：`eval/f1_sim2real/real_proxy_d{0,1}_<policy>.json`；obs_delay=0/1 对照旧 91/51、
