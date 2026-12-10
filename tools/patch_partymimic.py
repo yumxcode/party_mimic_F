@@ -225,9 +225,11 @@ def _episode_end(core: dict) -> dict:
     n = dw.sum()
     nan = torch.full((), float("nan"), device=dev)
     # core carries r_mean / done / term / f from _collect_core
-    core.update(ep_len=torch.where(n > 0, out["ep_len"].sum() / n.clamp(min=1), nan),
-                ep_ret=torch.where(n > 0, out["ep_ret_norm"].sum() / n.clamp(min=1), nan),
-                term_sum=out["term"].float().sum(), done_sum=n)  # fmt: skip
+    if "ep_len" in out:
+        core.update(ep_len=out["ep_len"].sum() / n.clamp(min=1), ep_ret=out["ep_ret_norm"].sum() / n.clamp(min=1),
+                    term_sum=out["term"].float().sum(), done_sum=n)  # fmt: skip
+    else:
+        core.update(ep_len=nan, ep_ret=nan, term_sum=out["term"].float().sum(), done_sum=n)
     return core
 
 
@@ -244,6 +246,17 @@ def collect_graphed_step():''',
           '    core = {"done": out["done"], "term": out["term"], "f": out["f"], "r_mean": out["r"].mean() / 0.1}\n',
           '    # core carries r_mean / done / term / f from _collect_core\n',
           marker='core carries r_mean')
+
+    patch(train,
+          '''    core.update(ep_len=torch.where(n > 0, out["ep_len"].sum() / n.clamp(min=1), nan),
+                ep_ret=torch.where(n > 0, out["ep_ret_norm"].sum() / n.clamp(min=1), nan),
+                term_sum=out["term"].float().sum(), done_sum=n)  # fmt: skip''',
+          '''    if "ep_len" in out:
+        core.update(ep_len=out["ep_len"].sum() / n.clamp(min=1), ep_ret=out["ep_ret_norm"].sum() / n.clamp(min=1),
+                    term_sum=out["term"].float().sum(), done_sum=n)  # fmt: skip
+    else:
+        core.update(ep_len=nan, ep_ret=nan, term_sum=out["term"].float().sum(), done_sum=n)''',
+          marker='if "ep_len" in out:')
 
     patch(train,
           '''    if CG["calls"] <= 3 or _F1_EAGER_COLLECT:  # warmup on the default stream; F1 fallback: always eager
