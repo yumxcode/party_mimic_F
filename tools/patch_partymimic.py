@@ -97,7 +97,96 @@ def patch_sensing_stateless_imu(repo: Path) -> None:
             bias = s.imu.gyro_bias if s.imu is not None else s.gyro_bias
             xi[env_ids, L.slices["imu_tilt"]] = torch.empty(n, 2, device=dev).uniform_(-tilt, tilt)
             xi[env_ids, L.slices["gyro_bias"]] = torch.empty(n, 3, device=dev).uniform_(-bias, bias)''',
-          marker="F1 stateless gyro bias (reset)")
+          marker='xi[env_ids, L.slices["imu_tilt"]] = torch.empty(n, 2, device=dev).uniform_(-tilt, tilt)')
+
+
+def patch_mirror_simcontext(repo: Path) -> None:
+    """Teach the world-model mirror the sim-context entries added by the F1 DR profile.
+
+    Upstream Mirror only knows friction / joint_offset / com / payload / terrain. The dr_v1 profile adds
+    com_mass, link_mass, kp, kd, armature, damping, solref, imu_tilt and gyro_bias; without a mirror rule
+    the world-model augmentation asserts at startup. Scalars are invariant, per-joint scalars use the
+    left/right permutation without a sign, link_mass uses the body permutation, imu_tilt flips roll and
+    gyro_bias transforms as a pseudo-vector (-x, +y, -z)."""
+    mirror = repo / "src" / "partymimic" / "mirror.py"
+    patch(mirror,
+          '''    def __init__(self, robot: RobotSpec, xi_slices: dict, device: str):
+        names = list(robot.joint_names)''',
+          '''    def __init__(self, robot: RobotSpec, xi_slices: dict, device: str, link_bodies: list[str] | None = None):
+        names = list(robot.joint_names)
+        self.link_perm = None
+        if link_bodies:
+            partners = [b.replace("left_", "@").replace("right_", "left_").replace("@", "right_") for b in link_bodies]
+            self.link_perm = torch.tensor([link_bodies.index(p) if p in link_bodies else i for i, p in enumerate(partners)],
+                                          device=device)''',
+          marker="link_bodies: list[str] | None = None")
+
+    patch(mirror,
+          '''        unknown = set(xi_slices) - {"friction", "joint_offset", "com", "payload", "terrain"}''',
+          '''        known = {"friction", "joint_offset", "com", "payload", "terrain", "com_mass", "link_mass", "kp", "kd",
+                 "armature", "damping", "solref", "imu_tilt", "gyro_bias"}
+        unknown = set(xi_slices) - known''',
+          marker='known = {"friction", "joint_offset", "com", "payload", "terrain", "com_mass"')
+
+    patch(mirror,
+          '''        if "terrain" in self.xi_slices:
+            out[..., self.xi_slices["terrain"]] = terrain.mirror(xi[..., self.xi_slices["terrain"]])
+        return out''',
+          '''        if "terrain" in self.xi_slices:
+            out[..., self.xi_slices["terrain"]] = terrain.mirror(xi[..., self.xi_slices["terrain"]])
+        # F1 DR entries: per-joint scalars take the left/right permutation without a sign; scalars are invariant
+        for name in ("kp", "kd", "armature", "damping"):
+            if name in self.xi_slices:
+                out[..., self.xi_slices[name]] = xi[..., self.xi_slices[name]][..., self.perm]
+        if "link_mass" in self.xi_slices and self.link_perm is not None:
+            out[..., self.xi_slices["link_mass"]] = xi[..., self.xi_slices["link_mass"]][..., self.link_perm]
+        if "imu_tilt" in self.xi_slices:
+            s = self.xi_slices["imu_tilt"]
+            out[..., s] = torch.stack((-xi[..., s.start], xi[..., s.start + 1]), -1)
+        if "gyro_bias" in self.xi_slices:
+            s = self.xi_slices["gyro_bias"]
+            out[..., s] = torch.stack((-xi[..., s.start], xi[..., s.start + 1], -xi[..., s.start + 2]), -1)
+        return out''',
+          marker="F1 DR entries")
+
+    patch(repo / "src" / "partymimic" / "train.py",
+          "mirror = Mirror(robot, layout.slices, dev) if args.wm_mirror > 0 else None",
+          "mirror = Mirror(robot, layout.slices, dev, layout.link_bodies) if args.wm_mirror > 0 else None",
+          marker="Mirror(robot, layout.slices, dev, layout.link_bodies)")
+
+
+def patch_pd_readback(repo: Path) -> None:
+    """Read the randomized PD gains back from the model for BuiltinPositionActuator.
+
+    PartyMimic's readback assumes mjlab's PDActuator (``act.stiffness`` / ``act.default_stiffness``);
+    the F1 entity uses BuiltinPositionActuator, whose gains live in ``actuator_gainprm`` /
+    ``actuator_biasprm`` (exactly what mjlab's dr.pd_gains writes). Read those instead, so the world
+    model / critic still see the applied kp/kd scales in xi."""
+    dr = repo / "src" / "partymimic" / "dr.py"
+    patch(dr,
+          '''        self.dof_ids = ent.indexing.joint_v_adr''',
+          '''        self.dof_ids = ent.indexing.joint_v_adr
+        self.ctrl_ids = torch.cat([a.global_ctrl_ids for a in ent.actuators]) if c.pd_gain_scale else None''',
+          marker="self.ctrl_ids = torch.cat([a.global_ctrl_ids for a in ent.actuators])")
+
+    patch(dr,
+          '''        if c.pd_gain_scale:
+            kp = torch.ones(n, self.J, device=dev)
+            kd = torch.ones(n, self.J, device=dev)
+            for act in env.robot.actuators:
+                kp[:, act.target_ids] = act.stiffness[env_ids] / act.default_stiffness[env_ids]
+                kd[:, act.target_ids] = act.damping[env_ids] / act.default_damping[env_ids]
+            xi[env_ids, L.slices["kp"]], xi[env_ids, L.slices["kd"]] = kp, kd''',
+          '''        if c.pd_gain_scale:
+            ids = self.ctrl_ids
+            g = sim.model.actuator_gainprm[env_ids[:, None], ids, 0]
+            b = sim.model.actuator_biasprm[env_ids[:, None], ids, :]
+            dg = sim.get_default_field("actuator_gainprm")[ids, 0]
+            db = sim.get_default_field("actuator_biasprm")[ids, :]
+            kp = g / dg
+            kd = (-b[..., 2]) / (-db[:, 2])
+            xi[env_ids, L.slices["kp"]], xi[env_ids, L.slices["kd"]] = kp, kd''',
+          marker="ids = self.ctrl_ids")
 
 
 def main(repo: Path) -> None:
@@ -120,6 +209,8 @@ FEET = [robot.tracked_bodies.index(b) for b in _FEET] if all(b in robot.tracked_
 
     patch_collect_eager_switch(repo / "src" / "partymimic" / "train.py")
     patch_sensing_stateless_imu(repo)
+    patch_mirror_simcontext(repo)
+    patch_pd_readback(repo)
 
 
 def patch_collect_eager_switch(path: Path) -> None:
