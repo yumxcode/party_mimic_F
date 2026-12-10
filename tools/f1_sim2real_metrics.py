@@ -42,6 +42,10 @@ from f1_sim2sim import (  # noqa: E402
 )
 
 ANKLE = [4, 5, 10, 11]  # left/right ankle pitch, roll (F1_JOINT_NAMES order)
+# com_body (lumbar_pitch_link) is 6.0571 kg of the 32.2196 kg F1 (18.8 %); a body_ipos offset there moves
+# the whole-body CoM by 0.188 x the local offset. The training DR's com_range x +-4 cm is therefore a
+# whole-body CoM range of +-0.75 cm, and the com_lean -3 cm local offset below is only -0.56 cm whole-body.
+COM_BODY_MASS_FRAC = 6.0571 / 32.2196
 FOOT_GEOMS = [f"{s}_ankle_roll_sphere{k}" for s in ("left", "right") for k in range(4)]
 FOOT_CORNERS = {
     "left": [(-0.0967, -0.0395, -0.0337), (0.1071, -0.0395, -0.0337),
@@ -67,8 +71,8 @@ def sample_condition(name: str, seed: int) -> dict:
     if name == "real_proxy":
         # calibrated so the deployed baseline completes the clip: contact / actuator / mass terms only
         # (the reported gaps are tracking and oscillation gaps, not falls); observation noise, delay and
-        # IMU tilt are added in the ``hard`` condition. The CoM offset is the reported +2.6..3.2 cm
-        # backward shift (negative x = backward in the root frame).
+        # IMU tilt are added in the ``hard`` condition. The CoM offset is a com_body LOCAL -3 cm offset,
+        # i.e. only -0.56 cm whole-body (the user's +2.6..3.2 cm whole-body is NOT covered here).
         return dict(
             name=name, seed=seed,
             kp_scale=float(rng.uniform(0.95, 1.05)), kd_scale=float(rng.uniform(0.95, 1.05)),
@@ -83,7 +87,9 @@ def sample_condition(name: str, seed: int) -> dict:
             com_offset=[-0.03, 0.0, 0.0],
         )
     if name == "com_lean":
-        # gap 3 only: the reported backward CoM shift, nominal physics otherwise.
+        # gap 3 only: a com_body (lumbar_pitch_link) local offset, nominal physics otherwise. The default
+        # -3 cm is a LOCAL offset: whole-body CoM shift = 0.188 x 3 = 0.56 cm (the user's +2.6..3.2 cm
+        # whole-body would need -14..-17 cm local or a payload term; see --com_whole_body_cm).
         return dict(name=name, seed=seed, kp_scale=1.0, kd_scale=1.0, armature_scale=1.0, damping_scale=1.0,
                     effort_scale=1.0, lag=(0, 0),
                     noise=dict(joint_pos=0.0, joint_vel=0.0, ang_vel=0.0, gravity=0.0, ref_ori=0.0),
@@ -143,6 +149,9 @@ def main() -> None:
     ap.add_argument("--condition", default="nominal", choices=("nominal", "real_proxy", "com_lean", "hard"))
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--ankle_scale_mult", type=float, default=1.0)
+    ap.add_argument("--com_whole_body_cm", type=float, default=None,
+                    help="com_lean only: whole-body CoM backward shift in cm (positive = backward); converted to a "
+                         "com_body local offset with local = whole_body / 0.188. Use 2.6..3.2 for the user's range.")
     ap.add_argument("--out_npz", default=None)
     ap.add_argument("--out_json", default=None)
     ap.add_argument("--max_frames", type=int, default=0)
@@ -182,6 +191,9 @@ def main() -> None:
     dadr = np.array([model.jnt_dofadr[j] for j in jid])
     ctrl_adr = np.array([model.actuator(f"motor_{n}").id for n in names])
     cond = sample_condition(args.condition, args.seed)
+    if args.com_whole_body_cm is not None:
+        cond["com_offset"] = [-(args.com_whole_body_cm / 100.0) / COM_BODY_MASS_FRAC, 0.0, 0.0]
+        cond["com_whole_body_cm"] = args.com_whole_body_cm
     cond_info = apply_condition(model, cond, names, ctrl_adr, dadr)
 
     data = mujoco.MjData(model)
