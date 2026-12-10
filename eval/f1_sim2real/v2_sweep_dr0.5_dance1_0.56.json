@@ -1,0 +1,117 @@
+{
+ "policy": "v2_a50_dance1.onnx",
+ "condition": "com_lean",
+ "seed": 0,
+ "perturbation": {
+  "name": "com_lean",
+  "seed": 0,
+  "kp_scale": 1.0,
+  "kd_scale": 1.0,
+  "armature_scale": 1.0,
+  "damping_scale": 1.0,
+  "effort_scale": 1.0,
+  "lag": [
+   0,
+   0
+  ],
+  "noise": {
+   "joint_pos": 0.0,
+   "joint_vel": 0.0,
+   "ang_vel": 0.0,
+   "gravity": 0.0,
+   "ref_ori": 0.0
+  },
+  "obs_delay": 0,
+  "imu_tilt": [
+   0.0,
+   0.0
+  ],
+  "gyro_bias": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "friction": 1.0,
+  "solref": [
+   0.02,
+   1.0
+  ],
+  "com_offset": [
+   -0.029788142840633306,
+   0.0,
+   0.0
+  ],
+  "com_whole_body_cm": 0.56
+ },
+ "applied": {
+  "friction_geoms": 8,
+  "ground_geoms": 0
+ },
+ "motion": "dance1_subject3_255_706",
+ "frames_played": 50,
+ "frames_total": 750,
+ "success": false,
+ "fell_at": 49,
+ "joint_err_rad": 0.17124,
+ "body_err_local_m": 0.13694,
+ "root_err_m": 0.16129,
+ "min_base_z": 0.342,
+ "ankle_err_ref_mean": 0.1434,
+ "ankle_err_target_mean": 0.3003,
+ "ankle_torque_mean": 13.097,
+ "wy_std_all": 1.4083,
+ "pitch_mean_deg": -4.888,
+ "pitch_rel_mean_deg": -9.269,
+ "com_x_mean_m": -0.0895,
+ "com_x_rel_mean_m": -0.1237,
+ "per_phase": {
+  "flight": {
+   "frames": 19,
+   "fraction": 0.38,
+   "valid": true,
+   "segments": 6,
+   "longest_frames": 7,
+   "longest_s": 0.14,
+   "ankle_err_ref_mean": 0.1817,
+   "ankle_err_ref_p95": 0.3029,
+   "ankle_err_target_mean": 0.2917,
+   "ankle_torque_mean": 11.654,
+   "ankle_torque_p95": 22.977,
+   "wy_std": 1.3708,
+   "wy_abs_p95": 2.8888,
+   "pitch_mean_deg": -10.58,
+   "pitch_abs_mean_deg": 10.804,
+   "pitch_rel_mean_deg": -12.6,
+   "pitch_rel_abs_mean_deg": 12.6,
+   "com_x_mean_m": -0.1462,
+   "com_x_rel_mean_m": -0.1736,
+   "com_x_p95_m": 0.0213
+  },
+  "double_support": {
+   "frames": 2,
+   "valid": false
+  },
+  "single_support": {
+   "frames": 29,
+   "fraction": 0.58,
+   "valid": true,
+   "segments": 8,
+   "longest_frames": 7,
+   "longest_s": 0.14,
+   "ankle_err_ref_mean": 0.1259,
+   "ankle_err_ref_p95": 0.3011,
+   "ankle_err_target_mean": 0.3049,
+   "ankle_torque_mean": 13.777,
+   "ankle_torque_p95": 24.839,
+   "wy_std": 1.4285,
+   "wy_abs_p95": 3.6565,
+   "pitch_mean_deg": -2.606,
+   "pitch_abs_mean_deg": 15.139,
+   "pitch_rel_mean_deg": -8.162,
+   "pitch_rel_abs_mean_deg": 10.998,
+   "com_x_mean_m": -0.0665,
+   "com_x_rel_mean_m": -0.1047,
+   "com_x_p95_m": 0.112
+  }
+ }
+}

@@ -18,7 +18,8 @@ action_scale **x0.5（0.5039/0.6067 rad）**；选定舞蹈 `dance2_subject4_630
 249/249 完成，整段 pitch_rel 7.58° → 1.52°、com_x_rel +6.81 → −0.82 cm；但用户口述的全身 +2.6–3.2 cm 未覆盖：全身等效扫描 1.5/2.6/3.2 cm 下交付策略分别在 125/80/87 帧跌倒**；双撑 wy_std 仅 0.390 → 0.374。未解决：
 观测延迟（stateful 链被采集图断言禁用；obs_delay=0 对照仍跌倒 91/69/137 帧，观测延迟是主要放大因素但不是唯一）、
 real_proxy 压力测试仍跌倒、双撑 wy_std 仅 −4 %（4 Hz 频带不可判定）、腾空相为 60–80 ms 碎帧（多腾空片段复测仍无一致缩小）、
-**用户量级 CoM 2.6–3.2 cm 未覆盖（需 payload/更重连杆 CoM 项重训）**。交付包
+**用户量级 CoM 2.6–3.2 cm 未覆盖；已尝试 dr_v2（连杆 CoM ±0.17 m ⇒ 全身 ±3.2 cm）重训但证伪：nominal 单撑踝误差
++5.8 %、全身 0.56–3.2 cm 扫描全跌倒；gap #3 现为 blocked，需用户确认 CoM_x 定义与是否接受躯干 payload 项**。交付包
 `deliver/deploy_kit/f1_dance_dr_v1_a50_s0_ucloud/`，对照 `f1_dance_dr_v1_s0_ucloud/`；视频
 `videos/f1_sim2real_dance2_6300_6450_{old,new}.mp4`；报告 `docs/sim2sim_report.md` §12。
 
