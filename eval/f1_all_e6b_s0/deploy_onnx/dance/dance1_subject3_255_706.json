@@ -1,0 +1,26 @@
+{
+ "policy": "f1_all_e6b_s0_ckpt_008000_deploy.onnx",
+ "deploy_onnx": true,
+ "history": 10,
+ "goal_frames": 10,
+ "inputs": [
+  "proprio",
+  "root_quat_hist",
+  "ref_joint_pos",
+  "ref_root"
+ ],
+ "motion": "dance1_subject3_255_706",
+ "frames_played": 750,
+ "frames_total": 750,
+ "success": true,
+ "fell_at": null,
+ "joint_err_rad": 0.03272791248592543,
+ "body_err_local_m": 0.00938538879265067,
+ "body_err_m": 0.043388937298375105,
+ "root_err_m": 0.04192051147038988,
+ "min_base_z": 0.5348704240069013,
+ "max_tilt_rad": 0.5333640866618027,
+ "first_obs_absmax": 3.148832082748413,
+ "first_action_absmax": 5.491474628448486,
+ "mujoco": "3.3.7"
+}

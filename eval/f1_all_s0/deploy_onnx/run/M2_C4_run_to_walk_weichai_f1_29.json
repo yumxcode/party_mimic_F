@@ -1,0 +1,26 @@
+{
+ "policy": "f1_all_s0_ckpt_008000_deploy.onnx",
+ "deploy_onnx": true,
+ "history": 10,
+ "goal_frames": 10,
+ "inputs": [
+  "proprio",
+  "root_quat_hist",
+  "ref_joint_pos",
+  "ref_root"
+ ],
+ "motion": "M2_C4_run_to_walk_weichai_f1_29",
+ "frames_played": 193,
+ "frames_total": 193,
+ "success": true,
+ "fell_at": null,
+ "joint_err_rad": 0.028507034544551602,
+ "body_err_local_m": 0.012533220263734884,
+ "body_err_m": 0.39944203349010887,
+ "root_err_m": 0.3940653157258898,
+ "min_base_z": 0.5516571358232136,
+ "max_tilt_rad": 0.18795435622608747,
+ "first_obs_absmax": 6.661596775054932,
+ "first_action_absmax": 3.3263397216796875,
+ "mujoco": "3.3.7"
+}

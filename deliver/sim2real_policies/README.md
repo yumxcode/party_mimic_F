@@ -17,3 +17,7 @@
 * 验收与交叉核对：`eval/f1_all_e6b_s0/ckpt8k/acceptance_*/`、`eval/f1_all_s0/ckpt8k/acceptance_*/`、`eval/f1_dance_v6b_s0/acceptance/`（本机），报告 `docs/sim2sim_report.md` §11、`docs/sim2sim_report_walk_run.md` §5/§9.9。
 
 **真机使用范围（如实，首轮修订 v1 口径）**：舞蹈片段最可靠（4/4）；行走 2/6 = B3 直线与 B5 倒退全门通过；LAFAN_walk 与 B10 转向 45° 滑移很小（3–4 cm）但滚动比不过 v1 的 W4（v5 下通过）；留出慢走滑移 30–42 cm、留出 90° 转向滑移 15–17 cm 未过门；跑步片段没有腾空相（R9 0/6），不建议作为跑步验证对象。
+
+## 部署用 ONNX（2026-12-02，`*_deploy.onnx` + `.yaml` + `.check.npz`）
+
+三个 checkpoint 已用上游 `tools/export_deploy_onnx.py` 导出为**参考动作作为输入**的部署图（`proprio [930]`、`root_quat_hist [80]`、`ref_joint_pos [348]`、`ref_root [84]` → `action [29]`），接口、机器人侧参考实现（`tools/f1_deploy_inputs.py`）、验证记录与已知限制见 **`ONNX_DEPLOY_INTERFACE.md`**。36 段预注册验收在部署图上重跑：33 段门结果与原烘焙 ONNX 完全一致，3 段差异已归因（参考文件帧数 / 片段末尾 11 帧的速度语义）。**按策略分类、每个策略配参考轨迹（舞蹈 1 段；合一策略走 / 跑 / 舞各 1 段）与回放清单的部署包：`deliver/deploy_kit/`（见其 README）。**

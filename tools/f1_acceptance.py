@@ -70,12 +70,17 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--onnx_dir", required=True, help="directory with <tag>_<clip>.onnx files")
-    ap.add_argument("--tag", required=True)
+    ap.add_argument("--onnx_dir", default="", help="directory with <tag>_<clip>.onnx files (baked per-clip ONNX; unless --deploy_onnx)")
+    ap.add_argument("--tag", default="")
     ap.add_argument("--out", required=True, help="output directory (rollouts, json, acceptance.md)")
     ap.add_argument("--stance_min_frames", type=int, default=8, help="gate-7 stance run length at 50 Hz (= 5 frames @ 30 fps)")
     ap.add_argument("--python", default=sys.executable)
+    ap.add_argument("--deploy_onnx", default=None,
+                    help="judge a deploy ONNX (tools/export_deploy_onnx.py; inputs proprio / root_quat_hist / ref_joint_pos / "
+                         "ref_root) instead of baked per-clip files: step 1 replays each clip's reference npz "
+                         "(data/testsets/f1_dance_accept | f1_holdout) with tools/f1_deploy_check.py")
     args = ap.parse_args()
+    assert args.deploy_onnx or (args.onnx_dir and args.tag), "--onnx_dir and --tag (baked ONNX files) or --deploy_onnx"
     th = parse_plan_thresholds()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -84,14 +89,24 @@ def main() -> None:
     rows, details = [], {}
     all_pass = True
     for clip, kind in CLIPS:
-        onnx = Path(args.onnx_dir) / f"{args.tag}_{clip}.onnx"
-        if not onnx.exists():
-            rows.append({"clip": clip, "kind": kind, "error": f"missing {onnx}"})
-            all_pass = False
-            continue
         stem = out / clip
-        p = run([py, str(REPO / "tools" / "f1_sim2sim.py"), "--onnx", str(onnx), "--out", f"{stem}.npz",
-                 "--json", f"{stem}.json"])
+        if args.deploy_onnx:
+            ref = next((d / f"{clip}.npz" for d in (REPO / "data/testsets/f1_dance_accept", REPO / "data/testsets/f1_holdout")
+                        if (d / f"{clip}.npz").exists()), None)
+            if ref is None:
+                rows.append({"clip": clip, "kind": kind, "error": f"reference npz of {clip} not found"})
+                all_pass = False
+                continue
+            p = run([py, str(REPO / "tools" / "f1_deploy_check.py"), "--onnx", args.deploy_onnx, "--motion", str(ref),
+                     "--out", f"{stem}.npz", "--json", f"{stem}.json"])
+        else:
+            onnx = Path(args.onnx_dir) / f"{args.tag}_{clip}.onnx"
+            if not onnx.exists():
+                rows.append({"clip": clip, "kind": kind, "error": f"missing {onnx}"})
+                all_pass = False
+                continue
+            p = run([py, str(REPO / "tools" / "f1_sim2sim.py"), "--onnx", str(onnx), "--out", f"{stem}.npz",
+                     "--json", f"{stem}.json"])
         if p.returncode != 0 or not Path(f"{stem}.json").exists():
             rows.append({"clip": clip, "kind": kind, "error": (p.stderr or p.stdout)[-800:]})
             all_pass = False

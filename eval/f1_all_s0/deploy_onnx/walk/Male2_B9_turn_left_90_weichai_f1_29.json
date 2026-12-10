@@ -1,0 +1,26 @@
+{
+ "policy": "f1_all_s0_ckpt_008000_deploy.onnx",
+ "deploy_onnx": true,
+ "history": 10,
+ "goal_frames": 10,
+ "inputs": [
+  "proprio",
+  "root_quat_hist",
+  "ref_joint_pos",
+  "ref_root"
+ ],
+ "motion": "Male2_B9_turn_left_90_weichai_f1_29",
+ "frames_played": 252,
+ "frames_total": 252,
+ "success": true,
+ "fell_at": null,
+ "joint_err_rad": 0.0202378601220577,
+ "body_err_local_m": 0.009625888526063024,
+ "body_err_m": 0.09174913887749582,
+ "root_err_m": 0.08844213389998613,
+ "min_base_z": 0.5573947007322366,
+ "max_tilt_rad": 0.190223641075507,
+ "first_obs_absmax": 1.0,
+ "first_action_absmax": 2.0749783515930176,
+ "mujoco": "3.3.7"
+}
