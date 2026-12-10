@@ -189,6 +189,83 @@ def patch_pd_readback(repo: Path) -> None:
           marker="ids = self.ctrl_ids")
 
 
+def patch_reset_terms(repo: Path) -> None:
+    """Move the episode reset out of the collection CUDA graph so the per-episode DR terms work.
+
+    Upstream ``_collect_core`` calls ``env.step_tail_masked`` (a fixed-size, graph-capturable reset) and
+    ``reset_masked`` asserts that there are no per-episode mjlab randomization terms. The F1 dr_v1 profile
+    has PD gains / armature / damping / solref / mass terms, so the reset must go through
+    ``env.step_tail`` (host-side ids -> ``reset(ids)`` -> ``randomizer.reset`` with every term). The
+    physics/policy step stays captured; only the (rare) episode ends run eagerly after the replay."""
+    train = repo / "src" / "partymimic" / "train.py"
+
+    patch(train,
+          '''    out = env.step_tail_masked(out)  # writes f, ep_step, a_prev in place
+    n = out["n_done"]
+    nan = torch.full((), float("nan"), device=dev)
+    core.update(ep_len=torch.where(n > 0, out["ep_len_sum"] / n.clamp(min=1), nan),
+                ep_ret=torch.where(n > 0, out["ep_ret_norm_sum"] / n.clamp(min=1), nan),
+                term_sum=out["term"].float().sum(), done_sum=n)  # fmt: skip
+    return core''',
+          '''    return core  # F1: episode ends run in _episode_end (outside the collection graph)''',
+          marker="F1: episode ends run in _episode_end")
+
+    if "def _episode_end" not in train.read_text():
+        patch(train,
+              '''@torch.no_grad()
+def collect_graphed_step():''',
+              '''@torch.no_grad()
+def _episode_end(core: dict) -> dict:
+    """F1: episode ends outside the collection graph (host-side ids, full reset(ids)); the per-episode
+    mjlab randomization terms are re-applied by DomainRandomizer.reset."""
+    out = env.step_tail({"done": core["done"], "term": core["term"], "f": core["f"]})
+    CG["f"].copy_(env.f), CG["ep_step"].copy_(env.ep_step), CG["a_prev"].copy_(env.a_prev)
+    env.f, env.ep_step, env.a_prev = CG["f"], CG["ep_step"], CG["a_prev"]
+    dw = out["done"].float()
+    n = dw.sum()
+    nan = torch.full((), float("nan"), device=dev)
+    # core carries r_mean / done / term / f from _collect_core
+    core.update(ep_len=torch.where(n > 0, out["ep_len"].sum() / n.clamp(min=1), nan),
+                ep_ret=torch.where(n > 0, out["ep_ret_norm"].sum() / n.clamp(min=1), nan),
+                term_sum=out["term"].float().sum(), done_sum=n)  # fmt: skip
+    return core
+
+
+@torch.no_grad()
+def collect_graphed_step():''',
+              marker="def _episode_end(core: dict) -> dict:")
+
+    patch(train,
+          '    out = env.step_tail(out)\n',
+          '    out = env.step_tail({"done": core["done"], "term": core["term"], "f": core["f"]})\n',
+          marker='step_tail({"done"')
+
+    patch(train,
+          '    core = {"done": out["done"], "term": out["term"], "f": out["f"], "r_mean": out["r"].mean() / 0.1}\n',
+          '    # core carries r_mean / done / term / f from _collect_core\n',
+          marker='core carries r_mean')
+
+    patch(train,
+          '''    if CG["calls"] <= 3 or _F1_EAGER_COLLECT:  # warmup on the default stream; F1 fallback: always eager
+        out = _collect_core()''',
+          '''    if CG["calls"] <= 3 or _F1_EAGER_COLLECT:  # warmup on the default stream; F1 fallback: always eager
+        out = _episode_end(_collect_core())''',
+          marker="out = _episode_end(_collect_core())")
+
+    patch(train,
+          '''        CG["graph"].replay()  # the capture itself does not run the step
+        out = CG["out"]
+    else:
+        CG["graph"].replay()
+        out = CG["out"]''',
+          '''        CG["graph"].replay()  # the capture itself does not run the step
+        out = _episode_end(CG["out"])
+    else:
+        CG["graph"].replay()
+        out = _episode_end(CG["out"])''',
+          marker="out = _episode_end(CG[\"out\"])")
+
+
 def main(repo: Path) -> None:
     src = repo / "src" / "partymimic"
 
@@ -211,6 +288,7 @@ FEET = [robot.tracked_bodies.index(b) for b in _FEET] if all(b in robot.tracked_
     patch_sensing_stateless_imu(repo)
     patch_mirror_simcontext(repo)
     patch_pd_readback(repo)
+    patch_reset_terms(repo)
 
 
 def patch_collect_eager_switch(path: Path) -> None:
