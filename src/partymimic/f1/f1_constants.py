@@ -142,11 +142,13 @@ DR_PROFILE = os.environ.get("PM_F1_DR_PROFILE", "baseline")
 
 def _dr(profile: str) -> tuple[DomainRandCfg, SensingCfg, tuple[tuple[float, float], ...]]:
     """(DomainRandCfg, SensingCfg, com_range) of a named profile. ``baseline`` = the deployed policy's
-    configuration (PartyMimic defaults); ``dr_v1`` = the sim2real-gap DR above."""
+    configuration (PartyMimic defaults); ``dr_v1`` = the sim2real-gap DR above; ``dr_v2`` = dr_v1 with a
+    whole-body-equivalent torso-payload CoM range (com_range x +-0.17 m on lumbar_pitch_link, 18.8 % of
+    mass => whole-body CoM +-3.2 cm, covering the user's +2.6..3.2 cm)."""
     if profile == "baseline":
         return (DomainRandCfg(), SensingCfg(),
                 ((-0.025, 0.025), (-0.05, 0.05), (-0.05, 0.05)))
-    if profile == "dr_v1":
+    if profile in ("dr_v1", "dr_v2"):
         dr = DomainRandCfg(
             friction_range=(0.3, 1.2),
             joint_offset={".*": 0.01, ".*ankle.*": 0.03},
@@ -162,7 +164,8 @@ def _dr(profile: str) -> tuple[DomainRandCfg, SensingCfg, tuple[tuple[float, flo
         )
         sensing = SensingCfg(noise_joint_pos=0.02, noise_joint_vel=0.8, noise_ang_vel=0.3,
                              noise_gravity=0.08, noise_ref_ori=0.08, imu_tilt=0.035, gyro_bias=0.02)
-        return dr, sensing, ((-0.04, 0.04), (-0.05, 0.05), (-0.05, 0.05))
+        com_x = 0.04 if profile == "dr_v1" else 0.17
+        return dr, sensing, ((-com_x, com_x), (-0.05, 0.05), (-0.05, 0.05))
     raise ValueError(f"unknown PM_F1_DR_PROFILE {profile!r}")
 
 

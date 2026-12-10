@@ -15,11 +15,13 @@ contact phase (single support / flight / double support, from the foot-contact f
 
 Conditions (``--condition``):
   nominal    training-nominal physics and noise-free observation (the deployment configuration);
-  real_proxy a seeded perturbation set that spans the reported real gaps: kp/kd x0.85-1.15, armature
-             x0.9-1.2, passive damping x0.5-2.0, effort limit x0.8-1.0, action lag 1-4 substeps,
-             observation noise (0.02 rad / 0.8 rad/s / 0.3 rad/s / 0.08 / 0.08), 0-1 step observation
-             delay, stateless IMU tilt +-2 deg and gyro bias +-0.02 rad/s, foot friction 0.4-1.0,
-             foot-sphere solref 0.004-0.02 s / 0.8-2.0;
+  real_proxy a seeded perturbation set: kp/kd x0.95-1.05, armature x0.95-1.1, passive damping
+             x0.7-1.5, effort limit x0.9-1.0, action lag 1-2 substeps, observation noise
+             (0.015 rad / 0.6 rad/s / 0.25 rad/s / 0.06 / 0.06), 0-1 step observation delay, IMU tilt
+             +-0.02 rad, gyro bias +-0.012 rad/s, foot friction 0.6-1.0, foot-sphere solref
+             0.01-0.025 s / 0.9-1.6, com_body local -3 cm (whole-body -0.56 cm). Except for the
+             observation delay, these are inside the dr_v1 training ranges; the observation delay is
+             not trained (stateful chain disabled by train.py's CUDA-graph assert).
   hard       the same with wider ranges (kp/kd 0.8-1.2, effort 0.7-1.0, tilt +-3 deg, friction 0.3-1.0).
 
 Usage (on ucloud):
@@ -152,6 +154,9 @@ def main() -> None:
     ap.add_argument("--com_whole_body_cm", type=float, default=None,
                     help="com_lean only: whole-body CoM backward shift in cm (positive = backward); converted to a "
                          "com_body local offset with local = whole_body / 0.188. Use 2.6..3.2 for the user's range.")
+    ap.add_argument("--obs_delay", type=int, default=None, choices=(0, 1),
+                    help="real_proxy/hard only: force the observation delay (0 or 1 policy step) instead of sampling it; "
+                         "use 0 to attribute the real_proxy fall to the untrained observation delay.")
     ap.add_argument("--out_npz", default=None)
     ap.add_argument("--out_json", default=None)
     ap.add_argument("--max_frames", type=int, default=0)
@@ -194,6 +199,8 @@ def main() -> None:
     if args.com_whole_body_cm is not None:
         cond["com_offset"] = [-(args.com_whole_body_cm / 100.0) / COM_BODY_MASS_FRAC, 0.0, 0.0]
         cond["com_whole_body_cm"] = args.com_whole_body_cm
+    if args.obs_delay is not None:
+        cond["obs_delay"] = args.obs_delay
     cond_info = apply_condition(model, cond, names, ctrl_adr, dadr)
 
     data = mujoco.MjData(model)
