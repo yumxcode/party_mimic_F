@@ -7,6 +7,8 @@
 | `f1_all_s0/` | `f1_all_s0_ckpt_008000_deploy.onnx`（36.5 MB） | TASK_20261130_129 ckpt 8000 | 10 | 10 | 舞蹈 4/4、走 2/6、跑 0/6 |
 | `f1_all_e6b_s0/` | `f1_all_e6b_s0_ckpt_008000_deploy.onnx` | TASK_20261130_339 ckpt 8000 | 10 | 10 | 舞蹈 4/4、走 2/6、跑 0/6 |
 | `f1_dance_v6b_s0/` | `f1_dance_v6b_s0_last_deploy.onnx` | TASK_20261128_111 last.pt | 10 | 10 | 舞蹈 4/4 |
+| **`f1_dance_dr_v1_a50_s0_ucloud/`** | `f1_dance_dr_v1_a50_s0_ucloud_deploy.onnx`（35 MB） | ucloud 12k it last.pt（dr_v1 + 踝 x0.5） | 10 | 10 | 选定舞蹈 249/249 成功；com_lean 249/249 成功，pitch_rel 1.52° |
+| `f1_dance_dr_v1_s0_ucloud/` | `f1_dance_dr_v1_s0_ucloud_deploy.onnx`（35 MB） | ucloud 12k it last.pt（dr_v1 + 踝 x1.0） | 10 | 10 | 对照：com_lean 跌倒 74/249，pitch_rel 10.96° |
 
 **不含最终候选 E11a `f1_all_wd_h20_s0`（H = 20）**；若要导出它，拉下 TASK_20261202_053 的 `ckpt_010000.pt` 用同一条命令即可（H 从 checkpoint 读）。
 

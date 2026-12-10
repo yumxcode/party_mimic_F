@@ -1,0 +1,52 @@
+# f1_dance_dr_v1_a50_s0_ucloud — sim2real DR + ankle action_scale x0.5 (deploy package)
+
+**交付策略**（2026-12-10，ucloud 训练；gradmotion 不可用）。49 段 v6 舞蹈库，dr_v1 领域随机化，
+踝 action_scale 从基线的 1.0078 / 1.2133 rad 缩到 **0.5039 / 0.6067 rad**（x0.5），12k it / 4096 envs /
+seed 0，上游 PartyMimic `8ee9894`。部署接口与现有 `f1_dance_v6b_s0` 完全一致（外部参考 deploy 布局）。
+
+## 文件
+
+| 文件 | 内容 |
+|---|---|
+| `f1_dance_dr_v1_a50_s0_ucloud_deploy.onnx`（35 MB） | 部署图：`proprio [930]`、`root_quat_hist [80]`、`ref_joint_pos [348]`、`ref_root [84]` → `action [29]`（float32，无 batch 维，H=10，K=10，50 Hz） |
+| `f1_dance_dr_v1_a50_s0_ucloud_deploy.yaml` | 关节顺序、`default_joint_pos`、`action_scale`（踝 0.5039/0.6067）、kp/kd、tracked bodies；与 `src/partymimic/f1/f1_constants.py` 逐项一致 |
+| `f1_dance_dr_v1_a50_s0_ucloud_deploy.check.npz` | 一组输入 + torch 输出，真机侧冒烟测试用 |
+| `reference/dance2_subject4_6300_6450.npz` | 选定舞蹈参考（50 Hz PartyMimic npz，249 帧 / 4.98 s） |
+| `manifest.json` / `manifest.csv` | 片段与回放指标 |
+
+## 接口（与现有部署一致）
+
+* 输入：`proprio`（H×93：q−q0、qd、根角速度、重力方向、上一拍动作）、`root_quat_hist`（H×8：机器人根四元数 +
+  参考根四元数）、`ref_joint_pos`（(K+2)×29，帧 f…f+K+1）、`ref_root`（(K+2)×7）。
+* 输出：`action [29]`；关节目标 = `q0 + action_scale · action`；PD 增益取 yaml；20 ms 保持。
+* 参考动作是**输入端口**，不是烘焙进图；机器人侧只需关节编码器 + 陀螺 + 姿态（含 yaw）。
+* 逐拍流程见 `deliver/sim2real_policies/ONNX_DEPLOY_INTERFACE.md` §2 与 `tools/f1_deploy_inputs.py`。
+
+## 选定舞蹈
+
+`dance2_subject4_6300_6450`：4.98 s，10 个步伐，单脚支撑 70.7 %，真实腾空 1.6 %，jerk RMS 405 rad/s³，
+峰值关节速度 11.7 rad/s，上身关节速度能量 3.89 rad²/s²、总活动范围 13.7 rad；九门全过
+（`docs/retarget_gate_table.md`：平贴 100/98.3 %，内收 0 %，手臂 PASS）。选择脚本 `tools/f1_dance_select.py`
+（49 段按“平缓 + 上身表现 + 脚步”排序，该段第 1）。
+
+## 验证（CPU MuJoCo，ucloud）
+
+| 项 | 值 |
+|---|---|
+| deploy 图回放（`tools/f1_deploy_check.py`，`--ankle_scale_mult 0.5`） | **成功 249/249**；joint_err **0.0444 rad**，body_err_local **14.3 mm**，min_base_z 0.536 m |
+| baked ONNX nominal（`tools/f1_sim2real_metrics.py`） | joint_err 0.0445 rad；踝误差 0.0578 rad；踝力矩 8.26 N·m；wy_std 0.515；pitch_rel 0.35°；com_x_rel −0.99 cm |
+| com_lean（CoM −3 cm，复现真机后仰缺口） | **成功 249/249**；pitch_rel **1.52°**（旧策略 7.58°，跌倒于 74 帧）；com_x_rel **−0.82 cm**（旧 +6.81 cm） |
+| real_proxy（噪声/延迟/倾斜 + CoM + 接触/执行器扰动） | 仍在 62/249 帧跌倒（旧 51–66）；观测延迟未训练，见“未解决” |
+
+训练侧：12k it 时 sim_r 0.8125、term_frac 0、ep_len 106.3（基线 12k：0.8213 / 0 / 103.1）；
+`eval/f1_dance_dr_v1_a50_s0_ucloud/train_log.csv`。
+
+## 未解决 / 待真机确认
+
+* 观测延迟没有单独训练：上游 `train.py` 的采集 CUDA 图断言禁用了 stateful 观测链；动作用 1–4 子步（5–20 ms，
+  基线默认）指令延迟与观测噪声代替。real_proxy 的 0–1 步观测延迟仍会导致跌倒。
+* 双撑 4 Hz 微晃的 wy_std 只从 0.390 降到 0.374（−4 %）；真机 0.41 vs MuJoCo 0.25 的口径尚未用真机数据对齐。
+* 部署包旧参考 `dance1_subject3_255_706` 在 MuJoCo 里没有真实腾空相（0 帧），用户口述的“腾空期”可能是真机特有的
+  双脚离地或摆动相；选定舞蹈 `dance2_subject4_6300_6450` 有 15–19 帧真实腾空，可作为真机腾空复测对象。
+* 真机复测需要采集：选定舞蹈的踝跟踪误差/踝力矩（单脚支撑、腾空、双撑分相）、双撑 wy_std 与 4 Hz 频谱、
+  f=150..225 的俯仰角与 CoM_x；并确认部署播放的片段与三项指标的口径。
