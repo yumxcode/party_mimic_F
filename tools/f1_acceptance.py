@@ -79,6 +79,9 @@ def main() -> None:
                     help="judge a deploy ONNX (tools/export_deploy_onnx.py; inputs proprio / root_quat_hist / ref_joint_pos / "
                          "ref_root) instead of baked per-clip files: step 1 replays each clip's reference npz "
                          "(data/testsets/f1_dance_accept | f1_holdout) with tools/f1_deploy_check.py")
+    ap.add_argument("--ankle_scale_mult", type=float, default=1.0,
+                    help="PM_F1_ANKLE_SCALE_MULT the --deploy_onnx policy was trained with (1.0 = the original scale; "
+                         "0.5 for the sim2real packages); forwarded to f1_deploy_check.py, which rebuilds the joint targets")
     args = ap.parse_args()
     assert args.deploy_onnx or (args.onnx_dir and args.tag), "--onnx_dir and --tag (baked ONNX files) or --deploy_onnx"
     th = parse_plan_thresholds()
@@ -98,7 +101,7 @@ def main() -> None:
                 all_pass = False
                 continue
             p = run([py, str(REPO / "tools" / "f1_deploy_check.py"), "--onnx", args.deploy_onnx, "--motion", str(ref),
-                     "--out", f"{stem}.npz", "--json", f"{stem}.json"])
+                     "--out", f"{stem}.npz", "--json", f"{stem}.json", "--ankle_scale_mult", str(args.ankle_scale_mult)])
         else:
             onnx = Path(args.onnx_dir) / f"{args.tag}_{clip}.onnx"
             if not onnx.exists():

@@ -149,16 +149,23 @@ def _dr(profile: str) -> tuple[DomainRandCfg, SensingCfg, tuple[tuple[float, flo
     payload mass x fore-aft position term (<=6 kg, +-0.21 m on lumbar_pitch_link => whole-body CoM
     ~+-3.3 cm); ``dr_v3_mid`` = the same with <=2.6 kg (~+-1.6 cm) as a dose control; ``dr_v1_delay`` =
     dr_v1 with a 0/1-policy-step observation delay held with probability 0.5 (stateful; train with
-    PM_F1_EAGER_COLLECT=1)."""
+    PM_F1_EAGER_COLLECT=1); ``dr_v1_lite`` = dr_v1 with only the eccentric ("com") terms reduced
+    (sim2real fix #2, 2026-12-11, the user's call: the real robot drifted forward and "shuffled along"):
+    com_body mass and per-link mass x0.95-1.05 (dr_v1: x0.9-1.1), com_body CoM x in [-2.5, +1.0] cm
+    (dr_v1: +-4 cm; +x = forward), y / z +-3 cm (dr_v1: +-5 cm). Whole-body CoM spread of these terms
+    (tools/f1_dr_com_stats.py): x std 0.44 -> 0.19 cm, forward maximum 0.84 -> 0.22 cm, norm mean
+    0.97 -> 0.54 cm. Every other dr_v1 term (contact solref, PD gains, armature, damping, torque limit,
+    joint offsets, observation noise, IMU tilt / gyro bias, action lag) is unchanged."""
     if profile == "baseline":
         return (DomainRandCfg(), SensingCfg(),
                 ((-0.025, 0.025), (-0.05, 0.05), (-0.05, 0.05)))
-    if profile in ("dr_v1", "dr_v2"):
+    if profile in ("dr_v1", "dr_v2", "dr_v1_lite"):
+        mass = (0.95, 1.05) if profile == "dr_v1_lite" else (0.9, 1.1)
         dr = DomainRandCfg(
             friction_range=(0.3, 1.2),
             joint_offset={".*": 0.01, ".*ankle.*": 0.03},
-            com_mass_range=(0.9, 1.1),
-            link_mass_range=(0.9, 1.1),
+            com_mass_range=mass,
+            link_mass_range=mass,
             solref_geoms=r".*ankle_roll_sphere.*",
             solref_timeconst=(0.004, 0.02),
             solref_dampratio=(0.8, 2.0),
@@ -169,6 +176,8 @@ def _dr(profile: str) -> tuple[DomainRandCfg, SensingCfg, tuple[tuple[float, flo
         )
         sensing = SensingCfg(noise_joint_pos=0.02, noise_joint_vel=0.8, noise_ang_vel=0.3,
                              noise_gravity=0.08, noise_ref_ori=0.08, imu_tilt=0.035, gyro_bias=0.02)
+        if profile == "dr_v1_lite":
+            return dr, sensing, ((-0.025, 0.010), (-0.03, 0.03), (-0.03, 0.03))
         com_x = 0.04 if profile == "dr_v1" else 0.17
         return dr, sensing, ((-com_x, com_x), (-0.05, 0.05), (-0.05, 0.05))
     if profile in ("dr_v3", "dr_v3_mid"):
@@ -177,6 +186,18 @@ def _dr(profile: str) -> tuple[DomainRandCfg, SensingCfg, tuple[tuple[float, flo
         return (replace(base, torso_payload=payload, torso_payload_p0=0.25,
                         torso_payload_body="lumbar_pitch_link", torso_payload_pos=(-0.21, 0.21)),
                 sensing, com_range)
+    if profile == "dr_v1_t1":
+        # fix #2 dose control of the T arm: dr_v1 with the stateless IMU tilt DR at +-1 deg (dr_v1: +-2 deg); the tilt
+        # reaches the policy observation only with PM_F1_TILT_IN_OBS=1 (tools/patch_partymimic_fix2.py)
+        base, sensing, com_range = _dr("dr_v1")
+        return base, replace(sensing, imu_tilt=0.01745), com_range
+    if profile in ("dr_v1_lite_tilt", "dr_v1_lite_t1"):
+        # fix #2 combination candidates: dr_v1_lite (reduced eccentric DR) + the stateless IMU tilt DR in the policy
+        # observation (PM_F1_TILT_IN_OBS=1); *_t1 uses +-1 deg (dr_v1: +-2 deg)
+        base, sensing, com_range = _dr("dr_v1_lite")
+        if profile.endswith("_t1"):
+            sensing = replace(sensing, imu_tilt=0.01745)
+        return base, sensing, com_range
     if profile == "dr_v1_delay":
         base, sensing, com_range = _dr("dr_v1")
         return base, replace(sensing, delay_hold_prob=0.5), com_range
@@ -194,6 +215,18 @@ if DR_PROFILE in ("dr_v3", "dr_v3_mid"):
                        "whole_body_com_x_cm": round(_shift_cm, 2)})
 if DR_PROFILE == "dr_v1_delay":
     DR_SUMMARY.update({"delay_hold_prob": 0.5, "obs_delay_steps": "0/1"})
+if DR_PROFILE == "dr_v1_lite":
+    DR_SUMMARY.update({"mass_scale": (0.95, 1.05), "eccentric_dr": "reduced; com_range x: +x = forward"})
+if DR_PROFILE.endswith("_t1"):
+    DR_SUMMARY.update({"imu_tilt_deg": 1.0, "note": "the tilt DR must reach the observation (PM_F1_TILT_IN_OBS=1)"})
+# sim2real fix #2 (2026-12-11): reward terms of tools/patch_partymimic_fix2.py (training reward only; 0 = off)
+DR_SUMMARY.update(root_xy_weight=float(os.environ.get("PM_F1_W_ROOT_XY", "0")),
+                  root_xy_std=float(os.environ.get("PM_F1_ROOT_XY_STD", "0.05")),
+                  foot_slip_weight=float(os.environ.get("PM_F1_W_FOOT_SLIP", "0")))
+# v2 of the fix: the root horizontal velocity error and the slip-speed normalization (same patch file)
+DR_SUMMARY["tilt_in_obs"] = os.environ.get("PM_F1_TILT_IN_OBS", "0") == "1"  # fix #2: IMU tilt / gyro bias reach MDP.obs
+DR_SUMMARY.update(root_vxy_weight=float(os.environ.get("PM_F1_W_ROOT_VXY", "0")),
+                  foot_slip_v0=float(os.environ.get("PM_F1_FOOT_SLIP_V0", "0")))
 print(f"[f1] DR_SUMMARY={DR_SUMMARY}", flush=True)
 
 

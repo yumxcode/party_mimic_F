@@ -1,0 +1,54 @@
+[f1] DR_SUMMARY={'profile': 'dr_v1', 'com_range': ((-0.04, 0.04), (-0.05, 0.05), (-0.05, 0.05)), 'ankle_scale_mult': 0.5, 'root_xy_weight': 0.0, 'root_xy_std': 0.05, 'foot_slip_weight': 0.0, 'tilt_in_obs': True, 'root_vxy_weight': 0.0, 'foot_slip_v0': 0.0}
+[f1] SimulationCfg fields: ['broadphase', 'broadphase_filter', 'contact_sensor_maxmatch', 'ls_parallel', 'mujoco', 'nan_guard', 'nconmax', 'njmax']
+Warp 1.16.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 4090" (24 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.16.0
+[WARNING] CUDA Graphs disabled: driver 13.2 < 12.4
+Module reset_data__locals__reset_xfrc_applied_fb15556a fb15556 load on device 'cuda:0' took 0.71 ms  (cached)
+Module reset_data__locals__reset_M_7fe3caab 7fe3caa load on device 'cuda:0' took 0.58 ms  (cached)
+Module reset_data__locals__reset_mocap_72adcc80 72adcc8 load on device 'cuda:0' took 0.59 ms  (cached)
+Module reset_data__locals__reset_contact_d045dbe7 d045dbe load on device 'cuda:0' took 0.67 ms  (cached)
+Module reset_data__locals__reset_sleep_a443f67b a443f67 load on device 'cuda:0' took 0.59 ms  (cached)
+Module reset_data__locals__reset_nworld_afd827a5 afd827a load on device 'cuda:0' took 0.72 ms  (cached)
+CPU model: nbody 32 ngeom 9 njnt 30 nu 29 nv 35 | native: nbody 32 ngeom 9 njnt 30 nu 29 nv 35 | mujoco 3.11.0
+root dofs cpu armature/damping/frictionloss: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+root dofs native armature/damping/frictionloss: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+ctrllimited cpu/native: 0 0
+ground geoms cpu: [('terrain', [1.0, 0.005, 0.0001], np.int32(3), [0.02, 1.0], [0.9, 0.95, 0.001, 0.5, 2.0], 0)]
+ground geoms native: [('terrain', [1.0, 0.005, 0.0001], np.int32(3), [0.02, 1.0], [0.9, 0.95, 0.001, 0.5, 2.0], 0)]
+CPU constants recomputed at native qpos0: root dof_invweight0 [0.06658, 0.06658, 0.06658, 3.48771, 3.48771, 3.48771]
+30 differing items
+{"item": "actuator[left_ankle_pitch_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-4.554849, 4.554849], "max_abs_diff": 4.554849}
+{"item": "actuator[left_ankle_roll_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-5.37693233, 5.37693233], "max_abs_diff": 5.376932333333333}
+{"item": "actuator[left_elbow_pitch_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-0.66666667, 2.66666667], "max_abs_diff": 2.6666666666666665}
+{"item": "actuator[left_elbow_yaw_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-2.8, 2.8], "max_abs_diff": 2.8}
+{"item": "actuator[left_hip_pitch_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-3.42794286, 3.42794286], "max_abs_diff": 3.427942857142857}
+{"item": "actuator[left_hip_roll_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-2.20620886, 3.42794286], "max_abs_diff": 3.427942857142857}
+{"item": "actuator[left_hip_yaw_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-3.01524444, 3.01524444], "max_abs_diff": 3.0152444444444444}
+{"item": "actuator[left_knee_pitch_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-1.44444444, 3.01524444], "max_abs_diff": 3.0152444444444444}
+{"item": "actuator[left_shoulder_pitch_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-3.0, 2.0], "max_abs_diff": 3.0}
+{"item": "actuator[left_shoulder_roll_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-2.5, 0.5], "max_abs_diff": 2.5}
+{"item": "actuator[left_shoulder_yaw_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-2.3, 2.3], "max_abs_diff": 2.3}
+{"item": "actuator[left_wrist_pitch_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-1.06666667, 1.06666667], "max_abs_diff": 1.0666666666666667}
+{"item": "actuator[left_wrist_roll_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-1.06666667, 1.06666667], "max_abs_diff": 1.0666666666666667}
+{"item": "actuator[lumbar_pitch_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-1.95, 2.25], "max_abs_diff": 2.25}
+{"item": "actuator[lumbar_roll_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-2.39285714, 2.39285714], "max_abs_diff": 2.392857142857143}
+{"item": "actuator[lumbar_yaw_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-2.66666667, 2.66666667], "max_abs_diff": 2.666666666666667}
+{"item": "actuator[right_ankle_pitch_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-4.554849, 4.554849], "max_abs_diff": 4.554849}
+{"item": "actuator[right_ankle_roll_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-5.37693233, 5.37693233], "max_abs_diff": 5.376932333333333}
+{"item": "actuator[right_elbow_pitch_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-0.66666667, 2.66666667], "max_abs_diff": 2.6666666666666665}
+{"item": "actuator[right_elbow_yaw_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-2.8, 2.8], "max_abs_diff": 2.8}
+{"item": "actuator[right_hip_pitch_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-3.42794286, 3.42794286], "max_abs_diff": 3.427942857142857}
+{"item": "actuator[right_hip_roll_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-3.42794286, 2.20620886], "max_abs_diff": 3.427942857142857}
+{"item": "actuator[right_hip_yaw_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-3.01524444, 3.01524444], "max_abs_diff": 3.0152444444444444}
+{"item": "actuator[right_knee_pitch_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-1.44444444, 3.01524444], "max_abs_diff": 3.0152444444444444}
+{"item": "actuator[right_shoulder_pitch_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-3.0, 2.0], "max_abs_diff": 3.0}
+{"item": "actuator[right_shoulder_roll_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-2.5, 0.5], "max_abs_diff": 2.5}
+{"item": "actuator[right_shoulder_yaw_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-2.3, 2.3], "max_abs_diff": 2.3}
+{"item": "actuator[right_wrist_pitch_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-1.06666667, 1.06666667], "max_abs_diff": 1.0666666666666667}
+{"item": "actuator[right_wrist_roll_joint].actuator_ctrlrange", "cpu": [0.0, 0.0], "native": [-1.06666667, 1.06666667], "max_abs_diff": 1.0666666666666667}
+{"item": "dof[root].dof_invweight0", "cpu": [0.09642049, 0.09642049, 0.09642049, 7.69923446, 7.69923446, 7.69923446], "native": [0.06657651, 0.06657651, 0.06657651, 3.48770605, 3.48770605, 3.48770605], "max_abs_diff": 4.211528408418723}

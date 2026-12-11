@@ -9,7 +9,23 @@ ONNX and the external-goal ONNX are frame-by-frame equivalent on 16 clips), `doc
 `tools/f1_cmd_video.py`; timelines `data/testsets/cmd_timelines/`; videos `videos/cmd_hybrid_v1s_*.mp4` (delivered), `videos/cmd_hybrid_v3cpu_*.mp4`, `videos/cmd_v1e_cadfix_*.mp4`; generator `eval/locogen_v1s/locogen.onnx`.
 
 
-**2026-12-10 — sim2real gap 闭环（舞蹈线，ucloud 训练；gradmotion 不可用）：** 对已部署的 `f1_dance_v6b_s0` 做三类 gap 的
+**2026-12-11 — sim2real fix #2（舞蹈线，接下条；分支 `sim2real_fix2`，ucloud 训练）：** 针对真机的“轻微前漂 + 俯仰零偏敏感（重心冲前脚掌）”
+与“木板轻微打滑”。先修回放工具（`tools/f1_sim2real_metrics.py` v2.1：带感知扰动时陀螺乘错坐标系、地面几何列表为空、足底速度坐标系、
+`mj_setConst`）——**下一条里“姿态零偏 / 观测噪声 / real_proxy / CoM 后移必跌倒”的结论是该 bug 的伪影，旧包对这些扰动其实稳定；
+俯仰零偏的真实表现是跟着零偏前倾 ≈1°/°、漂移随之增大**；并查明 A22 的无状态 IMU 倾斜 DR 从未进入策略观测。单变量对照
+（12k it / 4096 envs / seed 0；CPU MuJoCo 部署图回放 v2.1 + 训练栈原生回放交叉核对）：奖励端根 xy 位置核在单次训练里锁住位移（−56 %）
+但压不动滑移；速度误差形式跟踪崩（joint_err +38 %）；只收小偏心 DR（`dr_v1_lite`）在 seed 0 上去掉了标称前向速度
+偏差（+0.92 → +0.03 cm/s），**但同配置的 seed 1 没有复现（+1.89 cm/s、held-out A4 57.8 → A1–A5 FAIL）——种子间散布与臂间差同量级，
+前漂 / 滑移 / 跟踪的各项差值都不能当成已证实的改善**；倾斜 DR 进观测从零训练能消除零偏响应（前倾增益 −1.0 → −0.1 °/°）但
+held-out 平贴率不过门（±2° 77.5/49.8，±1° 89.6/100），短程微调（3k it）3 次里 2 次保住过门（另一个种子的微调是坏策略）。**唯一可复现的改善**：
+倾斜 DR 进观测让零偏下的前倾变小（前倾增益 −0.77 °/° vs −1.0…−1.06，4 次训练一致；零偏漂移斜率的下降不是每次都成立）。
+**交付（都过 A1–A5，seed 0）**：`deliver/deploy_kit/f1_dance_drlite_a50_s0_ucloud/`（预注册规则选出的主包，相对旧包没有可证实的差别，仅作回退）与
+`deliver/deploy_kit/f1_dance_drlite_k1_t1ft_a50_s0_ucloud/`（第二候选：带倾斜 DR 的短程微调，踝跟踪保住；只建议当“验证倾斜 DR
+这条路”的真机试验包，与旧包 A/B）。未解决：前漂与木板打滑在仿真里没有可复现的改善（滑移主要是触地瞬间前冲）、双撑 4 Hz 微晃、
+多数臂只有单种子。视频 `videos/f1_sim2real_fix2_A22_vs_*_{nominal,fric0.4,pitch-0.5}.mp4`；
+报告 `docs/sim2sim_report_fix2.md`；训练日志与 checkpoint `deliver/sim2real_fix2_train/`。
+
+**2026-12-10 — sim2real gap 闭环（舞蹈线，ucloud 训练；gradmotion 不可用）：**（勘误 2026-12-11：本段里带感知扰动的“跌倒”结论来自回放工具的陀螺坐标系 bug，见上一条与 `docs/sim2sim_report_fix2.md` §2。）对已部署的 `f1_dance_v6b_s0` 做三类 gap 的
 DR + 踝 action_scale 改进：`src/partymimic/f1/f1_constants.py` 的 `dr_v1`（接触 solref、PD/armature/damping/**力矩限幅**、
 质量/CoM、关节零偏、观测噪声、无状态 IMU 倾斜/零偏；动作延迟保留基线 1–4 子步；观测延迟未训练）+ 踝
 action_scale **x0.5（0.5039/0.6067 rad）**；选定舞蹈 `dance2_subject4_6300_6450`（4.98 s、10 步、单撑 70.7 %、

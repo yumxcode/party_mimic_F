@@ -1,0 +1,26 @@
+{
+ "policy": "f1_dance_dr_v1_a50_s1_ucloud_deploy.onnx",
+ "deploy_onnx": true,
+ "history": 10,
+ "goal_frames": 10,
+ "inputs": [
+  "proprio",
+  "root_quat_hist",
+  "ref_joint_pos",
+  "ref_root"
+ ],
+ "motion": "dance2_subject4_6300_6450",
+ "frames_played": 249,
+ "frames_total": 249,
+ "success": true,
+ "fell_at": null,
+ "joint_err_rad": 0.0500542948667323,
+ "body_err_local_m": 0.016740610178281844,
+ "body_err_m": 0.05778488519037135,
+ "root_err_m": 0.05234231661287817,
+ "min_base_z": 0.5361072783692421,
+ "max_tilt_rad": 0.415450247337872,
+ "first_obs_absmax": 4.651552200317383,
+ "first_action_absmax": 2.5034594535827637,
+ "mujoco": "3.11.0"
+}

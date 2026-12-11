@@ -122,6 +122,11 @@ def build_model(mjcf: Path, names: list[str], kp: list[float], kd: list[float], 
     for i, n in enumerate(names):
         jid = model.joint(n).id
         model.dof_armature[model.jnt_dofadr[jid]] = armature[i]
+    # The armature override above changes the inverse inertia the compiler cached for qpos0 (dof_invweight0,
+    # actuator_acc0, ...). mjlab applies the same override inside the compiled spec, so recompute the constants:
+    # without this the replay model's constraint regularisation differs from the training model (sim2real fix #2,
+    # tools/f1_stack_diff.py: root dof_invweight0 0.0964 vs 0.0666).
+    mujoco.mj_setConst(model, mujoco.MjData(model))
     return model
 
 

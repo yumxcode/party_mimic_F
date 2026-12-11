@@ -239,6 +239,8 @@ A4 支撑帧数（gate 7 样本量）748/750、710/721、149/149、249/249（均
 > 训练在 ucloud（gradmotion 不可用，用户 2026-12-10 修订）；MuJoCo sim2sim 在 ucloud CPU 上跑。
 > 代码分支 `sim2real_dr`（GitHub），训练脚本 `scripts/f1_ucloud_sim2real_train.sh`，实验记录 `lab_notebook exp_5b74a802`。
 
+> **勘误（2026-12-11，第二次修复）**：本节里凡是由 CPU MuJoCo 回放“带感知扰动的条件”（real_proxy、姿态倾斜/零偏、观测噪声、com_lean）得出的**跌倒**结论都不成立——那是 `tools/f1_sim2real_metrics.py` v1 的陀螺坐标系缺陷（把已是机体系的 `qvel[3:6]` 又乘了 `R_att^T`），修复后旧包 `f1_dance_dr_v1_a50_s0_ucloud` 在这些条件下都完成整段；另外 v1 的摩擦条件因地面几何列表为空而空操作（real_proxy / hard 的摩擦应读作 1.0）。标称跟踪、摩擦扫描（修复后）、A1–A5 与部署 ONNX 本身不受影响。详见 `docs/sim2sim_report_fix2.md` §2。
+
 ### 12.1 DR 配置对表（基线 = 已部署 `f1_dance_v6b_s0` 的 PartyMimic 默认 DR）
 
 | 项 | 基线取值 | dr_v1 取值 | 依据 / 说明 |
