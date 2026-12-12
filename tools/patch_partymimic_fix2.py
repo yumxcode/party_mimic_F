@@ -138,6 +138,100 @@ def patch_reward_terms_v2(repo: Path) -> None:
           marker='w_root_vxy=float(os.environ.get("PM_F1_W_ROOT_VXY", "0"))')
 
 
+def patch_reward_terms_v3(repo: Path) -> None:
+    """Touchdown-slip term (audit round 2): the horizontal speed of a foot that is still off the ground while the
+    reference has that foot down in this frame or in the next one (pre-touchdown / late-landing swing foot). It was
+    designed for the "touchdown surge" reading of the first slip analysis (44-55 % of the force-weighted slip in the
+    first two loaded substeps of a robot stance run); tools/f1_slip_decomp.py later showed that reading to be an
+    artefact of fragmented contact runs - the class holds only 3-6 % of the slip, while 82-88 % is the robot's foot
+    dragging while the reference foot is in mid-swing (see patch_reward_terms_v4). The control-step reward only sees the
+    post-step state, so the term penalises what predicts that surge: the horizontal speed of a foot that is still off
+    the ground (height-based contact indicator below 1) while the reference has that foot down in this frame or in
+    the next one (pre-touchdown / late-landing swing foot):
+        r += w_td_slip * mean_feet((1 - c_sim) * max(c_ref[f], c_ref[f + 1]) * (|v_foot_xy| / td_slip_v0)^2) * dt
+    env: PM_F1_W_TD_SLIP (negative), PM_F1_TD_SLIP_V0 (default 0.3 m/s). Inactive when the weight is 0."""
+    mdp = repo / "src" / "partymimic" / "mdp.py"
+    patch(mdp,
+          '''    foot_slip_v0: float = 0.0
+    """F1 (PM_F1_FOOT_SLIP_V0): if > 0, the slip penalty is w_foot_slip * c_sim * (|v_foot_xy| / v0)^2."""''',
+          '''    foot_slip_v0: float = 0.0
+    """F1 (PM_F1_FOOT_SLIP_V0): if > 0, the slip penalty is w_foot_slip * c_sim * (|v_foot_xy| / v0)^2."""
+    w_td_slip: float = 0.0
+    """F1 (PM_F1_W_TD_SLIP, negative): touchdown-slip penalty w_td_slip * (1 - c_sim) * max(c_ref[f], c_ref[f+1]) *
+    (|v_foot_xy| / td_slip_v0)^2 - horizontal speed of a foot still up while the reference has it down."""
+    td_slip_v0: float = 0.3
+    """F1 (PM_F1_TD_SLIP_V0): speed scale of the touchdown-slip penalty (m/s)."""''',
+          marker="w_td_slip: float = 0.0")
+
+    patch(mdp,
+          '''            r = r + c.w_root_vxy * ((v[..., :2] - m.root_v[f][..., :2]) ** 2).sum(-1) * CONTROL_DT''',
+          '''            r = r + c.w_root_vxy * ((v[..., :2] - m.root_v[f][..., :2]) ** 2).sum(-1) * CONTROL_DT
+        if c.w_td_slip != 0:  # F1 (fix #2): touchdown slip = swing-foot horizontal speed just before the reference touchdown
+            fz = bp[..., self.feet, 2]
+            if terrain.enabled:
+                fz = fz - terrain.top(m.terrain_boxes[m.clip_id[f]], bp[..., self.feet, 0], bp[..., self.feet, 1])
+            c_sim = torch.sigmoid((CONTACT_Z - fz) / 0.005)
+            rc = getattr(m, "ref_contact", None)
+            if rc is not None:
+                f_next = torch.minimum(f + 1, m.clip_end[m.clip_id[f]])
+                pre_td = (1 - c_sim) * torch.maximum(rc[f], rc[f_next])
+                r = r + c.w_td_slip * (pre_td * (bv[..., self.feet, :2] ** 2).sum(-1) / c.td_slip_v0**2).mean(-1) * CONTROL_DT''',
+          marker="F1 (fix #2): touchdown slip")
+
+    train = repo / "src" / "partymimic" / "train.py"
+    patch(train,
+          '''                    foot_slip_v0=float(os.environ.get("PM_F1_FOOT_SLIP_V0", "0")),''',
+          '''                    foot_slip_v0=float(os.environ.get("PM_F1_FOOT_SLIP_V0", "0")),
+                    w_td_slip=float(os.environ.get("PM_F1_W_TD_SLIP", "0")),
+                    td_slip_v0=float(os.environ.get("PM_F1_TD_SLIP_V0", "0.3")),''',
+          marker='w_td_slip=float(os.environ.get("PM_F1_W_TD_SLIP", "0")),')
+
+
+def patch_reward_terms_v4(repo: Path) -> None:
+    """Swing-clearance term (audit round 2, after tools/f1_slip_decomp.py). 82-88 % of the force-weighted stance-foot
+    slip of the replays happens while the reference foot is in mid-swing and the robot's foot is still loaded: the
+    reference's steps are low and fast (foot apex 4.6-5.3 cm at 58-73 cm/s), the robot's foot gets to 3.7-4.7 cm and
+    touches down again, so it drags over the ground for most of the reference's swing. The term asks for clearance
+    while the reference foot is in swing (now and in the next frame):
+        r += w_swing_clear * mean_feet((1 - max(c_ref[f], c_ref[f + 1])) * sigmoid((swing_clear_z - foot_z) / 0.01)) * dt
+    env: PM_F1_W_SWING_CLEAR (negative), PM_F1_SWING_CLEAR_Z (default 0.08 m). Inactive when the weight is 0."""
+    mdp = repo / "src" / "partymimic" / "mdp.py"
+    patch(mdp,
+          '''    td_slip_v0: float = 0.3
+    """F1 (PM_F1_TD_SLIP_V0): speed scale of the touchdown-slip penalty (m/s)."""''',
+          '''    td_slip_v0: float = 0.3
+    """F1 (PM_F1_TD_SLIP_V0): speed scale of the touchdown-slip penalty (m/s)."""
+    w_swing_clear: float = 0.0
+    """F1 (PM_F1_W_SWING_CLEAR, negative): swing-clearance penalty w_swing_clear * (1 - max(c_ref[f], c_ref[f+1])) *
+    sigmoid((swing_clear_z - foot_z) / 0.01) - the foot must be above swing_clear_z while the reference swings."""
+    swing_clear_z: float = 0.08
+    """F1 (PM_F1_SWING_CLEAR_Z): foot height asked for during the reference's swing (m)."""''',
+          marker="w_swing_clear: float = 0.0")
+
+    patch(mdp,
+          '''                r = r + c.w_td_slip * (pre_td * (bv[..., self.feet, :2] ** 2).sum(-1) / c.td_slip_v0**2).mean(-1) * CONTROL_DT''',
+          '''                r = r + c.w_td_slip * (pre_td * (bv[..., self.feet, :2] ** 2).sum(-1) / c.td_slip_v0**2).mean(-1) * CONTROL_DT
+        if c.w_swing_clear != 0:  # F1 (fix #2): swing clearance = the foot must be off the ground while the reference foot swings
+            fz = bp[..., self.feet, 2]
+            if terrain.enabled:
+                fz = fz - terrain.top(m.terrain_boxes[m.clip_id[f]], bp[..., self.feet, 0], bp[..., self.feet, 1])
+            rc = getattr(m, "ref_contact", None)
+            if rc is not None:
+                f_next = torch.minimum(f + 1, m.clip_end[m.clip_id[f]])
+                swing = 1 - torch.maximum(rc[f], rc[f_next])
+                low = torch.sigmoid((c.swing_clear_z - fz) / 0.01)
+                r = r + c.w_swing_clear * (swing * low).mean(-1) * CONTROL_DT''',
+          marker="F1 (fix #2): swing clearance")
+
+    train = repo / "src" / "partymimic" / "train.py"
+    patch(train,
+          '''                    td_slip_v0=float(os.environ.get("PM_F1_TD_SLIP_V0", "0.3")),''',
+          '''                    td_slip_v0=float(os.environ.get("PM_F1_TD_SLIP_V0", "0.3")),
+                    w_swing_clear=float(os.environ.get("PM_F1_W_SWING_CLEAR", "0")),
+                    swing_clear_z=float(os.environ.get("PM_F1_SWING_CLEAR_Z", "0.08")),''',
+          marker='w_swing_clear=float(os.environ.get("PM_F1_W_SWING_CLEAR", "0")),')
+
+
 def patch_tilt_in_obs(repo: Path) -> None:
     """Stateless IMU tilt / gyro bias of xi inside MDP.obs (the observation path the stateless collection, the
     imagination and the history rebuild share); active only with PM_F1_TILT_IN_OBS=1."""
@@ -199,4 +293,6 @@ if __name__ == "__main__":
     repo = Path(sys.argv[1]).resolve()
     patch_reward_terms(repo)
     patch_reward_terms_v2(repo)
+    patch_reward_terms_v3(repo)
+    patch_reward_terms_v4(repo)
     patch_tilt_in_obs(repo)

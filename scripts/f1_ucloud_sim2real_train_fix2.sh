@@ -29,7 +29,7 @@ grep -c "F1" src/partymimic/mdp.py
 
 prefix_of() { case "$1" in dr_v1_lite) echo drlite;; *) echo "$1";; esac; }
 level_env() { # LEVEL -> WXY WSLIP XYSTD WVXY SLIPV0
-  WXY=0; WSLIP=0; XYSTD=0.05; WVXY=0; SLIPV0=0
+  WXY=0; WSLIP=0; XYSTD=0.05; WVXY=0; SLIPV0=0; WTDSLIP=0
   case "$1" in
     L1) WXY=0.25; WSLIP=-1.0;;
     L2) WXY=0.5; WSLIP=-2.0;;
@@ -39,19 +39,25 @@ level_env() { # LEVEL -> WXY WSLIP XYSTD WVXY SLIPV0
     # kernel-only levels (no velocity term, no slip term): the half / full weight of the v1 position kernel
     k1) WXY=0.25; XYSTD=0.05;;
     k2) WXY=0.5; XYSTD=0.05;;
+    # slip-only levels (normalised at v0 = 0.1 m/s; no position kernel, no velocity term): single-variable isolation
+    # of the slip term of r2a (s1 = the r2a weight, ~1.5 % of the step reward; s2 = 4x)
+    s1) WSLIP=-0.25; SLIPV0=0.1;;
+    s2) WSLIP=-1.0; SLIPV0=0.1;;
+    # touchdown-slip level: penalty on the horizontal speed of the foot in the first loaded substeps of a stance
+    td1) WTDSLIP=-1.0;;
   esac; }
 
 run() { # PROFILE LEVEL TILT ITERS ENVS HOOK_AT TAG_OVERRIDE   (SEED env var, default 0)
   local PROFILE="$1" LEVEL="$2" TILT="${3:-0}" ITERS="${4:-12000}" ENVS="${5:-4096}" HOOK_AT="${6:-100,2000,6000,11999}" TAGO="${7:-}"
-  local TAG WXY WSLIP XYSTD WVXY SLIPV0 RC=0 SEED="${SEED:-0}"
+  local TAG WXY WSLIP XYSTD WVXY SLIPV0 WTDSLIP RC=0 SEED="${SEED:-0}"
   level_env "$LEVEL"
   TAG="f1_dance_$(prefix_of "$PROFILE")$([ "$LEVEL" = none ] || echo "_$LEVEL")_a50_s0_ucloud$([ "$TILT" = 1 ] && echo _tilt)"
   [ -n "$TAGO" ] && TAG="$TAGO"
-  echo "=== train $TAG: profile=$PROFILE level=$LEVEL w_xy=$WXY std_xy=$XYSTD w_vxy=$WVXY w_slip=$WSLIP v0=$SLIPV0 tilt_in_obs=$TILT it=$ITERS envs=$ENVS $(date) ==="
+  echo "=== train $TAG: profile=$PROFILE level=$LEVEL w_xy=$WXY std_xy=$XYSTD w_vxy=$WVXY w_slip=$WSLIP v0=$SLIPV0 w_td_slip=$WTDSLIP tilt_in_obs=$TILT seed=$SEED it=$ITERS envs=$ENVS $(date) ==="
   rm -rf "logs/$TAG"
   PM_HOOK=$M/scripts/f1_fix2_hook.py PM_HOOK_AT="$HOOK_AT" PM_F1_DR_PROFILE="$PROFILE" PM_F1_ANKLE_SCALE_MULT=0.5 \
   PM_F1_TILT_IN_OBS="$TILT" PM_F1_W_ROOT_XY="$WXY" PM_F1_ROOT_XY_STD="$XYSTD" PM_F1_W_ROOT_VXY="$WVXY" \
-  PM_F1_W_FOOT_SLIP="$WSLIP" PM_F1_FOOT_SLIP_V0="$SLIPV0" \
+  PM_F1_W_FOOT_SLIP="$WSLIP" PM_F1_FOOT_SLIP_V0="$SLIPV0" PM_F1_W_TD_SLIP="$WTDSLIP" \
     .venv/bin/python -u -m partymimic.train --robot f1 --log_dir "logs/$TAG" --seed "$SEED" --iterations "$ITERS" \
       --num_envs "$ENVS" --motion_dir $M/data/motions/f1 --ckpt_every 2000 --log_every 50 || RC=$?
   echo "=== train $TAG rc=$RC $(date) ==="

@@ -23,11 +23,11 @@
 
 \* e6b 的跑段门结果取自用 v7 参考做的验收记录；e1g 参考的回放（不倒、13.7 mm）是本包单独跑的。
 
-**舞蹈线 sim2real（2026-12-10 / 12-11）**：`f1_dance_dr_v1_a50_s0_ucloud/`（第一次修复：dr_v1 + 踝 ×0.5）、
-`f1_dance_drlite_a50_s0_ucloud/`（**fix #2 主包**：收小偏心 DR，参考 `dance2_subject4_6300_6450` 4.98 s，A1–A5 全过）与
-`f1_dance_drlite_k1_t1ft_a50_s0_ucloud/`（fix #2 第二候选：主包 + 根 xy 位置核 + 倾斜 ±1° 短程微调，A1–A5 全过；
-joint_err +12 % 未过内部守卫）。三个包的接口与 yaml 相同（仅 `model_path` 不同），各目录内有 README；
-新旧对比、选型规则与未解决项见 `docs/sim2sim_report_fix2.md`。
+**舞蹈线 sim2real（2026-12-10 / 12-11 / 12-12）**：`f1_dance_dr_v1_a50_s0_ucloud/`（第一次修复：dr_v1 + 踝 ×0.5，现用基线）、
+`f1_dance_drlite_a50_s0_ucloud/`（fix #2 回退包：收小偏心 DR，seed 0 上 A1–A5 全过；**三种子下与基线无可分辨差别，不是对前漂的修复**）与
+`f1_dance_drlite_k1_t1ft_a50_s0_ucloud/`（fix #2 试验包：回退包的配置 + 根 xy 位置核 + 倾斜 ±1° DR 进观测的短程微调，seed 0 上 A1–A5 全过；
+**前倾增益 −1.03 → −0.78 °/° 是三种子下唯一复现的改善**，其余指标与基线无可分辨差别）。三个包的接口与 yaml 相同（仅 `model_path` 不同），各目录内有 README；
+新旧对比、三种子结果与未解决项见 `docs/sim2sim_report_fix2.md`（§9.9.2）。
 
 选段原则：走、舞各取该策略在预注册验收里**全门通过**的片段；跑没有全门通过的片段，取失败门最少、滑移最小的 `LAFAN_run_moderate_s2`（R4 承载相平贴 ~70 %、R9 无腾空相——三个策略共有的缺口）。换别的片段时直接替换 `reference/` 里的 npz（同格式），该策略能播的全部片段及逐段回放结果在 `data/motions/{f1,f1_all,f1_all_e6b,f1_run_e1g}/` 与 `eval/<policy>/deploy_onnx/`。
 

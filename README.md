@@ -14,16 +14,17 @@ ONNX and the external-goal ONNX are frame-by-frame equivalent on 16 clips), `doc
 `mj_setConst`）——**下一条里“姿态零偏 / 观测噪声 / real_proxy / CoM 后移必跌倒”的结论是该 bug 的伪影，旧包对这些扰动其实稳定；
 俯仰零偏的真实表现是跟着零偏前倾 ≈1°/°、漂移随之增大**；并查明 A22 的无状态 IMU 倾斜 DR 从未进入策略观测。单变量对照
 （12k it / 4096 envs / seed 0；CPU MuJoCo 部署图回放 v2.1 + 训练栈原生回放交叉核对）：奖励端根 xy 位置核在单次训练里锁住位移（−56 %）
-但压不动滑移；速度误差形式跟踪崩（joint_err +38 %）；只收小偏心 DR（`dr_v1_lite`）在 seed 0 上去掉了标称前向速度
-偏差（+0.92 → +0.03 cm/s），**但同配置的 seed 1 没有复现（+1.89 cm/s、held-out A4 57.8 → A1–A5 FAIL）——种子间散布与臂间差同量级，
-前漂 / 滑移 / 跟踪的各项差值都不能当成已证实的改善**；倾斜 DR 进观测从零训练能消除零偏响应（前倾增益 −1.0 → −0.1 °/°）但
-held-out 平贴率不过门（±2° 77.5/49.8，±1° 89.6/100），短程微调（3k it）3 次里 2 次保住过门（另一个种子的微调是坏策略）。**唯一可复现的改善**：
-倾斜 DR 进观测让零偏下的前倾变小（前倾增益 −0.77 °/° vs −1.0…−1.06，4 次训练一致；零偏漂移斜率的下降不是每次都成立）。
-**交付（都过 A1–A5，seed 0）**：`deliver/deploy_kit/f1_dance_drlite_a50_s0_ucloud/`（预注册规则选出的主包，相对旧包没有可证实的差别，仅作回退）与
-`deliver/deploy_kit/f1_dance_drlite_k1_t1ft_a50_s0_ucloud/`（第二候选：带倾斜 DR 的短程微调，踝跟踪保住；只建议当“验证倾斜 DR
-这条路”的真机试验包，与旧包 A/B）。未解决：前漂与木板打滑在仿真里没有可复现的改善（滑移主要是触地瞬间前冲）、双撑 4 Hz 微晃、
-多数臂只有单种子。视频 `videos/f1_sim2real_fix2_A22_vs_*_{nominal,fric0.4,pitch-0.5}.mp4`；
-报告 `docs/sim2sim_report_fix2.md`；训练日志与 checkpoint `deliver/sim2real_fix2_train/`。
+但压不动滑移且单撑踝 +12 %；三项同改的 r2a 跟踪崩，单项隔离后查明是归一化滑移项本身（单独两档，占步奖励 1.4 %–2.0 % 与 3.8 %–4.2 %：滑移速度 −13 % / −33 %，
+滑移距离不降，joint_err +23 % / +33 %、held-out 平贴率 64/54、54/54）；只收小偏心 DR（`dr_v1_lite`）三种子下与旧包配置在 12 项指标上全部无可分辨差别。
+倾斜 DR 进观测从零训练能消除零偏响应（前倾增益 −1.0 → −0.1 °/°）但 held-out 平贴率不过门（±2° 77.1/49.8，±1° 89.6/100）；短程微调（3k it）
+自 F3 s0 的三次过门 2/3，前倾增益 −0.78 / −0.77 / −0.78——**按事先写定的三种子判据，这是本轮唯一超出种子范围的改善**。
+**三种子结论（2026-12-12，每个配置 3 个训练种子）**：前漂与木板打滑**没有可复现的修复**——旧包配置、D、F3、FT2 微调的 A1–A5 通过次数是
+2/3、1/3、2/3、2/3，没有一个配置的过门可复现（连基线自己也是）；D、F3 相对旧包 12 项指标 0 项有差别，FT2 只有前倾增益 1 项。
+**交付（seed 0 的训练产物，均过 A1–A5）**：`deliver/deploy_kit/f1_dance_drlite_a50_s0_ucloud/`（D：与旧包无可分辨差别，只作回退）与
+`deliver/deploy_kit/f1_dance_drlite_k1_t1ft_a50_s0_ucloud/`（FT2：带唯一复现机制的试验包，建议与旧包做真机 A/B 并先量 IMU 零偏）。
+滑移的构成已查清：力加权滑移的 82–88 % 是参考摆动时机器人脚没抬起来、贴地拖行（参考抬脚只有 4.6–5.3 cm 且触地期间脚在平移），要根治应先改参考的抬脚高度。
+针对该构成设计的抬脚净空项（SC1）已训练，但回放结果因 ucloud 实例不可达未取回，尚无结论（报告 §7.3）。未解决：前漂、木板打滑、双撑 4 Hz 微晃；过门在 12k it 预算下本身不可复现。视频 `videos/f1_sim2real_fix2_A22_vs_*_{nominal,fric0.4,pitch-0.5}.mp4`；
+报告 `docs/sim2sim_report_fix2.md`（三种子结果见 §9.9.2）；训练日志与 checkpoint `deliver/sim2real_fix2_train/`。
 
 **2026-12-10 — sim2real gap 闭环（舞蹈线，ucloud 训练；gradmotion 不可用）：**（勘误 2026-12-11：本段里带感知扰动的“跌倒”结论来自回放工具的陀螺坐标系 bug，见上一条与 `docs/sim2sim_report_fix2.md` §2。）对已部署的 `f1_dance_v6b_s0` 做三类 gap 的
 DR + 踝 action_scale 改进：`src/partymimic/f1/f1_constants.py` 的 `dr_v1`（接触 solref、PD/armature/damping/**力矩限幅**、
