@@ -23,7 +23,7 @@ ONNX and the external-goal ONNX are frame-by-frame equivalent on 16 clips), `doc
 **交付（seed 0 的训练产物，均过 A1–A5）**：`deliver/deploy_kit/f1_dance_drlite_a50_s0_ucloud/`（D：与旧包无可分辨差别，只作回退）与
 `deliver/deploy_kit/f1_dance_drlite_k1_t1ft_a50_s0_ucloud/`（FT2：带唯一复现机制的试验包，建议与旧包做真机 A/B 并先量 IMU 零偏）。
 滑移的构成已查清：力加权滑移的 82–88 % 是参考摆动时机器人脚没抬起来、贴地拖行（参考抬脚只有 4.6–5.3 cm 且触地期间脚在平移），要根治应先改参考的抬脚高度。
-针对该构成设计的抬脚净空项（SC1）已训练，但回放结果因 ucloud 实例不可达未取回，尚无结论（报告 §7.3）。未解决：前漂、木板打滑、双撑 4 Hz 微晃；过门在 12k it 预算下本身不可复现。视频 `videos/f1_sim2real_fix2_A22_vs_*_{nominal,fric0.4,pitch-0.5}.mp4`；
+针对该构成设计的抬脚净空项（SC1）与触地前脚速项（TD2）也已评估，都不降滑移（报告 §7.3）；报告 §10 末尾有上真机的 A/B 建议。未解决：前漂、木板打滑、双撑 4 Hz 微晃；过门在 12k it 预算下本身不可复现。视频 `videos/f1_sim2real_fix2_A22_vs_*_{nominal,fric0.4,pitch-0.5}.mp4`；
 报告 `docs/sim2sim_report_fix2.md`（三种子结果见 §9.9.2）；训练日志与 checkpoint `deliver/sim2real_fix2_train/`。
 
 **2026-12-10 — sim2real gap 闭环（舞蹈线，ucloud 训练；gradmotion 不可用）：**（勘误 2026-12-11：本段里带感知扰动的“跌倒”结论来自回放工具的陀螺坐标系 bug，见上一条与 `docs/sim2sim_report_fix2.md` §2。）对已部署的 `f1_dance_v6b_s0` 做三类 gap 的

@@ -1,6 +1,6 @@
 # sim2real fix #2 训练产物（ucloud，2026-12-11 / 12-12）
 
-每个臂一个目录：`train_log.csv`（每 50 it 一行）、`args.json`（训练参数）、`eval.log`（训练完自动起的 CPU 评估日志）。
+每个臂一个目录：`train_log.csv`（每 50 it 一行）、`args.json`（训练参数）、`eval.log`（训练完自动起的 CPU 评估日志）；SC1 / TD2 另有 `hook.log`（训练侧奖励项剂量）。
 回退包与试验包另含 `last.pt`（135 MB，含优化器状态）。周期 checkpoint（`ckpt_002000.pt` … `ckpt_012000.pt`）与
 其余臂的 `last.pt` 只在 ucloud：`/root/ucloud-tmp/fix2/train/<TAG>/`。
 
@@ -26,8 +26,8 @@
 | `f1_dance_dr_v1_r2b_a50_s0_ucloud/` | r2b | 同上，各权重 ×2 | A1–A5 PASS（91.2/100）；joint_err +51 %、单撑踝 +57 %（全部臂里最差）；位移 2.6 cm（单种子） |
 | `f1_dance_dr_v1_s1_a50_s0_ucloud/` | S1 | 奖励：仅归一化滑移项 −0.25 @ v0 0.1（r2a 的滑移权重） | A1–A5 FAIL（held-out A4 64.1/53.5）；滑移 +14 %、滑移速度 −13 %、joint_err +23 % |
 | `f1_dance_dr_v1_s2_a50_s0_ucloud/` | S2 | 同上，−1.0 | A1–A5 FAIL（53.7/53.9）；滑移 −5 %、滑移速度 −33 %、joint_err +33 %、单撑踝 +61 % |
-| `f1_dance_dr_v1_sc1_a50_s0_ucloud/` | SC1 | 奖励：仅摆动净空项 −1.0（参考摆动时脚需高于 8 cm，`PM_F1_W_SWING_CLEAR`） | 已训练（ucloud 队列 D），回放结果未取回——目录在 ucloud `/root/ucloud-tmp/fix2/train/`，见 `docs/sim2sim_report_fix2.md` §7.3 |
-| `f1_dance_dr_v1_td2_a50_s0_ucloud/` | TD2 | 奖励：仅触地前摆动足水平速度项 −4.0 @ v0 0.3（`PM_F1_W_TD_SLIP`） | 同上：已训练，回放结果未取回 |
+| `f1_dance_dr_v1_sc1_a50_s0_ucloud/` | SC1 | 奖励：仅摆动净空项 −1.0（参考摆动时脚需高于 8 cm，`PM_F1_W_SWING_CLEAR`） | A1–A5 FAIL（held-out 93.3 / 81.5）；滑移 2.47 cm（+14 %，μ=0.4 +17 %）；joint_err 0.0474（+7 %）；训练侧把摆动脚抬到 7.8 cm，但滑移构成没变——无效（`docs/sim2sim_report_fix2.md` §7.3） |
+| `f1_dance_dr_v1_td2_a50_s0_ucloud/` | TD2 | 奖励：仅触地前摆动足水平速度项 −4.0 @ v0 0.3（`PM_F1_W_TD_SLIP`） | A1–A5 FAIL（held-out 86.3 / 68.8）；滑移 1.93 cm（−11 %，μ=0.4 −3 %，μ=0.3 +30 %）；joint_err 0.0632（+43 %）、位移 18.8 cm——无效（阴性对照成立） |
 | `f1_dance_dr_v1_tilt_a50_s0_ucloud/` | T0 | 倾斜 DR ±2° 进观测（`PM_F1_TILT_IN_OBS=1`） | 前倾增益 −1.0 → −0.10 °/°；held-out A4 77.1 / 49.8 → A1–A5 FAIL |
 | `f1_dance_dr_v1_t1_a50_s0_ucloud_tilt/` | T1 | 倾斜 DR ±1° 进观测 | held-out A4 89.6 / 100 → FAIL；单撑踝 +13.5 %；前倾增益 −0.76 |
 | `f1_dance_dr_v1_a50_s1_ucloud/` | 旧包配置 种子 1 | 同旧包配置（dr_v1 + 踝 ×0.5），seed 1 | A1–A5 PASS；joint_err 0.0500、末端位移 3.3 cm、前向速度偏差 −0.27 cm/s |
