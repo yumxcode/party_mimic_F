@@ -1,0 +1,240 @@
+{
+ "tool": "v2 (2026-12-11)",
+ "policy": "old",
+ "graph": "deploy",
+ "condition": "real_proxy",
+ "seed": 0,
+ "perturbation": {
+  "name": "real_proxy",
+  "seed": 0,
+  "kp_scale": 1.0136961687321455,
+  "kd_scale": 0.976978671376387,
+  "armature_scale": 0.9561460285904292,
+  "damping_scale": 0.7132221084228232,
+  "effort_scale": 0.9813270239200272,
+  "lag": [
+   1,
+   2
+  ],
+  "noise": {
+   "joint_pos": 0.015,
+   "joint_vel": 0.6,
+   "ang_vel": 0.25,
+   "gravity": 0.06,
+   "ref_ori": 0.06
+  },
+  "obs_delay": 1,
+  "imu_tilt": [
+   0.004265431030687196,
+   0.009179862439359938
+  ],
+  "gyro_bias": [
+   0.0010469997951701483,
+   0.010441738170906437,
+   0.007580485298916771
+  ],
+  "friction": 0.6010954000680592,
+  "solref": [
+   0.022861064148813542,
+   0.923509902713825
+  ],
+  "com_offset": [
+   -0.03,
+   0.0,
+   0.0
+  ],
+  "dyn": true,
+  "sense": true,
+  "pitch_bias_deg": 0.0
+ },
+ "applied": {
+  "friction_geoms": 8,
+  "ground_geoms": 1,
+  "friction": 0.6010954000680592,
+  "com_offset": [
+   -0.03,
+   0.0,
+   0.0
+  ]
+ },
+ "motion": "dance2_subject4_6300_6450",
+ "frames_played": 50,
+ "frames_total": 249,
+ "success": false,
+ "fell_at": 49,
+ "joint_err_rad": 0.09641,
+ "body_err_local_m": 0.07283,
+ "root_err_m": 0.20509,
+ "min_base_z": 0.5091,
+ "ankle_err_ref_mean": 0.0969,
+ "ankle_err_target_mean": 0.1975,
+ "ankle_torque_mean": 9.647,
+ "wy_std_all": 1.2421,
+ "pitch_mean_deg": 10.367,
+ "pitch_rel_mean_deg": 6.096,
+ "com_x_mean_m": 0.147,
+ "com_x_rel_mean_m": 0.0252,
+ "per_phase": {
+  "flight": {
+   "frames": 15,
+   "fraction": 0.3,
+   "valid": true,
+   "segments": 7,
+   "longest_frames": 4,
+   "longest_s": 0.08,
+   "ankle_err_ref_mean": 0.0665,
+   "ankle_err_ref_p95": 0.1501,
+   "ankle_err_target_mean": 0.1671,
+   "ankle_torque_mean": 5.651,
+   "ankle_torque_p95": 11.563,
+   "wy_std": 1.7091,
+   "wy_abs_p95": 4.0621,
+   "pitch_mean_deg": 10.645,
+   "pitch_abs_mean_deg": 12.537,
+   "pitch_rel_mean_deg": 6.683,
+   "pitch_rel_abs_mean_deg": 6.683,
+   "com_x_mean_m": 0.1472,
+   "com_x_rel_mean_m": 0.0166,
+   "com_x_p95_m": 0.2028
+  },
+  "double_support": {
+   "frames": 3,
+   "fraction": 0.06,
+   "valid": true,
+   "segments": 2,
+   "longest_frames": 2,
+   "longest_s": 0.04,
+   "ankle_err_ref_mean": 0.1315,
+   "ankle_err_ref_p95": 0.1439,
+   "ankle_err_target_mean": 0.148,
+   "ankle_torque_mean": 10.325,
+   "ankle_torque_p95": 11.755,
+   "wy_std": 0.8084,
+   "wy_abs_p95": 1.5887,
+   "pitch_mean_deg": 8.563,
+   "pitch_abs_mean_deg": 10.414,
+   "pitch_rel_mean_deg": 4.93,
+   "pitch_rel_abs_mean_deg": 4.93,
+   "com_x_mean_m": 0.1251,
+   "com_x_rel_mean_m": 0.033,
+   "com_x_p95_m": 0.1313
+  },
+  "single_support": {
+   "frames": 32,
+   "fraction": 0.64,
+   "valid": true,
+   "segments": 8,
+   "longest_frames": 7,
+   "longest_s": 0.14,
+   "ankle_err_ref_mean": 0.108,
+   "ankle_err_ref_p95": 0.1758,
+   "ankle_err_target_mean": 0.2164,
+   "ankle_torque_mean": 11.456,
+   "ankle_torque_p95": 22.825,
+   "wy_std": 0.9126,
+   "wy_abs_p95": 1.5284,
+   "pitch_mean_deg": 10.406,
+   "pitch_abs_mean_deg": 11.511,
+   "pitch_rel_mean_deg": 5.93,
+   "pitch_rel_abs_mean_deg": 5.93,
+   "com_x_mean_m": 0.149,
+   "com_x_rel_mean_m": 0.0285,
+   "com_x_p95_m": 0.2199
+  }
+ },
+ "v2": {
+  "drift_robot": {
+   "end_fwd_cm": 52.168,
+   "end_lat_cm": -32.107,
+   "end_norm_cm": 61.257,
+   "max_abs_fwd_cm": 52.168,
+   "mean_norm_cm": 20.1095,
+   "at_half_fwd_cm": 12.689,
+   "vel_bias_fwd_cms": -10.8441,
+   "vel_bias_lat_cms": 56.3999,
+   "ref_steps": 2,
+   "per_step_drift_fwd_cm_mean": -2.8461,
+   "per_step_drift_fwd_cm_absmean": 2.8461,
+   "per_step_drift_fwd_cm_max": -0.5028,
+   "per_step_drift_fwd_cm_min": -5.1893,
+   "per_step_len_err_cm_mean": 3.7541,
+   "per_step_len_err_cm_absmean": 3.7541,
+   "ref_step_len_cm_mean": 3.5315,
+   "steps": [
+    {
+     "frames": 5,
+     "drift_fwd_cm": -0.5027704358378488,
+     "step_len_robot_cm": 2.6196082881276634,
+     "step_len_ref_cm": 1.2330319644592933
+    },
+    {
+     "frames": 8,
+     "drift_fwd_cm": -5.189332853836986,
+     "step_len_robot_cm": 11.951623252599795,
+     "step_len_ref_cm": 5.830046267507191
+    }
+   ]
+  },
+  "slip": {
+   "left": {
+    "loaded_substeps": 66,
+    "loaded_s": 0.33,
+    "slip_speed_mean_cms": 33.82,
+    "slip_speed_p95_cms": 111.82,
+    "slip_fwd_mean_cms": 6.577,
+    "slipping_share_pct": 39.39,
+    "stances": 2,
+    "slip_per_stance_cm_mean": 4.2232,
+    "slip_per_stance_cm_p90": 6.3376,
+    "slip_per_stance_cm_max": 6.8661,
+    "slip_per_stance_fwd_cm_mean": 0.9621,
+    "stance_speed_mean_cms": 37.426,
+    "stance_speed_peak_cms_max": 189.5675,
+    "foot_origin_drift_cm_mean": 1.3904,
+    "foot_origin_drift_cm_p90": 1.6155
+   },
+   "right": {
+    "loaded_substeps": 91,
+    "loaded_s": 0.455,
+    "slip_speed_mean_cms": 36.283,
+    "slip_speed_p95_cms": 128.29,
+    "slip_fwd_mean_cms": -10.022,
+    "slipping_share_pct": 61.54,
+    "stances": 3,
+    "slip_per_stance_cm_mean": 4.9501,
+    "slip_per_stance_cm_p90": 6.3268,
+    "slip_per_stance_cm_max": 6.327,
+    "slip_per_stance_fwd_cm_mean": -2.0833,
+    "stance_speed_mean_cms": 41.5146,
+    "stance_speed_peak_cms_max": 289.2326,
+    "foot_origin_drift_cm_mean": 7.5679,
+    "foot_origin_drift_cm_p90": 11.5115
+   }
+  },
+  "com_foot_robot": {
+   "frames": 32,
+   "com_u_mean": 0.7724,
+   "com_u_p90": 1.2916,
+   "com_ahead_of_toe_pct": 28.12,
+   "com_front_quarter_pct": 56.25,
+   "com_behind_heel_pct": 9.38,
+   "com_toe_margin_cm_mean": 4.6387,
+   "com_toe_margin_cm_min": -9.1802,
+   "com_lat_cm_mean": -0.5247,
+   "cop_u_mean": 0.605,
+   "cop_front_quarter_pct": 56.25,
+   "cop_toe_margin_cm_mean": 8.0504,
+   "per_step_u_max_mean": 0.8509,
+   "per_step_u_over_toe_share_pct": 25.0
+  },
+  "com_foot_reference": {
+   "frames": 113,
+   "com_u_mean": 0.8556,
+   "com_u_p90": 1.2291,
+   "com_ahead_of_toe_pct": 32.74,
+   "com_front_quarter_pct": 69.91,
+   "com_toe_margin_cm_mean": 2.9428,
+   "com_lat_cm_mean": -0.5377
+  }
+ }
+}

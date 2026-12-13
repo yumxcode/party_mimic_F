@@ -18,7 +18,9 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
+import os
 import subprocess
 import time
 import urllib.error
@@ -60,10 +62,12 @@ class Api:
         for attempt in range(6):
             try:
                 self.n += 1
-                with urllib.request.urlopen(req, timeout=120) as r:
+                with urllib.request.urlopen(req, timeout=int(os.environ.get("API_TIMEOUT", "120"))) as r:
                     return json.loads(r.read() or b"{}")
             except urllib.error.HTTPError as e:
                 msg = e.read().decode()[:300]
+                if e.code == 404 and method == "GET" and "/git/blobs/" in path:
+                    return None
                 if e.code in (429, 502, 503) and attempt < 5:
                     time.sleep(5 * (attempt + 1))
                     continue
@@ -111,8 +115,26 @@ def main():
             if args.dry_run:
                 print(f"  [{st}] {path} ({len(content)} B)")
                 continue
-            blob = api.call("POST", "/git/blobs", {"content": base64.b64encode(content).decode(), "encoding": "base64"})
-            entries.append({"path": path, "mode": mode, "type": "blob", "sha": blob["sha"]})
+            blob_sha = None
+            if len(content) > 5 * 1024 * 1024:
+                # large binary: skip the upload if the identical blob (same git SHA-1) is already on GitHub
+                local_sha = hashlib.sha1(b"blob " + str(len(content)).encode() + b"\0" + content).hexdigest()
+                try:
+                    found = api.call("GET", f"/git/blobs/{local_sha}")
+                    if found is not None:
+                        blob_sha = local_sha
+                        print(f"    blob exists {local_sha[:7]} {path} ({len(content)/1e6:.1f} MB)", flush=True)
+                except SystemExit:
+                    print(f"    (re-checking {path})", flush=True)
+                    raise
+                except Exception:
+                    blob_sha = None
+            if blob_sha is None:
+                t0 = time.time()
+                blob = api.call("POST", "/git/blobs", {"content": base64.b64encode(content).decode(), "encoding": "base64"})
+                blob_sha = blob["sha"]
+                print(f"    uploaded {path} ({len(content)/1e6:.1f} MB in {time.time()-t0:.0f}s)", flush=True)
+            entries.append({"path": path, "mode": mode, "type": "blob", "sha": blob_sha})
         if args.dry_run:
             print(f"commit {c[:7]}: {len(entries)} entries -> {msg.splitlines()[0][:80]}")
             continue
