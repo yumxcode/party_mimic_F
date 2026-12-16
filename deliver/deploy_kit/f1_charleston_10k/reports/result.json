@@ -1,0 +1,58 @@
+{
+  "pass": true,
+  "expected": 1016,
+  "thresholds": {
+    "A2_trained_mm": 50.0,
+    "A2_heldout_mm": 80.0,
+    "A3_rad": 0.2,
+    "A4_pct": 90.0,
+    "A5_pct": 3.0
+  },
+  "atol": 0.0001,
+  "rtol": 0.0001,
+  "sha256": {
+    "motion": "1768ba143555a8b79b1625e72a37b6f1a892a9d705f8a161a461a2573d7c5bbc",
+    "onnx": "788ad7871b091a0016787fed4f81a7e9d0e40db60ba4d2169f004690b818f6a3",
+    "training": "93ac3256f2de22947b79658cb7b7d4a022ac1ecaea6bbbf518054d11fc07b28f"
+  },
+  "factory": "charles_actor:load",
+  "checks": {
+    "A1": true,
+    "A2": true,
+    "A3": true,
+    "A4": true,
+    "A5": true,
+    "parity": true
+  },
+  "frames": 1016,
+  "end_s": 20.3,
+  "first_event_s": null,
+  "fell_at": null,
+  "min_z": 0.4917364949394653,
+  "max_tilt": 0.3879807231475684,
+  "local_mm": 8.77513402621896,
+  "joint_rad": 0.026683935603163986,
+  "feet": {
+    "left": {
+      "frames": 770,
+      "flat_pct": 91.55844155844156,
+      "slip_m": 1.6506809069913457,
+      "mean_m_s": 0.10975271987974373,
+      "max_m_s": 1.2656252248859556
+    },
+    "right": {
+      "frames": 964,
+      "flat_pct": 92.9460580912863,
+      "slip_m": 2.0843035623874617,
+      "mean_m_s": 0.10867067582833483,
+      "max_m_s": 2.98286014582884
+    }
+  },
+  "adduct_pct": 2.263779527559055,
+  "mean_xy_m": 0.06304003104448977,
+  "max_xy_m": 0.1262866854595259,
+  "endpoint_xy_m": 0.09224857076900651,
+  "max_abs": 5.7220458984375e-06,
+  "mismatches": 0,
+  "first_frame_joint": null
+}
