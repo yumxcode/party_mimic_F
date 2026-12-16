@@ -1,0 +1,8 @@
+overall pass: baked=True  deploy_onnx=True   thresholds={'A2_trained_mm': 50.0, 'A2_heldout_mm': 80.0, 'A3_rad': 0.2, 'A4_pct': 90.0, 'A5_pct': 3.0}
+clip                         kind      baked                  deploy                 same      A2 mm b/d         A3 rad b/d     A4 L/R b     A4 L/R d       A5 b/d max|dq| rad  max|da| max|droot| m
+dance1_subject3_255_706      trained   PASS                   PASS                   Y      8.73/8.71   0.0325/0.0324  98.3/97.9   98.3/97.9  0.00/0.00    1.45e-01 1.65e+00     1.27e-02
+dance2_subject1_352_795      trained   PASS                   PASS                   Y      8.51/8.52   0.0343/0.0343  97.9/98.2   97.9/98.2  1.36/1.36    3.53e-02 4.91e-01     3.74e-03
+dance2_subject4_2835_2925    trained   PASS                   PASS                   Y      8.25/8.33   0.0340/0.0339 100.0/100.0 100.0/100.0 0.00/0.00    4.92e-02 1.06e+00     4.43e-03
+dance2_subject3_300_450      held-out  PASS                   PASS                   Y     33.86/33.88  0.0539/0.0539  97.6/97.6   97.6/97.6  0.00/0.00    2.24e-02 4.15e-01     1.29e-03
+
+clips with identical verdict: 4/4; max frame diff: joint 1.45e-01 rad, action 1.65e+00, root 1.27e-02 m
