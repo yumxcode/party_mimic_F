@@ -289,6 +289,34 @@ _F1_TILT_IN_OBS = os.environ.get("PM_F1_TILT_IN_OBS", "0") == "1"  # F1 fix #2: 
           marker='w_foot_slip=float(os.environ.get("PM_F1_W_FOOT_SLIP", "0"))), xi_layout=layout)')
 
 
+def patch_ankle_diamond_limit(repo: Path) -> None:
+    """F1 parallel-ankle FK diamond soft-limit penalty inside MDP.reward's r_lim (GPU/CUDA-graph safe).
+
+    Matches the real F1 ankle FK table (ankle_trans_f1_new.yaml, hard boundary [-0.55, +0.59] at k=0.68)
+    with a 0.9x soft-limit margin [-0.50, +0.54] on p +/- 0.68*r. Active when PM_F1_ANKLE_DIAMOND_LIM=1
+    (default 1 when this patch is applied; set 0 to disable for legacy box-limit reproduction).
+    """
+    mdp = repo / "src" / "partymimic" / "mdp.py"
+    patch(mdp,
+          '''_F1_TILT_IN_OBS = os.environ.get("PM_F1_TILT_IN_OBS", "0") == "1"  # F1 fix #2: stateless IMU tilt / gyro bias inside MDP.obs
+''',
+          '''_F1_TILT_IN_OBS = os.environ.get("PM_F1_TILT_IN_OBS", "0") == "1"  # F1 fix #2: stateless IMU tilt / gyro bias inside MDP.obs
+_F1_ANKLE_DIAMOND_LIM = os.environ.get("PM_F1_ANKLE_DIAMOND_LIM", "1") == "1"  # F1: parallel-ankle diamond soft limit in r_lim
+''',
+          marker='_F1_ANKLE_DIAMOND_LIM = os.environ.get("PM_F1_ANKLE_DIAMOND_LIM", "1") == "1"')
+
+    patch(mdp,
+          '''        r_lim = (torch.relu(q - self.soft_hi) + torch.relu(self.soft_lo - q)).sum(-1)''',
+          '''        r_lim = (torch.relu(q - self.soft_hi) + torch.relu(self.soft_lo - q)).sum(-1)
+        if _F1_ANKLE_DIAMOND_LIM and q.shape[-1] == 29:  # F1 parallel-ankle FK diamond soft limit: p +/- 0.68*r in [-0.50, +0.54]
+            for _ip, _ir in ((4, 5), (10, 11)):
+                _c1 = q[..., _ip] + 0.68 * q[..., _ir]
+                _c2 = q[..., _ip] - 0.68 * q[..., _ir]
+                r_lim = r_lim + (torch.relu(_c1 - 0.54) + torch.relu(-0.50 - _c1)
+                                 + torch.relu(_c2 - 0.54) + torch.relu(-0.50 - _c2))''',
+          marker="F1 parallel-ankle FK diamond soft limit")
+
+
 if __name__ == "__main__":
     repo = Path(sys.argv[1]).resolve()
     patch_reward_terms(repo)
@@ -296,3 +324,4 @@ if __name__ == "__main__":
     patch_reward_terms_v3(repo)
     patch_reward_terms_v4(repo)
     patch_tilt_in_obs(repo)
+    patch_ankle_diamond_limit(repo)

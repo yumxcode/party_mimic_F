@@ -225,6 +225,7 @@ DR_SUMMARY.update(root_xy_weight=float(os.environ.get("PM_F1_W_ROOT_XY", "0")),
                   foot_slip_weight=float(os.environ.get("PM_F1_W_FOOT_SLIP", "0")))
 # v2 of the fix: the root horizontal velocity error and the slip-speed normalization (same patch file)
 DR_SUMMARY["tilt_in_obs"] = os.environ.get("PM_F1_TILT_IN_OBS", "0") == "1"  # fix #2: IMU tilt / gyro bias reach MDP.obs
+DR_SUMMARY["ankle_diamond_lim"] = os.environ.get("PM_F1_ANKLE_DIAMOND_LIM", "1") == "1"  # F1 parallel-ankle FK diamond limit
 DR_SUMMARY.update(root_vxy_weight=float(os.environ.get("PM_F1_W_ROOT_VXY", "0")),
                   foot_slip_v0=float(os.environ.get("PM_F1_FOOT_SLIP_V0", "0")))
 print(f"[f1] DR_SUMMARY={DR_SUMMARY}", flush=True)

@@ -133,4 +133,25 @@
     </body>
   </worldbody>
 
+  <!-- F1 real parallel-ankle FK diamond boundary (fitted to ankle_trans_f1_new.yaml, err <= 0.8 deg):
+       p + 0.68*r in [-0.55, +0.59], p - 0.68*r in [-0.55, +0.59] -->
+  <tendon>
+    <fixed name="left_ankle_sum" limited="true" range="-0.55 0.59">
+      <joint joint="left_ankle_pitch_joint" coef="1.0" />
+      <joint joint="left_ankle_roll_joint" coef="0.68" />
+    </fixed>
+    <fixed name="left_ankle_diff" limited="true" range="-0.55 0.59">
+      <joint joint="left_ankle_pitch_joint" coef="1.0" />
+      <joint joint="left_ankle_roll_joint" coef="-0.68" />
+    </fixed>
+    <fixed name="right_ankle_sum" limited="true" range="-0.55 0.59">
+      <joint joint="right_ankle_pitch_joint" coef="1.0" />
+      <joint joint="right_ankle_roll_joint" coef="0.68" />
+    </fixed>
+    <fixed name="right_ankle_diff" limited="true" range="-0.55 0.59">
+      <joint joint="right_ankle_pitch_joint" coef="1.0" />
+      <joint joint="right_ankle_roll_joint" coef="-0.68" />
+    </fixed>
+  </tendon>
+
   </mujoco>

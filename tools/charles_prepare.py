@@ -98,10 +98,17 @@ def metrics(m, names, limits):
     lo, hi, vel = limits.T
     step = abs(np.diff(j, axis=0))
     i, c = np.unravel_index(np.argmax(step/vel), step.shape)
+    diam_viol = 0
+    for ip, ir in ((names.index('left_ankle_pitch_joint'), names.index('left_ankle_roll_joint')),
+                   (names.index('right_ankle_pitch_joint'), names.index('right_ankle_roll_joint'))):
+        c1 = j[:, ip] + 0.68 * j[:, ir]
+        c2 = j[:, ip] - 0.68 * j[:, ir]
+        diam_viol += int(((c1 < -0.52) | (c1 > 0.56) | (c2 < -0.52) | (c2 > 0.56)).sum())
     return dict(frames=len(j), fps=50, span_s=20.3, root_min_m=float(p[:, 0, 2].min()),
                 max_tilt_rad=float(np.arccos(np.clip(1-2*(q[:, 0, 1:3]**2).sum(1), -1, 1)).max()),
                 seam_step_rad=[float(step[a-1:a+1].max()) for a in (50, 966)],
-                limit_samples=int(((j < lo)|(j > hi)).sum()), peak_rad_s=float(step.max()*50),
+                limit_samples=int(((j < lo)|(j > hi)).sum()),
+                ankle_diamond_violations=diam_viol, peak_rad_s=float(step.max()*50),
                 worst_velocity_ratio=float(step[i, c]*50/vel[c]), joint=names[c], interval=int(i))
 
 
@@ -128,6 +135,17 @@ def main():
     def bound(data, label):
         j = data['joint_pos']
         clipped = np.clip(j, lo+.001, hi-.001)
+        # Project ankle (pitch, roll) into F1 parallel-ankle FK diamond:
+        #   p + 0.68*r in [-0.519, +0.559] and p - 0.68*r in [-0.519, +0.559]
+        k = 0.68
+        dlo, dhi = -0.519, 0.559
+        for ip, ir in ((names.index('left_ankle_pitch_joint'), names.index('left_ankle_roll_joint')),
+                       (names.index('right_ankle_pitch_joint'), names.index('right_ankle_roll_joint'))):
+            u1 = np.clip(clipped[:, ip] + k * clipped[:, ir], dlo, dhi)
+            u2 = np.clip(clipped[:, ip] - k * clipped[:, ir], dlo, dhi)
+            clipped[:, ip] = 0.5 * (u1 + u2)
+            clipped[:, ir] = 0.5 * (u1 - u2) / k
+        clipped = np.clip(clipped, lo+.001, hi-.001)
         report[label] = float(abs(j-clipped).max())
         j[:] = clipped
         data['body_quat_w'][:, 0] = continuous(data['body_quat_w'][:, 0])

@@ -225,6 +225,8 @@ def main():
                     help="gate 9: max frames with BOTH hip rolls adducted (%%)")
     ap.add_argument("--no_extra_gates", action="store_true",
                     help="disable gates 7-8 (legacy six-gate behavior)")
+    ap.add_argument("--no_ankle_diamond", action="store_true",
+                    help="disable F1 parallel-ankle FK diamond limit check (legacy box-only check)")
     ap.add_argument("--json_out", type=Path, default=None)
     ap.add_argument("--scan_windows", action="store_true")
     ap.add_argument("--min_window", type=int, default=600)
@@ -294,7 +296,8 @@ def main():
     per_frame_bad = np.zeros(n_frames, dtype=bool)
     bad_reason = {"ground": np.zeros(n_frames, dtype=bool),
                   "self": np.zeros(n_frames, dtype=bool),
-                  "height": np.zeros(n_frames, dtype=bool)}
+                  "height": np.zeros(n_frames, dtype=bool),
+                  "limits": np.zeros(n_frames, dtype=bool)}
     for f in frames:
         q = np.zeros(model.nq)
         mujoco.mj_resetData(model, data)
@@ -332,6 +335,19 @@ def main():
         viol = np.where((joints[f] < jlo - 1e-4) | (joints[f] > jup + 1e-4))[0]
         for v in viol:
             limit_viol.append((f, F1_JOINT_NAMES[v], float(joints[f][v]), jlo[v], jup[v]))
+        # F1 parallel-ankle FK diamond constraint (ankle_trans_f1_new.yaml, safe margin inside [-0.55, +0.59]):
+        #   p + 0.68*r in [-0.52, +0.56]  and  p - 0.68*r in [-0.52, +0.56]
+        if not args.no_ankle_diamond:
+            for side, pn, rn in (("left", "left_ankle_pitch_joint", "left_ankle_roll_joint"),
+                                 ("right", "right_ankle_pitch_joint", "right_ankle_roll_joint")):
+                ap = float(joints[f][F1_JOINT_NAMES.index(pn)])
+                ar = float(joints[f][F1_JOINT_NAMES.index(rn)])
+                for tag, sgn in (("sum", +0.68), ("diff", -0.68)):
+                    cval = ap + sgn * ar
+                    if cval < -0.52 - 1e-4 or cval > 0.56 + 1e-4:
+                        limit_viol.append((f, f"{side}_ankle_diamond_{tag}", cval, -0.52, 0.56))
+                        per_frame_bad[f] = True
+                        bad_reason["limits"][f] = True
         root_min = min(root_min, root_pos[f][2])
         root_max = max(root_max, root_pos[f][2])
         if not (args.height_range[0] <= root_pos[f][2] <= args.height_range[1]):
