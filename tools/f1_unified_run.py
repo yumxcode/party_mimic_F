@@ -71,9 +71,22 @@ def legacy_action(sess, obs, quat_history, d, frame):
 
 
 def replay(d, deploy, rows, subs, report, *, history_length=S.H, train=None, legacy=None,
-           tilt_deg=(0., 0.), gyro_bias=(0., 0., 0.)):
+           tilt_deg=(0., 0.), gyro_bias=(0., 0., 0.), frame_source=None, frames_total=None):
+    """Fixed replay, or consume one LiveTick from frame_source(f) per control tick.
+
+    Live replay requires d=None and an explicit positive frames_total. The
+    first source call initializes physics; subsequent calls never reset it.
+    The last tick evaluates the actor but does not apply its action, as offline.
+    """
     import mujoco as mj
 
+    if frame_source is not None:
+        if d is not None or legacy is not None or type(frames_total) is not int or frames_total < 1:
+            raise ValueError("live replay requires d=None, positive frames_total and no legacy actor")
+    elif frames_total is not None:
+        raise ValueError("frames_total is only for live replay")
+    else:
+        frames_total = len(d["q"])
     history_length = S.history_length(history_length)
     if legacy is not None:
         if history_length != S.H:
@@ -92,13 +105,16 @@ def replay(d, deploy, rows, subs, report, *, history_length=S.H, train=None, leg
     ground = model.geom("terrain").id
     sample_margin = ankle_monitor(model)
     data, fk = mj.MjData(model), mj.MjData(model)
-    p, quat, Rr, q = (d[k] for k in ("root_p", "root_quat", "root_R", "q"))
     S.finite("sensing settings", tilt_deg, gyro_bias)
     mount = S.tilt_matrix(*np.deg2rad(tilt_deg))
     bias = np.asarray(gyro_bias)
-    data.qpos[:3], data.qpos[3:7], data.qpos[qa] = p[0], quat[0], q[0]
-    data.qvel[:3], data.qvel[3:6], data.qvel[va] = d["root_v"][0], d["root_w_local"][0], d["qd"][0]
-    data.ctrl[ca] = q[0]
+    def initialize(p, quat, q, v, w, qd):
+        data.qpos[:3], data.qpos[3:7], data.qpos[qa] = p, quat, q
+        data.qvel[:3], data.qvel[3:6], data.qvel[va] = v, w, qd
+        data.ctrl[ca] = q
+
+    if frame_source is None:
+        initialize(*(d[k][0] for k in ("root_p", "root_quat", "q", "root_v", "root_w_local", "qd")))
     bad_warning = int(mj.mjtWarning.mjWARN_BADQPOS)
 
     def check_state(step):
@@ -117,26 +133,41 @@ def replay(d, deploy, rows, subs, report, *, history_length=S.H, train=None, leg
     previous = np.zeros(S.J, dtype=np.float32)
     history = np.zeros((1, history_length, S.O), dtype=np.float32)
     quat_history = np.zeros((S.H, 8), dtype=np.float32) if legacy is not None else None
-    for f in range(len(q)):
+    for f in range(frames_total):
         report.update(attempted_frame=f, stage="frame")
+        if frame_source is not None:
+            report["stage"] = "reference_tick"
+            tick = frame_source(f)
+            if tick.f != f:
+                raise ValueError(f"expected live reference tick {f}, got {tick.f}")
+            p, quat, Rr, q, goal = tick.root_p, tick.root_quat, tick.root_R, tick.q, tick.goal
+            arrays = (p, quat, Rr, q, goal, tick.root_v, tick.root_w_local, tick.qd)
+            if tuple(a.shape for a in arrays) != ((3,), (4,), (3, 3), (S.J,), (S.G,), (3,), (3,), (S.J,)):
+                raise ValueError("live tick does not match D2 reference ABI")
+            S.finite("live reference tick", *arrays)
+            if f == 0:
+                initialize(p, quat, q, tick.root_v, tick.root_w_local, tick.qd)
+            report["stage"] = "frame"
+        else:
+            p, quat, Rr, q = (d[k][f] for k in ("root_p", "root_quat", "root_R", "q"))
         mj.mj_forward(model, data)
         check_state(f * S.SUBSTEPS)
         R = S.ref.quat_to_mat(data.qpos[3:7])
         tilt = fall(R, f)
-        o = S.observation(data.qpos[qa], data.qvel[va], data.qvel[3:6], R, Rr[f], previous, q0, mount, bias)
-        g = S.goal_at(d, f)[None]
+        o = S.observation(data.qpos[qa], data.qvel[va], data.qvel[3:6], R, Rr, previous, q0, mount, bias)
+        g = (S.goal_at(d, f) if frame_source is None else goal)[None]
         if f == 0:
             history[:] = o
             if quat_history is not None:
-                quat_history[:] = np.r_[data.qpos[3:7], quat[f]]
+                quat_history[:] = np.r_[data.qpos[3:7], quat]
         else:
             history[:, :-1] = history[:, 1:].copy()
             history[:, -1] = o
             if quat_history is not None:
                 quat_history[:-1] = quat_history[1:].copy()
-                quat_history[-1] = np.r_[data.qpos[3:7], quat[f]]
+                quat_history[-1] = np.r_[data.qpos[3:7], quat]
         S.finite("actor inputs", history, g)
-        fk.qpos[:3], fk.qpos[3:7], fk.qpos[qa] = p[f], quat[f], q[f]
+        fk.qpos[:3], fk.qpos[3:7], fk.qpos[qa] = p, quat, q
         mj.mj_kinematics(model, fk)
         load = np.zeros(2)
         wrench = np.zeros(6)
@@ -151,7 +182,7 @@ def replay(d, deploy, rows, subs, report, *, history_length=S.H, train=None, leg
                    qpos=data.qpos.copy(), qvel=data.qvel.copy(), root_pos=data.qpos[:3].copy(),
                    root_quat=data.qpos[3:7].copy(), body_pos=data.xpos[bodies],
                    body_R=data.xmat[bodies].reshape(-1, 3, 3), ref_p=fk.xpos[bodies],
-                   ref_q=q[f], ref_root_pos=p[f], ref_root_quat=quat[f],
+                   ref_q=q, ref_root_pos=p, ref_root_quat=quat,
                    foot=data.xpos[feet], foot_R=data.xmat[feet].reshape(2, 3, 3),
                    ref_foot=fk.xpos[feet], ref_foot_R=fk.xmat[feet].reshape(2, 3, 3),
                    force_l=load[0], force_r=load[1], tilt=tilt, ankle_value=value, ankle_margin=margin,
@@ -167,7 +198,7 @@ def replay(d, deploy, rows, subs, report, *, history_length=S.H, train=None, leg
                 u, v = np.clip([raw[ip] + .68 * raw[ir], raw[ip] - .68 * raw[ir]], -.519, .559)
                 target[ip], target[ir] = (u + v) / 2, (u - v) / 1.36
         row["applied_target_q"] = target
-        for name, pose in (("reference", q[f]), ("target", raw), ("applied_target", target)):
+        for name, pose in (("reference", q), ("target", raw), ("applied_target", target)):
             candidate = data.qpos.copy()
             candidate[qa] = pose
             row[name + "_ankle_value"], row[name + "_ankle_margin"] = sample_margin(candidate)
@@ -176,7 +207,7 @@ def replay(d, deploy, rows, subs, report, *, history_length=S.H, train=None, leg
         if legacy is not None:
             row["legacy_actions"] = P.action(legacy_action(legacy, history, quat_history, d, f), "legacy action")
         rows.append(row)
-        if f + 1 == len(q):
+        if f + 1 == frames_total:
             break  # final action is evaluated, never applied
         report["stage"] = "physics"
         data.ctrl[ca] = target
