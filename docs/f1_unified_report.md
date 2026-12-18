@@ -41,3 +41,11 @@ ucloud 根目录 `/root/ucloud-tmp/f1_unified_96221/`。正式 12k 训练 `job-f
 补充故障证据：在 12k 四条 seen 跑步中，参考双脚底大于 3 cm 的帧，机器人最低脚底高度中位只有 −0.15 至 −0.04 cm；其中双脚合计法向力 <10 N 的占比却有 25–46%。因此不能将几何腾空失败等同于所有参考腾空帧都有持续承载；抬脚净空、接触相位和真实力学腾空需要分开诊断。四段的垂向速度 p95 执行 0.25–0.41 m/s、参考 0.37–0.47 m/s。上述量不替代 R9。
 
 原生交叉核对进一步用相同几何步态计算器评分（`f1_unified_evidence/native12-gait.json`）：B3 的 W6 p90 为 15.12 cm（>12），中速跑 R9 为 1.36%（<3.5）。这两个失败在训练原生栈也存在；不能归为 ONNX 导出或 CPU 栈独有的问题。原生仅这三条代表性探针，不是完整 26 条的交叉矩阵。
+
+### H20 时序复验与当前阻塞
+
+H20（`job-365076fe9fa240f6`）在相同 104 窗口、seed 0、D2 参数下从零完成 12000 步（4583 s）；固定评估 `job-18793ef32a654dbb` 全 26 条，2/26。W6 失败 9→8、W7 6→4，但历史上曾受益的 B10 此次仍不过 W6；R9 仍 0/10；ref6 A4 未过且 22 越界子步（H10 16），m16 虽通过 A1–A5 仍有 10 越限子步。参见 `f1_unified_evidence/eval_h20.json`。H20 日志与 checkpoint 在 `h20_s0/`，导出图在 `eval_h20/tracker.onnx`。
+
+`phase-run4.json` 从同一 12k 跟踪轨迹和 D2 FK 检查 8 个参考离地窗口（≥4 帧），不是另一次训练。部分窗口机器人仍承载，另外一些已接近自由落体（拟合 COM 加速度约 −9.5 至 −9.9 m/s²）但脚底不足 3 cm；需拆开起跳时相与摆脚净空。B9 原参考 W6 p90 为 33.6 cm，且历史七种脚锁虽压低滑移但破坏关节速度/双支撑站距门。后续优先做同一菱形/关节约束下、无辅助根力的参考动力学可行性探针，再决定参考修复或接触相位控制。不放宽现门，不把再调标量奖励当作有证据的修复。
+
+独立诊断包复现（解包后在 `f1_diagnostic_bundle/`）：`sha256sum -c SHA256SUMS`，使用 `requirements.txt` 中的依赖；固定回放 `MUJOCO_GL=disable python tools/f1_unified_run.py --onnx models/tracker.onnx --ref-npz reference/charleston-ref6.npz --out /path/new-trace.npz --json /path/new-result.json`；命令参考 `python tools/f1_unified_command.py --generator models/locogen.onnx --timeline reference/ref6-timeline.json --out /path/new-reference.npz --trace /path/new-compiler.json` 后用同一 runner 与 tracker 回放。无训练依赖的解包固定回放已在 ucloud 复验；验收失败仍保留。包内视频来自诊断会话，不是合格示范。
