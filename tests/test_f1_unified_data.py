@@ -1,13 +1,15 @@
 """Quick tests: python -m unittest discover -s tests -p test_f1_unified_data.py."""
 import importlib.util
+from io import BytesIO
 import json
 from pathlib import Path
-import shutil
+import pickle
+import struct
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-
-import numpy as np
+from unittest.mock import MagicMock, patch
+from zipfile import ZipFile
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
@@ -16,11 +18,11 @@ import f1_unified_data as u
 NAMES = list(json.loads((REPO / "assets/f1/f1_urdf_limits.json").read_text()))
 
 
-def raw_clip(path, fps=60):
+def raw_clip(path, fps=60, names=NAMES):
     path.parent.mkdir(parents=True, exist_ok=True)
     q = np.zeros((160, 36))
     q[:, 2:4] = [.6, 1]
-    np.savez(path, qpos=q, fps=fps, robot_joint_names=NAMES, source_sequence_key="run2_subject1")
+    np.savez(path, qpos=q, fps=fps, robot_joint_names=names, source_sequence_key="run2_subject1")
 
 
 def high_clip(path):
@@ -31,7 +33,73 @@ def high_clip(path):
              root_lin_vel_w=np.zeros((t, 3)), root_ang_vel_w=np.zeros((t, 3)))
 
 
-class UnifiedData(unittest.TestCase):
+def historical_member(names=NAMES, shape=(29,)):
+    # NumPy 1.x protocol-3 ndarray prefix/suffix. Keep this fixture independent
+    # of the installed writer (NumPy 2.x writes a different pickle format).
+    header = repr(dict(descr="|O", fortran_order=False, shape=shape)).encode("ascii")
+    header = header.ljust(117) + b"\n"
+    prefix = (
+        b"\x80\x03cnumpy.core.multiarray\n_reconstruct\nq\x00cnumpy\nndarray\nq\x01"
+        b"K\x00\x85q\x02C\x01bq\x03\x87q\x04Rq\x05(K\x01K\x1d\x85q\x06cnumpy\ndtype\nq\x07"
+        b"X\x02\x00\x00\x00O8q\x08\x89\x88\x87q\x09Rq\x0a(K\x03X\x01\x00\x00\x00|q\x0b"
+        b"NNNJ\xff\xff\xff\xffJ\xff\xff\xff\xffK\x3ftq\x0cb\x89]q\x0d("
+    )
+    strings = b"".join(b"X" + struct.pack("<I", len(name)) + name + bytes((ord("q"), i))
+                       for i, name in enumerate(map(str.encode, names), 14))
+    return b"\x93NUMPY\x01\x00" + struct.pack("<H", len(header)) + header + prefix + strings + b"etq+b."
+
+
+def replace_name_member(path, member):
+    key = "robot_joint_names.npy"
+    with ZipFile(path) as archive:
+        others = {k: archive.read(k) for k in archive.namelist() if k != key}
+    with ZipFile(path, "w") as archive:
+        for k, value in others.items():
+            archive.writestr(k, value)
+        archive.writestr(key, member)
+
+
+class LegacyNameGrammar(unittest.TestCase):
+    def test_historical_member_and_order_without_unpickling(self):
+        names = NAMES[::-1]
+        with patch.object(pickle, "load", side_effect=AssertionError("must not unpickle")), \
+                patch.object(pickle, "loads", side_effect=AssertionError("must not unpickle")):
+            self.assertEqual(u._legacy_robot_joint_names(BytesIO(historical_member(names))), names)
+
+    def test_fallback_reads_only_the_exact_npz_member(self):
+        data = BytesIO()
+        with ZipFile(data, "w") as archive:
+            archive.writestr("robot_joint_names.npy", historical_member())
+            archive.writestr("other.npy", b"not an NPY file")
+        with ZipFile(data) as archive:
+            npz = MagicMock(zip=archive)
+            npz.__getitem__.side_effect = ValueError("object arrays disabled")
+            self.assertEqual(u._raw_robot_joint_names(npz), NAMES)
+            npz.__getitem__.assert_called_once_with("robot_joint_names")
+
+    def test_malformed_and_unknown_encodings(self):
+        valid = historical_member()
+        first_name = NAMES[0].encode()
+        slot = b"X" + struct.pack("<I", len(first_name)) + first_name
+        for label, member in {
+            "foreign reduction": valid.replace(slot, b"cbuiltins\nstr\n)R", 1),
+            "unknown opcode": valid.replace(slot, b"\xff", 1),
+            "invalid utf8": valid.replace(first_name, b"\xff" + first_name[1:], 1),
+            "unknown protocol": valid.replace(b"\x80\x03", b"\x80\x04", 1),
+            "unknown header version": valid[:6] + b"\x02" + valid[7:],
+            "wrong descriptor": valid.replace(b"'|O'", b"'|i'", 1),
+            "wrong header shape": historical_member(shape=(1, 29)),
+            "wrong payload shape": valid.replace(b"K\x01K\x1d", b"K\x01K\x1c", 1),
+            "wrong list length": historical_member(NAMES[:-1]),
+            "truncated": valid[:-1],
+            "trailing bytes": valid + b".",
+            "oversize": valid + bytes(4096),
+        }.items():
+            with self.subTest(label=label), self.assertRaisesRegex(ValueError, "unsupported legacy"):
+                u._legacy_robot_joint_names(BytesIO(member))
+
+
+class SourceGrouping(unittest.TestCase):
     def test_aliases_reserve_subject_across_packs(self):
         self.assertEqual(u.source_aliases("running_v2__019_jog_arc__lafan1_walk3_subject2_7128-7314"), {"lafan1:subject2"})
         self.assertEqual(u.source_aliases("LAFAN_slow_walk1_s2_weichai_f1_29"), {"lafan1:subject2"})
@@ -50,6 +118,49 @@ class UnifiedData(unittest.TestCase):
         self.assertEqual([r["split"] for r in rows], ["reserved"] * 3 + ["quarantine"] * 2)
         self.assertEqual(len({r["source_group"] for r in rows[:3]}), 1)
         self.assertEqual(rows[2]["reserved_by"], ["lafan1:subject2"])
+
+
+class UnifiedData(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        global np
+        try:
+            import numpy as np
+        except ModuleNotFoundError as exc:
+            if exc.name != "numpy":
+                raise
+            raise unittest.SkipTest("NumPy is unavailable") from exc
+
+    def test_np_savez_object_names(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "raw.npz"
+            names = NAMES[::-1]
+            raw_clip(path, names=np.array(names, dtype=object))
+            with ZipFile(path) as archive:
+                member = archive.read("robot_joint_names.npy")
+            end = 10 + int.from_bytes(member[8:10], "little")
+            with patch.object(pickle, "load", side_effect=AssertionError("must not unpickle")), \
+                    patch.object(pickle, "loads", side_effect=AssertionError("must not unpickle")):
+                if member[end:end + 2] != b"\x80\x03":
+                    with self.assertRaisesRegex(ValueError, "unsupported legacy"):
+                        u.decode_motion(path)
+                    replace_name_member(path, historical_member(names))
+                _, _, joints, decoded_names, fps = u.decode_motion(path)
+            self.assertEqual(decoded_names, names)
+            self.assertEqual(joints.shape, (160, 29))
+            self.assertEqual(fps, 60)
+
+    def test_decode_rejects_foreign_reduction_and_non_f1_names(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "raw.npz"
+            raw_clip(path)
+            foreign = historical_member().replace(b"cnumpy\nndarray\n", b"cbuiltins\nstr\n", 1)
+            replace_name_member(path, foreign)
+            with self.assertRaisesRegex(ValueError, "unsupported legacy"):
+                u.decode_motion(path)
+            replace_name_member(path, historical_member(NAMES[:-1] + ["not_an_f1_joint"]))
+            with self.assertRaisesRegex(ValueError, "invalid motion dimensions, F1 joint names"):
+                u.decode_motion(path)
 
     def test_first_whole_then_nonoverlap(self):
         def evaluate(a, b):
@@ -77,6 +188,7 @@ class UnifiedData(unittest.TestCase):
             r2 = "F1_high/slowly_walk_v0/npz/rehazenter__2014005_C1_01.npz"
             r3 = "F1_high/run_plus_v0.2/npz/running_v2__022_lafan1_run1_subject2_1-120.npz"
             raw_clip(root / r1)
+            replace_name_member(root / r1, historical_member())
             high_clip(root / r2)
             raw_clip(root / r3)
             (root / r2).parents[1].joinpath("index.csv").write_text("npz,source\nnpz/rehazenter__2014005_C1_01.npz,Rehazenter\n")
@@ -96,6 +208,7 @@ class UnifiedData(unittest.TestCase):
             self.assertEqual(rows[r3]["category"], "run")
             self.assertEqual(u.decode_motion(root / r1)[4], 60)
             self.assertEqual(u.decode_motion(root / r2)[4], 50)
+            self.assertEqual(u.decode_motion(root / r3)[4], 60)
             self.assertFalse((out / "train").exists())
             with self.assertRaisesRegex(ValueError, "output must"):
                 u.validate_output(root, out)

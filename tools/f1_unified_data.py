@@ -17,11 +17,13 @@ m16 is the separate post-training target. Neither is a generalization result.
 from __future__ import annotations
 
 import argparse
+import ast
 from collections import Counter, defaultdict
 import csv
 import hashlib
 import json
 from pathlib import Path
+import pickletools
 import re
 import shutil
 import subprocess
@@ -260,6 +262,127 @@ def category(row):
     return "exclude"
 
 
+def _legacy_robot_joint_names(member):
+    """Recognize only the historical NPY 1.0 / NumPy protocol-3 object vector.
+
+    The reconstruction opcodes are matched as data, never interpreted. Only
+    the BINUNICODE arguments in the 29 list slots are returned to the caller.
+    """
+    limit = 4096  # The complete historical member is well below this size.
+    data = member.read(limit + 1)
+    error = "unsupported legacy robot_joint_names encoding"
+    if len(data) > limit or data[:8] != b"\x93NUMPY\x01\x00" or len(data) < 10:
+        raise ValueError(error)
+    end = 10 + int.from_bytes(data[8:10], "little")
+    if end >= len(data) or data[end - 1:end] != b"\n":
+        raise ValueError(error)
+    try:
+        header = ast.literal_eval(data[10:end].decode("ascii"))
+    except (ValueError, TypeError, SyntaxError, RecursionError) as exc:
+        raise ValueError(error) from exc
+    if (not isinstance(header, dict) or set(header) != {"descr", "fortran_order", "shape"}
+            or header["descr"] != "|O" or header["fortran_order"] is not False
+            or not isinstance(header["shape"], tuple) or header["shape"] != (29,)
+            or type(header["shape"][0]) is not int):
+        raise ValueError(error)
+
+    ops = pickletools.genops(data[end:])
+    memo_index = 0
+
+    def take(code):
+        op, arg, pos = next(ops)
+        if op.name != code:
+            raise ValueError(error)
+        return arg, pos
+
+    def expect(code, arg=None):
+        if take(code)[0] != arg:
+            raise ValueError(error)
+
+    def memo():
+        nonlocal memo_index
+        expect("BINPUT", memo_index)
+        memo_index += 1
+
+    try:
+        # _reconstruct(ndarray, (0,), b'b'), followed by the ndarray state.
+        expect("PROTO", 3)
+        for code, arg in (("GLOBAL", "numpy.core.multiarray _reconstruct"),
+                          ("GLOBAL", "numpy ndarray")):
+            expect(code, arg)
+            memo()
+        expect("BININT1", 0)
+        expect("TUPLE1")
+        memo()
+        expect("SHORT_BINBYTES", b"b")
+        memo()
+        expect("TUPLE3")
+        memo()
+        expect("REDUCE")
+        memo()
+        expect("MARK")
+        expect("BININT1", 1)
+        expect("BININT1", 29)
+        expect("TUPLE1")
+        memo()
+
+        # dtype('O8', False, True) and its exact object dtype state.
+        expect("GLOBAL", "numpy dtype")
+        memo()
+        expect("BINUNICODE", "O8")
+        memo()
+        expect("NEWFALSE")
+        expect("NEWTRUE")
+        expect("TUPLE3")
+        memo()
+        expect("REDUCE")
+        memo()
+        expect("MARK")
+        expect("BININT1", 3)
+        expect("BINUNICODE", "|")
+        memo()
+        for code, arg in (("NONE", None), ("NONE", None), ("NONE", None),
+                          ("BININT", -1), ("BININT", -1), ("BININT1", 63), ("TUPLE", None)):
+            expect(code, arg)
+        memo()
+        expect("BUILD")
+        expect("NEWFALSE")
+
+        expect("EMPTY_LIST")
+        memo()
+        expect("MARK")
+        names = []
+        for _ in range(29):
+            names.append(take("BINUNICODE")[0])
+            memo()
+        expect("APPENDS")
+        expect("TUPLE")
+        memo()
+        expect("BUILD")
+        _, stop = take("STOP")
+    except (ValueError, StopIteration, OverflowError) as exc:
+        raise ValueError(error) from exc
+    if end + stop + 1 != len(data):
+        raise ValueError(error)
+    return names
+
+
+def _raw_robot_joint_names(archive):
+    key = "robot_joint_names"
+    try:
+        names = archive[key]  # The archive was opened with allow_pickle=False.
+    except ValueError:
+        member = key + ".npy"
+        members = archive.zip.namelist()
+        if key in members or members.count(member) != 1:
+            raise ValueError("ambiguous or missing robot_joint_names.npy") from None
+        with archive.zip.open(member) as stream:
+            return _legacy_robot_joint_names(stream)
+    if getattr(names, "shape", None) != (29,) or names.dtype.kind not in "US":
+        raise ValueError("invalid F1 robot_joint_names string vector")
+    return names.astype(str).tolist()
+
+
 def decode_motion(path):
     """Return native p, wxyz quaternion, q in named order, and fps. No pickle."""
     import numpy as np
@@ -271,7 +394,7 @@ def decode_motion(path):
             qpos = np.asarray(d["qpos"], dtype=float)
             if qpos.ndim != 2 or qpos.shape[1] != 36:
                 raise ValueError("expected UMR qpos [T,36]")
-            names = d["robot_joint_names"].astype(str).tolist()
+            names = _raw_robot_joint_names(d)
             p, quat, j = qpos[:, :3], qpos[:, 3:7], qpos[:, 7:]
         elif "root_pos_w" in d.files and "root_quat_w" in d.files:
             # F1_high mjlab tracking format (base_link, wxyz).
