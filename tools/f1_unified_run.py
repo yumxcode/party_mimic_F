@@ -149,6 +149,11 @@ def replay(d, deploy, rows, subs, report, *, train=None, legacy=None, tilt_deg=(
         report["stage"] = "inference"
         a = P.action(deploy(history, g), "ONNX action")
         row["actions"] = a
+        row["target_q"] = target = q0 + scale * a
+        for name, pose in (("reference", q[f]), ("target", target)):
+            candidate = data.qpos.copy()
+            candidate[qa] = pose
+            row[name + "_ankle_value"], row[name + "_ankle_margin"] = sample_margin(candidate)
         if train is not None:
             row["train_actions"] = P.action(train(history, g), "checkpoint action")
         if legacy is not None:
@@ -157,7 +162,7 @@ def replay(d, deploy, rows, subs, report, *, train=None, legacy=None, tilt_deg=(
         if f + 1 == len(q):
             break  # final action is evaluated, never applied
         report["stage"] = "physics"
-        data.ctrl[ca] = q0 + scale * a
+        data.ctrl[ca] = target
         for i in range(1, S.SUBSTEPS + 1):
             mj.mj_step(model, data)
             check_state(f * S.SUBSTEPS + i)
@@ -186,13 +191,18 @@ def outputs(path, rows, subs, report):
     local = ((x["body_pos"] - x["root_pos"][:, None]) @ S.ref.yaw_mat(R)
              - (x["ref_p"] - x["ref_root_pos"][:, None]) @ S.ref.yaw_mat(Rr))
     sub = x["sub_ankle_margin"]
+    ankle_control = {}
+    for kind, arr in (("measured", x["ankle_margin"]), ("reference", x["reference_ankle_margin"]),
+                      ("raw_pd_target", x["target_ankle_margin"][:-1])):
+        ankle_control[kind] = dict(frames=len(arr), min_margin_rad=float(arr.min()) if arr.size else None,
+                                  violating_frames=int((arr < 0).any(axis=1).sum()))
     report.update(joint_err_rad=float(abs(x["q"] - x["ref_q"]).mean()),
                   body_err_m=float(np.linalg.norm(world, axis=-1).mean()),
                   body_err_local_m=float(np.linalg.norm(local, axis=-1).mean()),
                   root_err_m=float(np.linalg.norm(x["root_pos"] - x["ref_root_pos"], axis=-1).mean()),
                   min_base_z=float(x["root_pos"][:, 2].min()), max_tilt_rad=float(x["tilt"].max()),
                   complete=n == report["frames_total"] and len(sub) == (n - 1) * S.SUBSTEPS,
-                  ankle=dict(tendons=TENDONS, substeps=len(sub), min_margin_rad=float(sub.min()) if sub.size else None,
+                  ankle=dict(tendons=TENDONS, control=ankle_control, substeps=len(sub), min_margin_rad=float(sub.min()) if sub.size else None,
                              min_margin_by_tendon_rad=sub.min(axis=0).tolist() if sub.size else None,
                              violating_substeps=int((sub < 0).any(axis=1).sum()),
                              initial_min_margin_rad=float(x["ankle_margin"][0].min())))

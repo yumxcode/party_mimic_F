@@ -91,7 +91,17 @@ def main():
         raise RuntimeError(f"geometry scorer failed: {proc.stdout}")
     geom = json.loads(geom_path.read_text())
     result = score(x.skill, x.held_out, json.loads(x.sim.read_text()), geom, gait_metrics(x.motion), gait_metrics(x.reference))
-    x.out.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    # The legacy advisory drift-rate can be NaN on exactly five stance frames;
+    # preserve as unavailable without changing any scored metric or gate.
+    def safe(v):
+        if isinstance(v, float) and not math.isfinite(v):
+            return None
+        if isinstance(v, dict):
+            return {k: safe(item) for k, item in v.items()}
+        if isinstance(v, (list, tuple)):
+            return [safe(item) for item in v]
+        return v
+    x.out.write_text(json.dumps(safe(result), indent=2, allow_nan=False) + "\n")
     print(json.dumps({"file": str(x.out), "gates": result["gates"]}))
     return 0 if result["pose_gates_pass"] else 1
 

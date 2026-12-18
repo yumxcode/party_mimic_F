@@ -73,8 +73,12 @@ def main():
             if score.is_file():
                 r = json.loads(score.read_text())
                 row.update(gates=r["gates"], sim=r["sim"])
-                # The runner exit also enforces parity and hard ankle bound; never pass on gait only.
-                row["pass"] = row["sim_exit"] == 0 and row["gates_exit"] == 0 and r["pose_gates_pass"] is True
+                ankle, parity = r["sim"].get("ankle") or {}, r["sim"].get("parity") or {}
+                row["diamond_pass"] = (ankle.get("violating_substeps") == 0
+                                       and isinstance(ankle.get("initial_min_margin_rad"), (int, float))
+                                       and ankle["initial_min_margin_rad"] >= 0)
+                row["pass"] = (row["sim_exit"] == 0 and row["gates_exit"] == 0 and r["pose_gates_pass"] is True
+                               and row["diamond_pass"] and parity.get("passed") is True)
         else:
             row["error"] = "missing reference"
         summary.append(row)

@@ -12,6 +12,23 @@ manifest=$(realpath "$5"); seed=$6; iterations=$7; envs=$8; ckpt_every=$9
 mkdir "$output"; output=$(realpath "$output")
 cp "$manifest" "$output/data-manifest.json"
 (cd "$motions"; sha256sum -- ./*.npz) > "$output/motion-sha256.txt"
+if [[ ${F1_UNIFIED_SMOKE_ONLY:-0} != 1 ]]; then
+  "$python" - "$output" "$seed" <<'PY'
+import collections, json, pathlib, sys
+p = pathlib.Path(sys.argv[1]); m = json.loads((p/'data-manifest.json').read_text())
+expected = {r['staged_filename']: r['sha256'] for r in m['train']}
+actual = {line.split()[1].removeprefix('./'): line.split()[0] for line in (p/'motion-sha256.txt').read_text().splitlines()}
+frames = collections.Counter()
+for row in m['train']:
+    frames[row['category']] += row['frames']
+assert m['umr_sha'] == '96221e13b3c792d0f717992dd221d4821ff56639'
+assert actual == expected and len(expected) == len(m['train']), 'staged file inventory mismatch'
+assert frames == m['frames_by_mode'] and set(frames) == {'walk', 'run', 'charleston'} and frames['charleston'] == 1016
+PY
+else
+  [[ "$iterations" -le 20 ]]
+  printf '%s\n' 'OLD LIBRARY ENVIRONMENT SMOKE ONLY' > "$output/SMOKE_ONLY"
+fi
 (cd "$stack"; sha256sum assets/f1/f1_party.xml; sha256sum pm/src/partymimic/*.py pm/src/partymimic/f1/*.py) > "$output/source-sha256.txt"
 # Do not inherit unrelated experiments' PM_* overrides or hooks from the launcher.
 while IFS='=' read -r key _; do [[ "$key" != PM_* ]] || unset "$key"; done < <(env)
