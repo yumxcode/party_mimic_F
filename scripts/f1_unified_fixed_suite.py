@@ -1,7 +1,11 @@
 """Run frozen fixed-reference regressions and current data representatives, on CPU.
 
 Use the D2 Python environment and PYTHONPATH=D2/pm/src; --onnx must be the same
-single external-goal tracker graph for every row.
+single external-goal tracker graph for every row. Before replay, preflight.json
+records the original inputs and their frame-zero hard-ankle status; it does not
+filter rows or affect summary.json. Use --preflight-only for the input report
+with NumPy but no policy or simulator (exit 1 if any input is missing, invalid, or
+outside the frame-zero limits, or the suite is incomplete).
 """
 from __future__ import annotations
 
@@ -11,8 +15,12 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
+from collections import Counter
+from zipfile import BadZipFile
 
 REPO = Path(__file__).resolve().parents[1]
+SUITE_ROWS = 26
 
 
 def official(root):
@@ -46,17 +54,71 @@ def representatives(root):
             raise ValueError(f"only {len(groups)} distinct training groups for {mode}")
 
 
-def main():
+def input_preflight(suite):
+    # Match the replay loader and the hard tendons in its pinned XML, not the
+    # tighter reference-preparation diamond or the optional PD target projection.
+    if __package__ in (None, "") and str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    from tools import f1_unified_stack as stack
+
+    if stack.sha256(stack.XML) != stack.XML_SHA:
+        raise ValueError("D2 hard-ankle XML digest mismatch")
+    names, *_ = stack.tables()
+    tendons = {}
+    for fixed in ET.parse(stack.XML).findall("./tendon/fixed"):
+        tendons[fixed.attrib["name"]] = (
+            [names.index(j.attrib["joint"]) for j in fixed.findall("joint")],
+            [float(j.attrib["coef"]) for j in fixed.findall("joint")],
+            *map(float, fixed.attrib["range"].split()),
+        )
+
+    rows = []
+    for name, skill, held, ref in suite:
+        row = {"id": name, "mode": skill, "held_out": held, "reference": str(ref),
+               "reference_sha256": None, "frame0": None}
+        rows.append(row)
+        try:
+            if not ref.is_file():
+                row.update(classification="missing_reference", error="missing reference")
+                continue
+            row["reference_sha256"] = stack.sha256(ref)
+            reference, _ = stack.load_reference(ref)
+        except (OSError, ValueError, TypeError, KeyError, IndexError, EOFError, BadZipFile, RuntimeError,
+                FloatingPointError) as exc:
+            row.update(classification="invalid_reference", error=f"{type(exc).__name__}: {exc}")
+            continue
+        # MuJoCo stores qpos as doubles; replay assigns the loader's float32 pose.
+        q = reference["q"][0].astype(float)
+        values = {t: float((q[idx] * coef).sum()) for t, (idx, coef, _, _) in tendons.items()}
+        margins = {t: min(values[t] - lo, hi - values[t]) for t, (_, _, lo, hi) in tendons.items()}
+        minimum = min(margins.values())
+        row["frame0"] = dict(value_by_tendon_rad=values, margin_by_tendon_rad=margins, min_margin_rad=minimum)
+        row["classification"] = "initial_hard_limit_conflict" if minimum < 0 else "initial_hard_limit_clear"
+    return dict(expected_rows=SUITE_ROWS, classification_counts=dict(Counter(r["classification"] for r in rows)),
+                rows=rows)
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    for p in ("onnx", "ckpt", "prepared", "out"):
-        parser.add_argument("--" + p, type=Path, required=True)
+    for p in ("prepared", "out", "onnx", "ckpt"):
+        parser.add_argument("--" + p, type=Path, required=p in ("prepared", "out"))
+    parser.add_argument("--preflight-only", action="store_true", help="report input diagnostics without running replay or gates")
     parser.add_argument("--project-ankle-target", action="store_true", help="use matching experimental train-time projection")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if not args.preflight_only and (args.onnx is None or args.ckpt is None):
+        parser.error("--onnx and --ckpt are required unless using --preflight-only")
     args.out.mkdir(parents=True, exist_ok=False)
+    suite = [*official(args.prepared), *representatives(args.prepared)]
+    preflight = input_preflight(suite)
+    (args.out / "preflight.json").write_text(json.dumps(preflight, indent=2, allow_nan=False) + "\n")
+    if args.preflight_only:
+        clear_rows = preflight["classification_counts"].get("initial_hard_limit_clear", 0)
+        return 0 if clear_rows == len(suite) == SUITE_ROWS else 1
+
     env = dict(os.environ, CUDA_VISIBLE_DEVICES="", MUJOCO_GL="disable", OMP_NUM_THREADS="1")
     env.pop("PYOPENGL_PLATFORM", None)
     summary = []
-    for name, skill, held, ref in [*official(args.prepared), *representatives(args.prepared)]:
+    for name, skill, held, ref in suite:
         here = args.out / name
         here.mkdir()
         row = {"id": name, "mode": skill, "held_out": held, "reference": str(ref), "pass": False}
@@ -87,9 +149,9 @@ def main():
         summary.append(row)
         print(name, "PASS" if row["pass"] else "FAIL", flush=True)
         (args.out / "summary.json").write_text(json.dumps({"complete_rows": len(summary), "rows": summary,
-                                                           "pass": len(summary) == 26 and all(r["pass"] for r in summary)},
+                                                           "pass": len(summary) == SUITE_ROWS and all(r["pass"] for r in summary)},
                                                           indent=2, allow_nan=False) + "\n")
-    return 0 if len(summary) == 26 and all(r["pass"] for r in summary) else 1
+    return 0 if len(summary) == SUITE_ROWS and all(r["pass"] for r in summary) else 1
 
 
 if __name__ == "__main__":
