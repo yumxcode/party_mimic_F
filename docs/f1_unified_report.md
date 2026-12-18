@@ -68,3 +68,7 @@ H20（`job-365076fe9fa240f6`）在相同 104 窗口、seed 0、D2 参数下从�
 ### 固定套件输入预检（独立于模型）
 
 `scripts/f1_unified_fixed_suite.py --prepared data_projected --out frozen_preflight --preflight-only` 在 ucloud 返回 1，产出 `frozen_preflight/preflight.json`；归档 `f1_unified_evidence/frozen-preflight.json`。26 条完整清单中 23 条首帧硬界内、3 条冲突，检查不加载策略，不改原回归结果。复算无冲突子集，全部 12 套候选仍仅 1–3/23 通过，说明不仅是三条输入冲突。原26条通过率仍按原样报告，不能用子集替代。下一次正式冻结新参考/初态前需明确用户选择；原完整 ref6 和验收阈值无条件保留。
+
+### 局部推蹬可达性补查（未解决跟踪门）
+
+在首帧无冲突的原训练 `seen_run_4` 上，以 12k 实际回放状态及冻结 PD 目标为起点，针对参考帧60、139、194的三个离地事件做独立 CPU MuJoCo 短窗 shooting；不修改参考、不施加根部辅助力，原 XML、力矩及关节约束保持。`job-8ed31561c929462a` 每窗512次，先前仅1个离地前控制周期；`job-114dc6930d0844b7` 每窗1024次，离地前8周期、总窗30控制周期，腿部目标修正限幅 ±0.35 rad。两组共4608次局部回放，存在部分任意时刻几何腾空，但没有一次完整匹配参考离地窗口且满足承载→离地判定；增加提前量未解除失配。零修正回放与冻结轨迹数值对齐。该搜索只使用分块局部控制，不证明任意轨迹控制不可行，也不是闭环策略通过或训练。原始结果 `takeoff_windows/`、`takeoff_pre8/`；摘要 `f1_unified_evidence/takeoff-diagnostic-summary.json`，复现 `tools/f1_d2_takeoff_shoot.py`。这也支持先做整周期接触一致的轨迹优化，而非反复增加腾空奖励；没有改变或移除任何原固定门。

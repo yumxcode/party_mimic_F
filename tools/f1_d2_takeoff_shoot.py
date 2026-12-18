@@ -200,21 +200,21 @@ class Plant:
                     source_ground_contacts=contacts, source_normal_load_n=loads).items()}
 
 
-def costs(y, plant, refq, refv, sole, event_len, bound):
+def costs(y, plant, refq, refv, sole, event_len, bound, pre=1):
     q = y["qpos"][S.SUBSTEPS::S.SUBSTEPS]
     jerr = q[:, plant.qa] - refq[1:, plant.qa]
     perr = q[:, :3] - refq[1:, :3]
     dot = np.abs((q[:, 3:7] * refq[1:, 3:7]).sum(axis=1))
     dot /= np.linalg.norm(q[:, 3:7], axis=1) * np.linalg.norm(refq[1:, 3:7], axis=1)
     angle = 2*np.arccos(np.clip(dot, 0, 1))
-    z = y["sole_m"][S.SUBSTEPS::S.SUBSTEPS].min(axis=1)[:event_len]
-    vz = y["qvel"][S.SUBSTEPS, 2]
+    z = y["sole_m"][pre*S.SUBSTEPS::S.SUBSTEPS].min(axis=1)[:event_len]
+    vz = y["qvel"][pre*S.SUBSTEPS, 2]
     # Match the unchanged clearance profile on the reference flight interval,
     # not just loss of normal force or raising one foot.
     mean = lambda a: float(np.mean(np.square(a)))
     limit = min(y["ankle_margin_rad"][1:].min(), y["joint_margin_rad"][1:].min())
     raw = dict(joint=mean(jerr), root_xyz=mean(perr), root_angle=mean(angle),
-               clearance=mean(z-sole[1:event_len+1].min(axis=1)), takeoff_vz=float((vz-refv[1, 2])**2),
+               clearance=mean(z-sole[pre:pre+event_len].min(axis=1)), takeoff_vz=float((vz-refv[pre, 2])**2),
                limit=float(min(0., limit)**2), correction=mean(y["delta_rad"] / bound))
     parts = {k: WEIGHTS[k]*v/SCALES.get(k, 1.)**2 for k, v in raw.items()}
     return dict(total=sum(parts.values()), tracking=sum(parts[k] for k in ("joint", "root_xyz", "root_angle")),
@@ -222,12 +222,12 @@ def costs(y, plant, refq, refv, sole, event_len, bound):
                 root_orientation_rmse_rad=raw["root_angle"]**.5, takeoff_root_vz_mps=float(vz))
 
 
-def summarize(y, plant, start, event_len):
+def summarize(y, plant, start, event_len, pre=1):
     s = S.SUBSTEPS
     air = y["sole_m"].min(axis=1) > GEOM_Z
     sub = spans(air, 1)
     frame = spans(air[::s], 2)
-    target = slice(s, (event_len+1)*s, s)
+    target = slice(pre*s, (event_len+pre)*s, s)
     effort = two_sided(y["source_actuator_force"], plant.force_range)
     margin = y["ankle_margin_rad"]
     rotations = S.ref.quat_to_mat(y["qpos"][:, 3:7])
@@ -236,7 +236,7 @@ def summarize(y, plant, start, event_len):
                 flight_left_censored=bool(air[0]), flight_right_censored=bool(air[-1]),
                 longest_sampled_flight_ms=max(((b-a)*1000*S.DT/s for a, b in sub), default=0.),
                 reference_event_geometry_overlap_frames=int(air[target].sum()),
-                aligned_stance_to_flight=aligned_takeoff(y, event_len),
+                aligned_stance_to_flight=aligned_takeoff(y, event_len, pre),
                 reference_event_min_clearance_margin_m=float(y["sole_m"][target].min()-GEOM_Z),
                 reference_event_peak_both_feet_clearance_m=float(y["sole_m"][target].min(axis=1).max()),
                 initial_both_feet_clearance_m=float(y["sole_m"][0].min()),
@@ -254,36 +254,36 @@ def summarize(y, plant, start, event_len):
                 peak_abs_joint_torque_nm=abs(y["source_joint_torque_nm"]).max(axis=0).tolist())
 
 
-def aligned_takeoff(y, event_len):
+def aligned_takeoff(y, event_len, pre=1):
     # Evidence, not a gate: starting below the geometry threshold with a loaded
     # floor contact, then continuously above it over the reference flight sample
     # interval. Contacts/forces are only available on source samples.
     s = S.SUBSTEPS
-    first, last = s, event_len*s
+    first, last = pre*s, (pre+event_len-1)*s
     air = y["sole_m"].min(axis=1) > GEOM_Z
     return bool(not air[0] and np.any(y["source_normal_load_n"][:first].sum(axis=1) > 5.)
                 and air[first:last+1].all()
                 and not y["source_ground_contacts"][first:last+1].any())
 
 
-def shoot(x, ref, horizon, pin, budget, bound, seed):
+def shoot(x, ref, horizon, pin, budget, bound, seed, pre=1):
     plant = Plant()
     refq, sole = plant.reference(ref)
     air = sole.min(axis=1) > GEOM_Z
     events = [(a, b) for a, b in spans(air, 2) if a and b < len(air)]
-    eligible = [(a, b) for a, b in events if a+horizon <= len(air) and b < a+horizon]
+    eligible = [(a, b) for a, b in events if a>=pre and a-pre+horizon < len(air) and b <= a-pre+horizon]
     choices = [(a, b) for a, b in eligible if pin is None or pin == a]
     if not choices:
         raise ValueError(f"no requested complete reference flight fitting horizon; eligible starts: "
                          f"{[a for a, _ in eligible]}")
     a, b = choices[0]
-    start, end, event_len = a-1, a-1+horizon, b-a
+    start, end, event_len = a-pre, a-pre+horizon, b-a
     win = slice(start, end+1)
     state, prefix = plant.recover(x, start)
     frozen = x["target"][start:end]
-    args = plant, refq[win], ref["root_v"][win], sole[win], event_len, bound
+    args = plant, refq[win], ref["root_v"][win], sole[win], event_len, bound, pre
     # Block 0 applies the last pre-flight action. Blocks 1–2 cover the remaining ticks.
-    blocks = np.r_[0, 1+np.floor(2*np.arange(horizon-1)/(horizon-1)).astype(int)]
+    blocks = np.r_[np.zeros(pre, dtype=int), 1+np.floor(2*np.arange(horizon-pre)/(horizon-pre)).astype(int)]
     best_params = np.zeros((3, len(plant.delta_idx)))
     baseline = plant.roll(state, frozen, best_params[blocks])
     sample = slice(None, None, S.SUBSTEPS)
@@ -296,8 +296,8 @@ def shoot(x, ref, horizon, pin, budget, bound, seed):
     def trial_row(trial, y, c, improved):
         air = y["sole_m"][sample].min(axis=1) > GEOM_Z
         return dict(trial=trial, total=c["total"], tracking=c["tracking"], improved=improved,
-                    has_geometry_flight=bool(spans(air, 2)), reference_overlap_frames=int(air[1:event_len+1].sum()),
-                    aligned_stance_to_flight=aligned_takeoff(y, event_len),
+                    has_geometry_flight=bool(spans(air, 2)), reference_overlap_frames=int(air[pre:pre+event_len].sum()),
+                    aligned_stance_to_flight=aligned_takeoff(y, event_len, pre),
                     minimum_measured_margin_rad=float(min(y["ankle_margin_rad"].min(), y["joint_margin_rad"].min())))
 
     trial_log = [trial_row(0, baseline, base_cost, True)]
@@ -323,7 +323,7 @@ def shoot(x, ref, horizon, pin, budget, bound, seed):
             best_aligned = (trial, y, c)
 
     def audit(y, c):
-        return dict(cost=c, physical=summarize(y, plant, start, event_len),
+        return dict(cost=c, physical=summarize(y, plant, start, event_len, pre),
                     series={k: v.tolist() for k, v in y.items()})
 
     return dict(kind="D2_takeoff_shooting_diagnostic_only", no_root_assist=True,
@@ -361,18 +361,19 @@ def main(argv=None):
     for k in ("trace", "sim", "reference", "out"):
         p.add_argument("--"+k, required=True, type=Path)
     p.add_argument("--flight-start", type=int, help="first native 50 Hz frame of the pinned reference flight")
-    p.add_argument("--horizon", type=int, choices=range(10, 21), default=16)
+    p.add_argument("--horizon", type=int, choices=range(10, 31), default=16)
+    p.add_argument("--preflight-actions", type=int, default=1)
     p.add_argument("--budget", type=int, default=192, help="rollouts including baseline, 1–1024")
     p.add_argument("--bound-rad", type=float, default=.15, help="max absolute correction, (0, 0.35] rad")
     p.add_argument("--seed", type=int, default=0)
     a = p.parse_args(argv)
-    if not (1 <= a.budget <= 1024 and 0 < a.bound_rad <= .35 and a.seed >= 0):
+    if not (1 <= a.budget <= 1024 and 0 < a.bound_rad <= .35 and a.seed >= 0 and 0<a.preflight_actions<a.horizon):
         p.error("invalid budget, correction bound or seed")
     if a.out.exists() or a.out.resolve() in {a.trace.resolve(), a.sim.resolve(), a.reference.resolve()}:
         p.error("choose a new output path")
     try:
         x, ref, hashes = load(a.trace, a.sim, a.reference)
-        result = shoot(x, ref, a.horizon, a.flight_start, a.budget, a.bound_rad, a.seed)
+        result = shoot(x, ref, a.horizon, a.flight_start, a.budget, a.bound_rad, a.seed, a.preflight_actions)
         result.update(sha256=hashes, environment=dict(mujoco=mj.__version__, numpy=np.__version__,
                                                     python=platform.python_version(), platform=platform.platform()))
         a.out.parent.mkdir(parents=True, exist_ok=True)
