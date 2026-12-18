@@ -37,6 +37,8 @@ def parse_args(argv=None):
     p.add_argument("--no-randomize", action="store_true", help="nominal debugging: no DR, sensing or reset noise")
     p.add_argument("--compile-mdp", action="store_true", help="optionally compile fixed-batch tensor functions on CUDA")
     p.add_argument("--geometry-objective", action="store_true", help="experimental phase/sole/ankle reward on actual transitions")
+    p.add_argument("--reference-contact-phase", action="store_true",
+                   help="add a zero-initialized goal-only contact-phase residual to a frozen H10 parent")
     args = p.parse_args(argv)
     if args.out.resolve() == args.input_ckpt.resolve():
         p.error("--out must not overwrite --input-ckpt")
@@ -276,7 +278,7 @@ def main(argv=None):
     args = parse_args(argv)
     import torch
     import f1_unified_stack as abi
-    from f1_unified_export import new_actor, training_api
+    from f1_unified_export import PHASE_ARG, new_actor, training_api
 
     device = torch.device(("cuda:0" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device)
     if device.type not in ("cpu", "cuda") or (device.type == "cuda" and not torch.cuda.is_available()):
@@ -305,9 +307,16 @@ def main(argv=None):
     # Keep only the metadata after strict-loading the deployed (not pi_live) weights.
     source = {k: ck[k] for k in ("args", "iteration", "sim_steps") if k in ck}
     del ck
+    added_phase = args.reference_contact_phase and a.get(PHASE_ARG) is None
+    if added_phase:
+        from f1_unified_phase import PhaseActor, VERSION
+
+        actor = PhaseActor(actor).eval()
+        source["args"] = dict(a, **{PHASE_ARG: VERSION})
     if not args.iterations:
         save_actor(args.out, actor, source, 0, 0, 0.0)
-        print(f"Validated and copied H10 actor to {args.out}; no simulated steps", flush=True)
+        operation = "Validated and wrapped" if added_phase else "Validated and copied"
+        print(f"{operation} H10 actor to {args.out}; no simulated steps", flush=True)
         return
 
     from partymimic import rotations, terrain

@@ -11,6 +11,9 @@ from pathlib import Path
 import f1_unified_stack as S
 
 
+PHASE_ARG = "reference_contact_phase"
+
+
 def training_api():
     # Do not accidentally import the root or an installed PartyMimic fork.
     sys.path.insert(0, str(S.PM / "src"))
@@ -28,6 +31,12 @@ def new_actor(args):
             or args.get("goal_frames") != S.K or args.get("terrain", False)):
         raise ValueError("checkpoint must be D2 F1 joint / obs_err=none / K=10 / flat terrain")
     history = S.history_length(args.get("hist"))
+    phase = args.get(PHASE_ARG)
+    if phase is not None:
+        from f1_unified_phase import PhaseActor, VERSION
+
+        if phase != VERSION or history != S.H:
+            raise ValueError(f"unsupported reference contact phase {phase!r} for H={history}")
     mdp, networks = training_api()
 
     class RobotTables:
@@ -43,8 +52,9 @@ def new_actor(args):
         raise RuntimeError("D2 training observation ABI changed")
     networks.AMP_DTYPE = None
     widths = lambda key: tuple(map(int, args.get(key, "2048,1024,512,256").split(",")))
-    return networks.Policy(S.O, S.G, S.J, hist=history, enc_hidden=widths("enc_hidden"),
-                           dec_hidden=widths("dec_hidden"), **networks.policy_kwargs(args, RobotTables()))
+    parent = networks.Policy(S.O, S.G, S.J, hist=history, enc_hidden=widths("enc_hidden"),
+                             dec_hidden=widths("dec_hidden"), **networks.policy_kwargs(args, RobotTables()))
+    return parent if phase is None else PhaseActor(parent)
 
 
 def load_actor(path, *, expected_history=None):
@@ -78,7 +88,7 @@ def export(ckpt, out):
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         path = Path(tmp) / "tracker.onnx"
-        # Trace only deterministic Policy.forward; RunningNorm remains inside the graph.
+        # Trace only the deterministic actor; normalization and optional phase stay inside the graph.
         with torch.no_grad():
             torch.onnx.export(actor, (torch.zeros(1, history, S.O), torch.zeros(1, S.G)), str(path),
                               input_names=["obs_history", "goal"], output_names=["actions"],

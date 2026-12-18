@@ -18,6 +18,13 @@ class CliTest(unittest.TestCase):
     def test_defaults(self):
         args = ppo.parse_args(["--input-ckpt", "in.pt", "--motion-dir", "motions", "--out", "out.pt"])
         self.assertEqual(args.num_envs, 4096)
+        self.assertFalse(args.reference_contact_phase)
+
+    def test_contact_phase_is_opt_in(self):
+        args = ppo.parse_args(["--input-ckpt", "in.pt", "--motion-dir", "motions", "--out", "out.pt",
+                               "--iterations", "0", "--reference-contact-phase"])
+        self.assertTrue(args.reference_contact_phase)
+        self.assertFalse(args.geometry_objective)
 
 
 @unittest.skipIf(torch is None, "requires torch")
