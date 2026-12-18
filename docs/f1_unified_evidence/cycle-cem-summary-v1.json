@@ -1,0 +1,837 @@
+{
+  "rows": [
+    {
+      "window": {
+        "start": 149,
+        "end": 193,
+        "middle": 174,
+        "side": 1,
+        "flights": [
+          [
+            166,
+            174
+          ],
+          [
+            188,
+            193
+          ]
+        ]
+      },
+      "parity": {
+        "prefix_max_abs_qpos_qvel": [
+          0.0,
+          0.0
+        ],
+        "zero_delta_max_abs_qpos_qvel": [
+          0.0,
+          0.0
+        ],
+        "tolerance_qpos_qvel": [
+          1e-08,
+          1e-07
+        ]
+      },
+      "status": "improved_or_recovered",
+      "id": "legacy_F1_C14_run_turn_right__90_weichai_f1_29",
+      "sha256": {
+        "trace": "6c41e0e2c4c1fe5eb4434fa668425c4047d1c8c2d7922739caaf5a78603bcb52",
+        "sim": "6e88b41b4901a88ba33276b5dbfedc73f72f6e26769431eb05ed24c1bf486a55",
+        "reference": "fa63183046ba949ced5a9a0b36dbfa3025a173d12d9cf084eff32b4ca964caf0",
+        "actor": "9502a8d56e85dc01e5e5c5a20c7320a0c1e0440429f6f63a6308aa711f05b995",
+        "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+      },
+      "search": {
+        "seed": 0,
+        "rollouts_per_cycle": 257,
+        "population": 16,
+        "elite_count": 4,
+        "cubic_spline_coefficients": 7,
+        "correction_bound_rad": 0.35,
+        "correction_joints": [
+          "left_hip_pitch_joint",
+          "left_knee_pitch_joint",
+          "left_ankle_pitch_joint",
+          "left_ankle_roll_joint",
+          "right_hip_pitch_joint",
+          "right_knee_pitch_joint",
+          "right_ankle_pitch_joint",
+          "right_ankle_roll_joint"
+        ]
+      },
+      "trials": 257,
+      "baseline": {
+        "trial": 0,
+        "cost": {
+          "total": 55.586028323772155,
+          "tracking": 41.51466877054505,
+          "raw": {
+            "root_xyz": 0.41184042424131884,
+            "root_angle": 0.007917024457486214,
+            "joint": 0.010083191157425422,
+            "root_linear_v": 0.3982062202423553,
+            "root_angular_v": 0.2731000642104558,
+            "joint_v": 1.1450145965111245,
+            "slip": 0.4241221619877264,
+            "stance_load": 0.054658271140418414,
+            "flight_clearance": 0.00046605374341584415,
+            "flight_profile": 0.0027066441280104805,
+            "flight_load": 0.7854047817847036,
+            "landing_load": 0.0075,
+            "landing_gap": 0.00039769942431568155,
+            "correction": 0.0
+          },
+          "weighted": {
+            "root_xyz": 41.184042424131874,
+            "root_angle": 0.03231438554076006,
+            "joint": 0.16133105851880675,
+            "root_linear_v": 0.11946186607270659,
+            "root_angular_v": 0.006068890315787907,
+            "joint_v": 0.011450145965111245,
+            "slip": 6.785954591803622,
+            "stance_load": 0.16397481342125525,
+            "flight_clearance": 2.071349970737085,
+            "flight_profile": 3.0073823644560895,
+            "flight_load": 1.5708095635694073,
+            "landing_load": 0.03,
+            "landing_gap": 0.4418882492396462,
+            "correction": 0.0
+          },
+          "landing_peak_or_terminal_load_bw": [
+            2.632491000448622,
+            0.0,
+            2.5380324791503415
+          ],
+          "landing_min_or_terminal_gap_m": [
+            -0.007598301245469464,
+            0.034541254652184314,
+            -0.010705724871197695
+          ]
+        },
+        "physical": {
+          "ankle_min_rad": 0.010150745838364061,
+          "target_ankle_min_rad": -0.8125056961697836,
+          "joint_min_rad": 0.004923977056064954,
+          "flight_spans_relative_substeps": [],
+          "scheduled_flights": [
+            {
+              "start": 166,
+              "end_exclusive": 174,
+              "both_clear_substeps": 0,
+              "expected_substeps": 32,
+              "min_sole_m": -0.005335164689858394,
+              "active_contact_substeps": 19
+            },
+            {
+              "start": 188,
+              "end_exclusive": 193,
+              "both_clear_substeps": 0,
+              "expected_substeps": 20,
+              "min_sole_m": -0.009108775158063171,
+              "active_contact_substeps": 10
+            }
+          ]
+        }
+      },
+      "optimized": {
+        "trial": 246,
+        "cost": {
+          "total": 49.18046781441719,
+          "tracking": 37.232937963084986,
+          "raw": {
+            "root_xyz": 0.3685515322907422,
+            "root_angle": 0.022418618568370664,
+            "joint": 0.01073295490248493,
+            "root_linear_v": 0.31643030785532344,
+            "root_angular_v": 0.3410818995564557,
+            "joint_v": 1.2044199861313831,
+            "slip": 0.4079304728549733,
+            "stance_load": 0.04281460759114152,
+            "flight_clearance": 0.00038761800969036586,
+            "flight_profile": 0.002582868692827799,
+            "flight_load": 0.2078327707666704,
+            "landing_load": 0.015,
+            "landing_gap": 0.00019959797625891023,
+            "correction": 0.043131585846725336
+          },
+          "weighted": {
+            "root_xyz": 36.85515322907421,
+            "root_angle": 0.0915045655851864,
+            "joint": 0.17172727843975888,
+            "root_linear_v": 0.09492909235659704,
+            "root_angular_v": 0.007579597767921237,
+            "joint_v": 0.012044199861313831,
+            "slip": 6.526887565679573,
+            "stance_load": 0.12844382277342456,
+            "flight_clearance": 1.7227467097349594,
+            "flight_profile": 2.869854103141999,
+            "flight_load": 0.4156655415333408,
+            "landing_load": 0.06,
+            "landing_gap": 0.22177552917656693,
+            "correction": 0.002156579292336267
+          },
+          "landing_peak_or_terminal_load_bw": [
+            2.5598333217220346,
+            0.0,
+            0.0
+          ],
+          "landing_min_or_terminal_gap_m": [
+            -0.0076144323720895146,
+            0.014139878010534493,
+            0.01997142405097678
+          ]
+        },
+        "physical": {
+          "ankle_min_rad": 0.055131239798827836,
+          "target_ankle_min_rad": -0.9868987895084109,
+          "joint_min_rad": 0.006476167279809042,
+          "flight_spans_relative_substeps": [],
+          "scheduled_flights": [
+            {
+              "start": 166,
+              "end_exclusive": 174,
+              "both_clear_substeps": 0,
+              "expected_substeps": 32,
+              "min_sole_m": -0.005215532717160352,
+              "active_contact_substeps": 14
+            },
+            {
+              "start": 188,
+              "end_exclusive": 193,
+              "both_clear_substeps": 0,
+              "expected_substeps": 20,
+              "min_sole_m": -0.0007691961534429786,
+              "active_contact_substeps": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "window": {
+        "start": 104,
+        "end": 140,
+        "middle": 121,
+        "side": 1,
+        "flights": [
+          [
+            118,
+            121
+          ],
+          [
+            136,
+            140
+          ]
+        ]
+      },
+      "parity": {
+        "prefix_max_abs_qpos_qvel": [
+          0.0,
+          0.0
+        ],
+        "zero_delta_max_abs_qpos_qvel": [
+          0.0,
+          0.0
+        ],
+        "tolerance_qpos_qvel": [
+          1e-08,
+          1e-07
+        ]
+      },
+      "status": "improved_or_recovered",
+      "id": "legacy_M2_C13_run_turn_left_135_weichai_f1_29",
+      "sha256": {
+        "trace": "71733fec74179531e46e542d380ae6a2dcfaa726b1579d318018109d2acaa90f",
+        "sim": "b353ec7465c6f6ea786e335abfeb666500eba0dbc396433fad797480e63b02ae",
+        "reference": "f1058c4b98de957f7b4519086f323bd188d6cc0a1b5eb13b3b6ed15504118c5c",
+        "actor": "9502a8d56e85dc01e5e5c5a20c7320a0c1e0440429f6f63a6308aa711f05b995",
+        "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+      },
+      "search": {
+        "seed": 0,
+        "rollouts_per_cycle": 257,
+        "population": 16,
+        "elite_count": 4,
+        "cubic_spline_coefficients": 7,
+        "correction_bound_rad": 0.35,
+        "correction_joints": [
+          "left_hip_pitch_joint",
+          "left_knee_pitch_joint",
+          "left_ankle_pitch_joint",
+          "left_ankle_roll_joint",
+          "right_hip_pitch_joint",
+          "right_knee_pitch_joint",
+          "right_ankle_pitch_joint",
+          "right_ankle_roll_joint"
+        ]
+      },
+      "trials": 257,
+      "baseline": {
+        "trial": 0,
+        "cost": {
+          "total": 16.57330737117786,
+          "tracking": 3.689953511624587,
+          "raw": {
+            "root_xyz": 0.03507656189743583,
+            "root_angle": 0.0072797905757024,
+            "joint": 0.00520395695638567,
+            "root_linear_v": 0.15890166965895094,
+            "root_angular_v": 0.4636077021828964,
+            "joint_v": 1.1347685378072434,
+            "slip": 0.3767012487120508,
+            "stance_load": 0.05642783006561764,
+            "flight_clearance": 0.0004763143018299922,
+            "flight_profile": 0.0010078722589494204,
+            "flight_load": 0.9636808731617793,
+            "landing_load": 0.022500000000000003,
+            "landing_gap": 0.0012894103130066557,
+            "correction": 0.0
+          },
+          "weighted": {
+            "root_xyz": 3.5076561897435825,
+            "root_angle": 0.02971343092123429,
+            "joint": 0.08326331130217073,
+            "root_linear_v": 0.047670500897685285,
+            "root_angular_v": 0.010302393381842141,
+            "joint_v": 0.011347685378072434,
+            "slip": 6.027219979392813,
+            "stance_load": 0.16928349019685293,
+            "flight_clearance": 2.1169524525777432,
+            "flight_profile": 1.119858065499356,
+            "flight_load": 1.9273617463235586,
+            "landing_load": 0.09000000000000001,
+            "landing_gap": 1.4326781255629508,
+            "correction": 0.0
+          },
+          "landing_peak_or_terminal_load_bw": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "landing_min_or_terminal_gap_m": [
+            0.017664252050534575,
+            0.030233349121509073,
+            0.05140184568098794
+          ]
+        },
+        "physical": {
+          "ankle_min_rad": 0.09255313624012768,
+          "target_ankle_min_rad": -0.7442931275884311,
+          "joint_min_rad": 0.07701716962805627,
+          "flight_spans_relative_substeps": [],
+          "scheduled_flights": [
+            {
+              "start": 118,
+              "end_exclusive": 121,
+              "both_clear_substeps": 0,
+              "expected_substeps": 12,
+              "min_sole_m": -0.0012368661882388495,
+              "active_contact_substeps": 12
+            },
+            {
+              "start": 136,
+              "end_exclusive": 140,
+              "both_clear_substeps": 0,
+              "expected_substeps": 16,
+              "min_sole_m": -0.0014746916214797966,
+              "active_contact_substeps": 16
+            }
+          ]
+        }
+      },
+      "optimized": {
+        "trial": 256,
+        "cost": {
+          "total": 13.691597564025006,
+          "tracking": 3.5208276441842066,
+          "raw": {
+            "root_xyz": 0.03302069858786966,
+            "root_angle": 0.01368956042073603,
+            "joint": 0.005582819512475972,
+            "root_linear_v": 0.15969124683815697,
+            "root_angular_v": 0.6156061717477161,
+            "joint_v": 1.1969405176898846,
+            "slip": 0.30180963703737235,
+            "stance_load": 0.05038555111507228,
+            "flight_clearance": 0.0004634314373899927,
+            "flight_profile": 0.0009718815607640662,
+            "flight_load": 0.7581013748900105,
+            "landing_load": 0.022500000000000003,
+            "landing_gap": 0.00039783150894447046,
+            "correction": 0.057152720829681196
+          },
+          "weighted": {
+            "root_xyz": 3.302069858786965,
+            "root_angle": 0.05587575681933074,
+            "joint": 0.08932511219961556,
+            "root_linear_v": 0.04790737405144709,
+            "root_angular_v": 0.01368013714994925,
+            "joint_v": 0.011969405176898847,
+            "slip": 4.8289541925979576,
+            "stance_load": 0.15115665334521683,
+            "flight_clearance": 2.0596952772888564,
+            "flight_profile": 1.0798684008489625,
+            "flight_load": 1.516202749780021,
+            "landing_load": 0.09000000000000001,
+            "landing_gap": 0.4420350099383005,
+            "correction": 0.00285763604148406
+          },
+          "landing_peak_or_terminal_load_bw": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "landing_min_or_terminal_gap_m": [
+            0.018096670880726057,
+            0.014753072087497774,
+            0.025462755032580178
+          ]
+        },
+        "physical": {
+          "ankle_min_rad": 0.0843966776422882,
+          "target_ankle_min_rad": -0.6192845272634181,
+          "joint_min_rad": 0.016414896835988874,
+          "flight_spans_relative_substeps": [],
+          "scheduled_flights": [
+            {
+              "start": 118,
+              "end_exclusive": 121,
+              "both_clear_substeps": 0,
+              "expected_substeps": 12,
+              "min_sole_m": -0.0005727037778335952,
+              "active_contact_substeps": 12
+            },
+            {
+              "start": 136,
+              "end_exclusive": 140,
+              "both_clear_substeps": 0,
+              "expected_substeps": 16,
+              "min_sole_m": -0.0008626550148616696,
+              "active_contact_substeps": 16
+            }
+          ]
+        }
+      }
+    },
+    {
+      "window": {
+        "start": 17,
+        "end": 67,
+        "middle": 40,
+        "side": 1,
+        "flights": [
+          [
+            34,
+            40
+          ],
+          [
+            62,
+            67
+          ]
+        ]
+      },
+      "parity": {
+        "prefix_max_abs_qpos_qvel": [
+          0.0,
+          0.0
+        ],
+        "zero_delta_max_abs_qpos_qvel": [
+          0.0,
+          0.0
+        ],
+        "tolerance_qpos_qvel": [
+          1e-08,
+          1e-07
+        ]
+      },
+      "status": "improved_or_recovered",
+      "id": "legacy_M2_C4_run_to_walk_weichai_f1_29",
+      "sha256": {
+        "trace": "3b205ea6f724ecf135d9a434ffd269bc6291a73c1b77f79300f842187d825602",
+        "sim": "d414d8e580d5810677ac2d5b007a5607ec1d8ee3694863a49bf9d993be412e1c",
+        "reference": "af241104baa0bab6d53cdd5fcbde5f6a15ee1b42602280eae3254b4cbcecf933",
+        "actor": "9502a8d56e85dc01e5e5c5a20c7320a0c1e0440429f6f63a6308aa711f05b995",
+        "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+      },
+      "search": {
+        "seed": 0,
+        "rollouts_per_cycle": 257,
+        "population": 16,
+        "elite_count": 4,
+        "cubic_spline_coefficients": 7,
+        "correction_bound_rad": 0.35,
+        "correction_joints": [
+          "left_hip_pitch_joint",
+          "left_knee_pitch_joint",
+          "left_ankle_pitch_joint",
+          "left_ankle_roll_joint",
+          "right_hip_pitch_joint",
+          "right_knee_pitch_joint",
+          "right_ankle_pitch_joint",
+          "right_ankle_roll_joint"
+        ]
+      },
+      "trials": 257,
+      "baseline": {
+        "trial": 0,
+        "cost": {
+          "total": 19.33355383481363,
+          "tracking": 11.869094269951377,
+          "raw": {
+            "root_xyz": 0.1168293539470264,
+            "root_angle": 0.0058636997241813945,
+            "joint": 0.006180891996265804,
+            "root_linear_v": 0.17085028650170775,
+            "root_angular_v": 0.277599803932136,
+            "joint_v": 0.5907164564184073,
+            "slip": 0.11501511787449532,
+            "stance_load": 0.11824968107993652,
+            "flight_clearance": 0.00045619640817488085,
+            "flight_profile": 0.001688540119516773,
+            "flight_load": 0.3479241127878705,
+            "landing_load": 0.0075,
+            "landing_gap": 0.0005759326168330064,
+            "correction": 0.0
+          },
+          "weighted": {
+            "root_xyz": 11.682935394702637,
+            "root_angle": 0.02393346826196488,
+            "joint": 0.09889427194025287,
+            "root_linear_v": 0.05125508595051232,
+            "root_angular_v": 0.006168884531825246,
+            "joint_v": 0.005907164564184073,
+            "slip": 1.8402418859919252,
+            "stance_load": 0.3547490432398096,
+            "flight_clearance": 2.027539591888359,
+            "flight_profile": 1.87615568835197,
+            "flight_load": 0.695848225575741,
+            "landing_load": 0.03,
+            "landing_gap": 0.6399251298144515,
+            "correction": 0.0
+          },
+          "landing_peak_or_terminal_load_bw": [
+            5.251760577810756,
+            2.372815829548923,
+            0.0
+          ],
+          "landing_min_or_terminal_gap_m": [
+            -0.01126919071689336,
+            -0.006811062487108539,
+            0.041566787829937245
+          ]
+        },
+        "physical": {
+          "ankle_min_rad": 0.009189636658428535,
+          "target_ankle_min_rad": -0.7533581893590588,
+          "joint_min_rad": 0.0800830249423119,
+          "flight_spans_relative_substeps": [],
+          "scheduled_flights": [
+            {
+              "start": 34,
+              "end_exclusive": 40,
+              "both_clear_substeps": 0,
+              "expected_substeps": 24,
+              "min_sole_m": -0.0008263922168681281,
+              "active_contact_substeps": 16
+            },
+            {
+              "start": 62,
+              "end_exclusive": 67,
+              "both_clear_substeps": 0,
+              "expected_substeps": 20,
+              "min_sole_m": -0.002629367932509929,
+              "active_contact_substeps": 19
+            }
+          ]
+        }
+      },
+      "optimized": {
+        "trial": 189,
+        "cost": {
+          "total": 17.628739483107417,
+          "tracking": 10.920473839108466,
+          "raw": {
+            "root_xyz": 0.10735054145141373,
+            "root_angle": 0.010219560869684834,
+            "joint": 0.0051109161731463315,
+            "root_linear_v": 0.1601775839275208,
+            "root_angular_v": 0.330643504780758,
+            "joint_v": 0.6531633233272893,
+            "slip": 0.11549834709500975,
+            "stance_load": 0.09676156434751562,
+            "flight_clearance": 0.000454999283582094,
+            "flight_profile": 0.0018071612396978532,
+            "flight_load": 0.1409226796668934,
+            "landing_load": 0.0075,
+            "landing_gap": 0.00020415238679010906,
+            "correction": 0.023001632797231143
+          },
+          "weighted": {
+            "root_xyz": 10.73505414514137,
+            "root_angle": 0.041712493345652385,
+            "joint": 0.0817746587703413,
+            "root_linear_v": 0.048053275178256236,
+            "root_angular_v": 0.0073476334395724,
+            "joint_v": 0.006531633233272893,
+            "slip": 1.847973553520156,
+            "stance_load": 0.2902846930425469,
+            "flight_clearance": 2.02221903814264,
+            "flight_profile": 2.007956932997615,
+            "flight_load": 0.2818453593337868,
+            "landing_load": 0.03,
+            "landing_gap": 0.22683598532234342,
+            "correction": 0.0011500816398615572
+          },
+          "landing_peak_or_terminal_load_bw": [
+            5.251760577810756,
+            2.7696300729939027,
+            0.0
+          ],
+          "landing_min_or_terminal_gap_m": [
+            -0.011259018498331294,
+            -0.007833227216067119,
+            0.0247478718351766
+          ]
+        },
+        "physical": {
+          "ankle_min_rad": 0.008798310979940993,
+          "target_ankle_min_rad": -0.8924933506947863,
+          "joint_min_rad": 0.08231746072662827,
+          "flight_spans_relative_substeps": [],
+          "scheduled_flights": [
+            {
+              "start": 34,
+              "end_exclusive": 40,
+              "both_clear_substeps": 0,
+              "expected_substeps": 24,
+              "min_sole_m": -0.0007733727379169424,
+              "active_contact_substeps": 16
+            },
+            {
+              "start": 62,
+              "end_exclusive": 67,
+              "both_clear_substeps": 0,
+              "expected_substeps": 20,
+              "min_sole_m": -0.0011471722909281914,
+              "active_contact_substeps": 16
+            }
+          ]
+        }
+      }
+    },
+    {
+      "window": {
+        "start": 577,
+        "end": 629,
+        "middle": 588,
+        "side": 0,
+        "flights": [
+          [
+            585,
+            588
+          ],
+          [
+            627,
+            629
+          ]
+        ]
+      },
+      "parity": {
+        "prefix_max_abs_qpos_qvel": [
+          0.0,
+          0.0
+        ],
+        "zero_delta_max_abs_qpos_qvel": [
+          0.0,
+          0.0
+        ],
+        "tolerance_qpos_qvel": [
+          1e-08,
+          1e-07
+        ]
+      },
+      "status": "improved_or_recovered",
+      "id": "seen_run_1",
+      "sha256": {
+        "trace": "ea3bfc066e5bff6316a38ea8cfd6b3f3e43516d1ce71d151b3c9a63b533f318c",
+        "sim": "bc5af5092808f273630019b2958226a8e589fbab3714d2be0a552d738691a094",
+        "reference": "b5f737b12f3f09f624ea42958def493019ef20a7e6b3c38fa27ae6e4722af2f3",
+        "actor": "9502a8d56e85dc01e5e5c5a20c7320a0c1e0440429f6f63a6308aa711f05b995",
+        "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+      },
+      "search": {
+        "seed": 0,
+        "rollouts_per_cycle": 257,
+        "population": 16,
+        "elite_count": 4,
+        "cubic_spline_coefficients": 7,
+        "correction_bound_rad": 0.35,
+        "correction_joints": [
+          "left_hip_pitch_joint",
+          "left_knee_pitch_joint",
+          "left_ankle_pitch_joint",
+          "left_ankle_roll_joint",
+          "right_hip_pitch_joint",
+          "right_knee_pitch_joint",
+          "right_ankle_pitch_joint",
+          "right_ankle_roll_joint"
+        ]
+      },
+      "trials": 257,
+      "baseline": {
+        "trial": 0,
+        "cost": {
+          "total": 11.596357879880344,
+          "tracking": 1.2619266493635244,
+          "raw": {
+            "root_xyz": 0.012168763931861329,
+            "root_angle": 0.0008445567225522856,
+            "joint": 0.0018625178889715515,
+            "root_linear_v": 0.0276634115066065,
+            "root_angular_v": 0.04181657973738897,
+            "joint_v": 0.25745188782357215,
+            "slip": 0.01787343004884558,
+            "stance_load": 0.2725842625659475,
+            "flight_clearance": 0.0007768520349668359,
+            "flight_profile": 0.0013613034528171485,
+            "flight_load": 2.096447556813127,
+            "landing_load": 0.0075,
+            "landing_gap": 3.831601088558207e-05,
+            "correction": 0.0
+          },
+          "weighted": {
+            "root_xyz": 1.2168763931861326,
+            "root_angle": 0.0034471702961317782,
+            "joint": 0.029800286223544824,
+            "root_linear_v": 0.00829902345198195,
+            "root_angular_v": 0.0009292573274975326,
+            "joint_v": 0.0025745188782357216,
+            "slip": 0.2859748807815293,
+            "stance_load": 0.8177527876978424,
+            "flight_clearance": 3.452675710963715,
+            "flight_profile": 1.5125593920190539,
+            "flight_load": 4.192895113626254,
+            "landing_load": 0.03,
+            "landing_gap": 0.042573345428424524,
+            "correction": 0.0
+          },
+          "landing_peak_or_terminal_load_bw": [
+            1.6634983955250922,
+            0.0,
+            1.248956728340302
+          ],
+          "landing_min_or_terminal_gap_m": [
+            -0.003215820879602536,
+            0.010721382031097773,
+            -0.006324537785951418
+          ]
+        },
+        "physical": {
+          "ankle_min_rad": 0.09049572901217884,
+          "target_ankle_min_rad": -0.3535466057690482,
+          "joint_min_rad": 0.07347461288514842,
+          "flight_spans_relative_substeps": [],
+          "scheduled_flights": [
+            {
+              "start": 585,
+              "end_exclusive": 588,
+              "both_clear_substeps": 0,
+              "expected_substeps": 12,
+              "min_sole_m": -0.002071293267241944,
+              "active_contact_substeps": 12
+            },
+            {
+              "start": 627,
+              "end_exclusive": 629,
+              "both_clear_substeps": 0,
+              "expected_substeps": 8,
+              "min_sole_m": -0.00862128542129431,
+              "active_contact_substeps": 8
+            }
+          ]
+        }
+      },
+      "optimized": {
+        "trial": 203,
+        "cost": {
+          "total": 6.497893149295415,
+          "tracking": 1.425266418392664,
+          "raw": {
+            "root_xyz": 0.010688105969836137,
+            "root_angle": 0.06160017378427822,
+            "joint": 0.005321829797144484,
+            "root_linear_v": 0.036229696986207,
+            "root_angular_v": 0.20301272318554903,
+            "joint_v": 0.4496960958152954,
+            "slip": 0.018078019999455394,
+            "stance_load": 0.2879442602573274,
+            "flight_clearance": 0.000516092142158367,
+            "flight_profile": 0.000980721833685145,
+            "flight_load": 0.2070998917117255,
+            "landing_load": 0.0075,
+            "landing_gap": 8.109287248666052e-05,
+            "correction": 0.036177494203425184
+          },
+          "weighted": {
+            "root_xyz": 1.0688105969836135,
+            "root_angle": 0.25142928075215604,
+            "joint": 0.08514927675431175,
+            "root_linear_v": 0.010868909095862099,
+            "root_angular_v": 0.004511393848567757,
+            "joint_v": 0.004496960958152954,
+            "slip": 0.2892483199912863,
+            "stance_load": 0.8638327807719821,
+            "flight_clearance": 2.2937428540371867,
+            "flight_profile": 1.0896909263168277,
+            "flight_load": 0.414199783423451,
+            "landing_load": 0.03,
+            "landing_gap": 0.09010319165184502,
+            "correction": 0.0018088747101712593
+          },
+          "landing_peak_or_terminal_load_bw": [
+            1.7154046497695563,
+            0.0,
+            4.04687675019567
+          ],
+          "landing_min_or_terminal_gap_m": [
+            -0.003215820879602536,
+            0.015597391367147955,
+            -0.001815622977270918
+          ]
+        },
+        "physical": {
+          "ankle_min_rad": 0.09718076902956274,
+          "target_ankle_min_rad": -0.45161338527547223,
+          "joint_min_rad": -0.01725683984747418,
+          "flight_spans_relative_substeps": [],
+          "scheduled_flights": [
+            {
+              "start": 585,
+              "end_exclusive": 588,
+              "both_clear_substeps": 0,
+              "expected_substeps": 12,
+              "min_sole_m": -0.000940131048184174,
+              "active_contact_substeps": 12
+            },
+            {
+              "start": 627,
+              "end_exclusive": 629,
+              "both_clear_substeps": 0,
+              "expected_substeps": 8,
+              "min_sole_m": -0.0007675813459015312,
+              "active_contact_substeps": 8
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "ineligible_seen": [
+    "seen_run_2",
+    "seen_run_3",
+    "seen_run_4"
+  ],
+  "jobs": [
+    "job-a30c00abf97f4cc8",
+    "job-f849103358834bb4"
+  ]
+}
