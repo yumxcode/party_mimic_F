@@ -1,0 +1,2530 @@
+{
+  "complete_rows": 26,
+  "rows": [
+    {
+      "id": "legacy_B3_walk1_weichai_f1_29",
+      "mode": "walk",
+      "held_out": false,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_walk_accept_roll/B3_walk1_weichai_f1_29.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "W1": true,
+        "W2": true,
+        "W3": true,
+        "W4": true,
+        "W5": true,
+        "W6": false,
+        "W7": false,
+        "W8": true,
+        "W9": true
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 381,
+        "frames_total": 381,
+        "parity": {
+          "passed": true,
+          "frames": 381,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 1.3113021850585938e-06,
+          "mean_abs": 1.7262146946358696e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 380,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 381,
+        "end_s": 7.6000000000000005,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "d9117b9c1bd82ee969ee1d7cd1f3520dece2e18f9e8acb86351d87b803bdeed9",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.024831114804655212,
+        "body_err_m": 0.3772866268066241,
+        "body_err_local_m": 0.010593090943559338,
+        "root_err_m": 0.37760760549896927,
+        "min_base_z": 0.5691041838163335,
+        "max_tilt_rad": 0.15432177877715578,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 381,
+              "min_margin_rad": 0.10728000225532114,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 381,
+              "min_margin_rad": 0.04782850701361896,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 380,
+              "min_margin_rad": -0.18114047629187502,
+              "violating_frames": 123
+            },
+            "applied_pd_target": {
+              "frames": 380,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 1520,
+          "min_margin_rad": 0.10728000225532114,
+          "min_margin_by_tendon_rad": [
+            0.10728000225532114,
+            0.13552219951794597,
+            0.1702017853578479,
+            0.13578660782408875
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.13021605581045154
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "legacy_Male2_B10_turn_left_45_weichai_f1_29",
+      "mode": "walk",
+      "held_out": false,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_walk_accept_roll/Male2_B10_turn_left_45_weichai_f1_29.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "W1": true,
+        "W2": true,
+        "W3": true,
+        "W4": true,
+        "W5": true,
+        "W6": false,
+        "W7": true,
+        "W8": true,
+        "W9": true
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 299,
+        "frames_total": 299,
+        "parity": {
+          "passed": true,
+          "frames": 299,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 1.6689300537109375e-06,
+          "mean_abs": 1.6158774259689564e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 298,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 299,
+        "end_s": 5.96,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "cb0e4391a418b477faa48ff8cc24184c590306a28693df7cee2ac3689ae3e364",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.023570622854807315,
+        "body_err_m": 0.2511286753680503,
+        "body_err_local_m": 0.011877451669257424,
+        "root_err_m": 0.25023686615779744,
+        "min_base_z": 0.5722202344785784,
+        "max_tilt_rad": 0.15542149800016664,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 299,
+              "min_margin_rad": 0.11183920769593558,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 299,
+              "min_margin_rad": -0.025671662390231997,
+              "violating_frames": 5
+            },
+            "raw_pd_target": {
+              "frames": 298,
+              "min_margin_rad": -0.31971387493809067,
+              "violating_frames": 137
+            },
+            "applied_pd_target": {
+              "frames": 298,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 1192,
+          "min_margin_rad": 0.11183920769593558,
+          "min_margin_by_tendon_rad": [
+            0.11183920769593558,
+            0.14356304715226187,
+            0.17486810341365316,
+            0.19014178689318673
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.4191657543182373
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "legacy_Female1_B5_walk_backwards_weichai_f1_29",
+      "mode": "walk",
+      "held_out": false,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_walk_accept_roll/Female1_B5_walk_backwards_weichai_f1_29.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "W1": true,
+        "W2": true,
+        "W3": true,
+        "W4": false,
+        "W5": true,
+        "W6": false,
+        "W7": false,
+        "W8": false,
+        "W9": true
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 577,
+        "frames_total": 577,
+        "parity": {
+          "passed": true,
+          "frames": 577,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 1.430511474609375e-06,
+          "mean_abs": 1.639574663748639e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 576,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 577,
+        "end_s": 11.52,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "9a2a9f99259adb755ebf13faccd6ee62b3d108aff24cf8358dc11289ab534fe9",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.030770261524751607,
+        "body_err_m": 1.2154179236600067,
+        "body_err_local_m": 0.01914017938422313,
+        "root_err_m": 1.214291470853572,
+        "min_base_z": 0.5803400127980397,
+        "max_tilt_rad": 0.16673230248481963,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 577,
+              "min_margin_rad": 0.22932273503785555,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 577,
+              "min_margin_rad": 0.026342631131410665,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 576,
+              "min_margin_rad": -0.285143505962938,
+              "violating_frames": 70
+            },
+            "applied_pd_target": {
+              "frames": 576,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 2304,
+          "min_margin_rad": 0.22765963512080406,
+          "min_margin_by_tendon_rad": [
+            0.22765963512080406,
+            0.23192884794638868,
+            0.24122113994650896,
+            0.23346466184947762
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.49384967124788093
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "legacy_LAFAN_walk_s1_weichai_f1_29",
+      "mode": "walk",
+      "held_out": false,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_walk_accept_roll/LAFAN_walk_s1_weichai_f1_29.npz",
+      "pass": true,
+      "sim_exit": 0,
+      "gates_exit": 0,
+      "gates": {
+        "W1": true,
+        "W2": true,
+        "W3": true,
+        "W4": true,
+        "W5": true,
+        "W6": true,
+        "W7": true,
+        "W8": true,
+        "W9": true
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 398,
+        "frames_total": 398,
+        "parity": {
+          "passed": true,
+          "frames": 398,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 2.2649765014648438e-06,
+          "mean_abs": 1.704338063319538e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 397,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 398,
+        "end_s": 7.94,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "cc345df35abb0c4a77a23a760c69e6a463021fc9891e59cbcec50a8b15a39a79",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.030883029812706627,
+        "body_err_m": 0.6042597635197382,
+        "body_err_local_m": 0.01069100169086386,
+        "root_err_m": 0.6035288406621787,
+        "min_base_z": 0.5639217653905931,
+        "max_tilt_rad": 0.12267186276826972,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 398,
+              "min_margin_rad": 0.044380595684051505,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 398,
+              "min_margin_rad": 0.017628645598888437,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 397,
+              "min_margin_rad": -0.337971206241101,
+              "violating_frames": 177
+            },
+            "applied_pd_target": {
+              "frames": 397,
+              "min_margin_rad": 0.030999999999999917,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 1588,
+          "min_margin_rad": 0.049904144948271,
+          "min_margin_by_tendon_rad": [
+            0.07971919179830478,
+            0.049904144948271,
+            0.16148413709034087,
+            0.15211816452292587
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.044380595684051505
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "legacy_LAFAN_slow_walk1_s2_weichai_f1_29",
+      "mode": "walk",
+      "held_out": true,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_walk_holdout_roll_v6/LAFAN_slow_walk1_s2_weichai_f1_29.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "W1": true,
+        "W2": true,
+        "W3": true,
+        "W4": false,
+        "W5": true,
+        "W6": false,
+        "W7": false,
+        "W8": true,
+        "W9": true
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 399,
+        "frames_total": 399,
+        "parity": {
+          "passed": true,
+          "frames": 399,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 2.384185791015625e-06,
+          "mean_abs": 2.101584402927212e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 398,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 399,
+        "end_s": 7.96,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "e8c1cec7ba8fc2f555c3b886a2ac436cb0148ee91356769d2b016dc0ca05dc93",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.047024701297287204,
+        "body_err_m": 0.8884348371120321,
+        "body_err_local_m": 0.0289787126300723,
+        "root_err_m": 0.8855741910949998,
+        "min_base_z": 0.5072005070146068,
+        "max_tilt_rad": 0.21596690011228686,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 399,
+              "min_margin_rad": -0.03238910161395436,
+              "violating_frames": 6
+            },
+            "reference": {
+              "frames": 399,
+              "min_margin_rad": -0.25138234257698056,
+              "violating_frames": 71
+            },
+            "raw_pd_target": {
+              "frames": 398,
+              "min_margin_rad": -0.7270628386951984,
+              "violating_frames": 147
+            },
+            "applied_pd_target": {
+              "frames": 398,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 1592,
+          "min_margin_rad": -0.033475324048747646,
+          "min_margin_by_tendon_rad": [
+            0.11669161191126398,
+            0.2740174588368748,
+            -0.033475324048747646,
+            0.038586078048517325
+          ],
+          "violating_substeps": 22,
+          "initial_min_margin_rad": 0.32754056796431547
+        }
+      },
+      "diamond_pass": false
+    },
+    {
+      "id": "legacy_Male2_B9_turn_left_90_weichai_f1_29",
+      "mode": "walk",
+      "held_out": true,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_walk_holdout_roll_v6/Male2_B9_turn_left_90_weichai_f1_29.npz",
+      "pass": true,
+      "sim_exit": 0,
+      "gates_exit": 0,
+      "gates": {
+        "W1": true,
+        "W2": true,
+        "W3": true,
+        "W4": true,
+        "W5": true,
+        "W6": true,
+        "W7": true,
+        "W8": true,
+        "W9": true
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 252,
+        "frames_total": 252,
+        "parity": {
+          "passed": true,
+          "frames": 252,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 1.1920928955078125e-06,
+          "mean_abs": 1.7017326672007362e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 251,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 252,
+        "end_s": 5.0200000000000005,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "9b25f7095ea466327e1dab93641bbcd6770a645bf16786d068e726584304fccc",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.02381826579475273,
+        "body_err_m": 0.09901760419783495,
+        "body_err_local_m": 0.010591001971396157,
+        "root_err_m": 0.09827470876403151,
+        "min_base_z": 0.5716729040612392,
+        "max_tilt_rad": 0.15859799633408572,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 252,
+              "min_margin_rad": 0.08811014142303492,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 252,
+              "min_margin_rad": -0.0368836772441864,
+              "violating_frames": 5
+            },
+            "raw_pd_target": {
+              "frames": 251,
+              "min_margin_rad": -0.36010574098216985,
+              "violating_frames": 109
+            },
+            "applied_pd_target": {
+              "frames": 251,
+              "min_margin_rad": 0.030999999999999917,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 1004,
+          "min_margin_rad": 0.08794782060531314,
+          "min_margin_by_tendon_rad": [
+            0.10023873183881965,
+            0.08794782060531314,
+            0.16966463643638802,
+            0.14001469028336494
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.3125737336277962
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "legacy_LAFAN_run_moderate_s2_weichai_f1_29",
+      "mode": "run",
+      "held_out": false,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_run_accept_e1b/LAFAN_run_moderate_s2_weichai_f1_29.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": null,
+        "R5": true,
+        "R6": true,
+        "R7": true,
+        "R8": false,
+        "R9": false
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 148,
+        "frames_total": 148,
+        "parity": {
+          "passed": true,
+          "frames": 148,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 3.5762786865234375e-06,
+          "mean_abs": 2.3231279618781187e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 147,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 148,
+        "end_s": 2.94,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "ac41c90f8f681da23b8b4b192a9fe9386525f60b351292d877e61dfb95940d69",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.049641635348736904,
+        "body_err_m": 0.6492821175391972,
+        "body_err_local_m": 0.02517771377268467,
+        "root_err_m": 0.651510103472221,
+        "min_base_z": 0.5531560288762515,
+        "max_tilt_rad": 0.15178473791997818,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 148,
+              "min_margin_rad": -0.09379442214965816,
+              "violating_frames": 2
+            },
+            "reference": {
+              "frames": 148,
+              "min_margin_rad": -0.09379442214965816,
+              "violating_frames": 39
+            },
+            "raw_pd_target": {
+              "frames": 147,
+              "min_margin_rad": -0.3374249592510362,
+              "violating_frames": 102
+            },
+            "applied_pd_target": {
+              "frames": 147,
+              "min_margin_rad": 0.030999999999999917,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 588,
+          "min_margin_rad": -0.0867312473908739,
+          "min_margin_by_tendon_rad": [
+            0.06762181904973724,
+            -0.0867312473908739,
+            0.13145559559985853,
+            0.17496770330059996
+          ],
+          "violating_substeps": 6,
+          "initial_min_margin_rad": -0.09379442214965816
+        }
+      },
+      "diamond_pass": false
+    },
+    {
+      "id": "legacy_M2_C13_run_turn_left_135_weichai_f1_29",
+      "mode": "run",
+      "held_out": false,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_run_accept_e1b/M2_C13_run_turn_left_135_weichai_f1_29.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": null,
+        "R5": true,
+        "R6": false,
+        "R7": true,
+        "R8": false,
+        "R9": false
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 154,
+        "frames_total": 154,
+        "parity": {
+          "passed": true,
+          "frames": 154,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 2.86102294921875e-06,
+          "mean_abs": 2.6253266013955193e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 153,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 154,
+        "end_s": 3.06,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "f1058c4b98de957f7b4519086f323bd188d6cc0a1b5eb13b3b6ed15504118c5c",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.05508812185122433,
+        "body_err_m": 0.45116218161613925,
+        "body_err_local_m": 0.026440166045298145,
+        "root_err_m": 0.44761740299418196,
+        "min_base_z": 0.48767778528614986,
+        "max_tilt_rad": 0.46204951897630403,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 154,
+              "min_margin_rad": 0.036631360931346,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 154,
+              "min_margin_rad": -0.2982619512081146,
+              "violating_frames": 58
+            },
+            "raw_pd_target": {
+              "frames": 153,
+              "min_margin_rad": -0.4791991230775914,
+              "violating_frames": 59
+            },
+            "applied_pd_target": {
+              "frames": 153,
+              "min_margin_rad": 0.030999999999999917,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 612,
+          "min_margin_rad": 0.03593678425039448,
+          "min_margin_by_tendon_rad": [
+            0.13123139721038085,
+            0.036631360931346,
+            0.15918921602104819,
+            0.03593678425039448
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.11561828076839453
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "legacy_M2_C4_run_to_walk_weichai_f1_29",
+      "mode": "run",
+      "held_out": false,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_run_accept_e1b/M2_C4_run_to_walk_weichai_f1_29.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": null,
+        "R5": true,
+        "R6": true,
+        "R7": true,
+        "R8": false,
+        "R9": false
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 193,
+        "frames_total": 193,
+        "parity": {
+          "passed": true,
+          "frames": 193,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 1.9073486328125e-06,
+          "mean_abs": 2.324713930841725e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 192,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 193,
+        "end_s": 3.84,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "af241104baa0bab6d53cdd5fcbde5f6a15ee1b42602280eae3254b4cbcecf933",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.03778805460647649,
+        "body_err_m": 0.7701230296289546,
+        "body_err_local_m": 0.021130100076980043,
+        "root_err_m": 0.7698724597770199,
+        "min_base_z": 0.5408762270094666,
+        "max_tilt_rad": 0.1715613870496462,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 193,
+              "min_margin_rad": 0.037925604441677585,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 193,
+              "min_margin_rad": -0.13889826536178584,
+              "violating_frames": 70
+            },
+            "raw_pd_target": {
+              "frames": 192,
+              "min_margin_rad": -0.5081257574299971,
+              "violating_frames": 98
+            },
+            "applied_pd_target": {
+              "frames": 192,
+              "min_margin_rad": 0.030999999999999917,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 768,
+          "min_margin_rad": 0.03697347547837326,
+          "min_margin_by_tendon_rad": [
+            0.05546123627241306,
+            0.1167708706819951,
+            0.03697347547837326,
+            0.06571300821339876
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.15696327507495877
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "legacy_F1_C14_run_turn_right__90_weichai_f1_29",
+      "mode": "run",
+      "held_out": false,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_run_accept_e1b/F1_C14_run_turn_right__90_weichai_f1_29.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": null,
+        "R5": false,
+        "R6": false,
+        "R7": true,
+        "R8": false,
+        "R9": false
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 213,
+        "frames_total": 213,
+        "parity": {
+          "passed": true,
+          "frames": 213,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 2.86102294921875e-06,
+          "mean_abs": 2.3633279045056193e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 212,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 213,
+        "end_s": 4.24,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "fa63183046ba949ced5a9a0b36dbfa3025a173d12d9cf084eff32b4ca964caf0",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.05240506664846191,
+        "body_err_m": 0.6840243255341617,
+        "body_err_local_m": 0.026349136648313346,
+        "root_err_m": 0.6875529992748062,
+        "min_base_z": 0.5297620162450395,
+        "max_tilt_rad": 0.2749302583078087,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 213,
+              "min_margin_rad": 0.01124556757695827,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 213,
+              "min_margin_rad": -0.2080284011363983,
+              "violating_frames": 67
+            },
+            "raw_pd_target": {
+              "frames": 212,
+              "min_margin_rad": -0.5258270820128421,
+              "violating_frames": 96
+            },
+            "applied_pd_target": {
+              "frames": 212,
+              "min_margin_rad": 0.030999999999999917,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 848,
+          "min_margin_rad": 0.01094479291257111,
+          "min_margin_by_tendon_rad": [
+            0.01094479291257111,
+            0.09342042809046636,
+            0.10761905406060374,
+            0.17285035209265043
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.4609533500671387
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "legacy_CMU_run_accM_C4_weichai_f1_29",
+      "mode": "run",
+      "held_out": true,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_run_holdout_e1b/CMU_run_accM_C4_weichai_f1_29.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": null,
+        "R5": true,
+        "R6": true,
+        "R7": false,
+        "R8": false,
+        "R9": false
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 178,
+        "frames_total": 178,
+        "parity": {
+          "passed": true,
+          "frames": 178,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 1.9073486328125e-06,
+          "mean_abs": 2.3245140303940977e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 177,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 178,
+        "end_s": 3.54,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "bef04e2ea9d6177401962483883c350a235c5a5c0788bfba4905d44ef4378f70",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.04554608707910894,
+        "body_err_m": 0.9365891253889378,
+        "body_err_local_m": 0.0294438397700896,
+        "root_err_m": 0.9375179755271373,
+        "min_base_z": 0.5354512912250144,
+        "max_tilt_rad": 0.1806759394513492,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 178,
+              "min_margin_rad": -0.08691469132900242,
+              "violating_frames": 2
+            },
+            "reference": {
+              "frames": 178,
+              "min_margin_rad": -0.08856049656867981,
+              "violating_frames": 46
+            },
+            "raw_pd_target": {
+              "frames": 177,
+              "min_margin_rad": -0.5758187124108274,
+              "violating_frames": 101
+            },
+            "applied_pd_target": {
+              "frames": 177,
+              "min_margin_rad": 0.030999999999999917,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 708,
+          "min_margin_rad": -0.08205504990260892,
+          "min_margin_by_tendon_rad": [
+            0.06904412924259073,
+            0.06642993386538282,
+            -0.08205504990260892,
+            0.177837044903413
+          ],
+          "violating_substeps": 7,
+          "initial_min_margin_rad": -0.08691469132900242
+        }
+      },
+      "diamond_pass": false
+    },
+    {
+      "id": "legacy_C7_run_backwards_weichai_f1_29",
+      "mode": "run",
+      "held_out": true,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_run_holdout_e1b/C7_run_backwards_weichai_f1_29.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": null,
+        "R5": true,
+        "R6": false,
+        "R7": false,
+        "R8": false,
+        "R9": false
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 155,
+        "frames_total": 155,
+        "parity": {
+          "passed": true,
+          "frames": 155,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 3.814697265625e-06,
+          "mean_abs": 2.558433240459811e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 154,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 155,
+        "end_s": 3.08,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "19f9968a469bd2ceb7e17dbbe124b860008f74f054938e1fbb72e13d55be0cf4",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.06134614708363963,
+        "body_err_m": 1.2500443380864863,
+        "body_err_local_m": 0.03689236826355159,
+        "root_err_m": 1.2520662532036417,
+        "min_base_z": 0.5559926883585097,
+        "max_tilt_rad": 0.20647070926660113,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 155,
+              "min_margin_rad": -0.00859412223100664,
+              "violating_frames": 1
+            },
+            "reference": {
+              "frames": 155,
+              "min_margin_rad": -0.05804091572761527,
+              "violating_frames": 24
+            },
+            "raw_pd_target": {
+              "frames": 154,
+              "min_margin_rad": -0.2506824118631581,
+              "violating_frames": 22
+            },
+            "applied_pd_target": {
+              "frames": 154,
+              "min_margin_rad": 0.030999999999999917,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 616,
+          "min_margin_rad": -0.0032997618494405856,
+          "min_margin_by_tendon_rad": [
+            -0.0032997618494405856,
+            0.08315417607654857,
+            0.17967598161808895,
+            0.09769264798933786
+          ],
+          "violating_substeps": 1,
+          "initial_min_margin_rad": -0.00859412223100664
+        }
+      },
+      "diamond_pass": false
+    },
+    {
+      "id": "legacy_dance1_subject3_255_706",
+      "mode": "dance",
+      "held_out": false,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_dance_accept/dance1_subject3_255_706.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "A1": false,
+        "A2": false,
+        "A3": true,
+        "A4": false,
+        "A5": true
+      },
+      "sim": {
+        "success": false,
+        "complete": true,
+        "fell_at": 136,
+        "fell_at_s": 2.7049999999999645,
+        "frames_played": 750,
+        "frames_total": 750,
+        "parity": {
+          "passed": true,
+          "frames": 750,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 9.5367431640625e-06,
+          "mean_abs": 6.08659124579923e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 749,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 750,
+        "end_s": 14.98,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "16b7edae3d3854e54afe2c8e279a090f77138d6fcadd4405cfbaf9d918d85880",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.12222832574446063,
+        "body_err_m": 2.215786408844296,
+        "body_err_local_m": 0.6356319355342794,
+        "root_err_m": 2.0579549089694527,
+        "min_base_z": -0.5819754005770846,
+        "max_tilt_rad": 3.1359601641116903,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 750,
+              "min_margin_rad": -0.06303093543050453,
+              "violating_frames": 4
+            },
+            "reference": {
+              "frames": 750,
+              "min_margin_rad": -0.20148469686508175,
+              "violating_frames": 41
+            },
+            "raw_pd_target": {
+              "frames": 749,
+              "min_margin_rad": -1.7418244478479028,
+              "violating_frames": 325
+            },
+            "applied_pd_target": {
+              "frames": 749,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 2996,
+          "min_margin_rad": -0.06656526948643893,
+          "min_margin_by_tendon_rad": [
+            0.022218853091125368,
+            -0.034982911323225396,
+            -0.06656526948643893,
+            0.03762900336664032
+          ],
+          "violating_substeps": 20,
+          "initial_min_margin_rad": 0.44303250879049305
+        }
+      },
+      "diamond_pass": false
+    },
+    {
+      "id": "legacy_dance2_subject1_352_795",
+      "mode": "dance",
+      "held_out": false,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_dance_accept/dance2_subject1_352_795.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "A1": false,
+        "A2": false,
+        "A3": true,
+        "A4": false,
+        "A5": true
+      },
+      "sim": {
+        "success": false,
+        "complete": true,
+        "fell_at": 68,
+        "fell_at_s": 1.3449999999999933,
+        "frames_played": 737,
+        "frames_total": 737,
+        "parity": {
+          "passed": true,
+          "frames": 737,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 8.58306884765625e-06,
+          "mean_abs": 6.552686807520628e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 736,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 737,
+        "end_s": 14.72,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "fdd7b8f730114314dfbb1c53691b4e46b47cb3f74601073cb51d9eec18173709",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.14707733640410064,
+        "body_err_m": 2.1865920576084332,
+        "body_err_local_m": 0.7238289013330124,
+        "root_err_m": 1.9783795426588635,
+        "min_base_z": -0.5860933630018503,
+        "max_tilt_rad": 3.1236749152738557,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 737,
+              "min_margin_rad": -0.0892790002347641,
+              "violating_frames": 12
+            },
+            "reference": {
+              "frames": 737,
+              "min_margin_rad": -0.0076267144083976834,
+              "violating_frames": 3
+            },
+            "raw_pd_target": {
+              "frames": 736,
+              "min_margin_rad": -1.3086251155391335,
+              "violating_frames": 327
+            },
+            "applied_pd_target": {
+              "frames": 736,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 2944,
+          "min_margin_rad": -0.0892790002347641,
+          "min_margin_by_tendon_rad": [
+            -0.011160067084149183,
+            -0.0662027375883002,
+            -0.0892790002347641,
+            0.04169970143439605
+          ],
+          "violating_substeps": 46,
+          "initial_min_margin_rad": 0.4260331395268441
+        }
+      },
+      "diamond_pass": false
+    },
+    {
+      "id": "legacy_dance2_subject4_2835_2925",
+      "mode": "dance",
+      "held_out": false,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_dance_accept/dance2_subject4_2835_2925.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "A1": true,
+        "A2": true,
+        "A3": true,
+        "A4": false,
+        "A5": true
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 149,
+        "frames_total": 149,
+        "parity": {
+          "passed": true,
+          "frames": 149,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 6.67572021484375e-06,
+          "mean_abs": 3.243334637944054e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 148,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 149,
+        "end_s": 2.96,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "240e983edc3587daa8e0713d678760f2b14667b3a95c94815806f3bea8f6f66a",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.05838040304586424,
+        "body_err_m": 0.0673829102032036,
+        "body_err_local_m": 0.034411590272918985,
+        "root_err_m": 0.0466516088173952,
+        "min_base_z": 0.5715339819960094,
+        "max_tilt_rad": 0.27241863684226614,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 149,
+              "min_margin_rad": 0.09634310275316244,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 149,
+              "min_margin_rad": 0.09565285682678226,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 148,
+              "min_margin_rad": -0.475850424900651,
+              "violating_frames": 26
+            },
+            "applied_pd_target": {
+              "frames": 148,
+              "min_margin_rad": 0.031000000000000028,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 592,
+          "min_margin_rad": 0.10121777478431426,
+          "min_margin_by_tendon_rad": [
+            0.17994700628521737,
+            0.23573135133984324,
+            0.21611892449778752,
+            0.10121777478431426
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.09634310275316244
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "legacy_dance2_subject3_300_450",
+      "mode": "dance",
+      "held_out": true,
+      "reference": "/root/ucloud-tmp/f1_unified_96221/data/testsets/f1_dance_accept/dance2_subject3_300_450.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "A1": false,
+        "A2": false,
+        "A3": true,
+        "A4": false,
+        "A5": true
+      },
+      "sim": {
+        "success": false,
+        "complete": true,
+        "fell_at": 58,
+        "fell_at_s": 1.1549999999999974,
+        "frames_played": 249,
+        "frames_total": 249,
+        "parity": {
+          "passed": true,
+          "frames": 249,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 8.58306884765625e-06,
+          "mean_abs": 7.330394714860238e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 248,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 249,
+        "end_s": 4.96,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "60ac422057c6986d6bbccbd35d15fad3d34553b1c2e3571c4541cef14d20d295",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.16273495237279598,
+        "body_err_m": 1.9009919266246236,
+        "body_err_local_m": 0.5839815243263473,
+        "root_err_m": 1.8158755206626433,
+        "min_base_z": -0.5773018132333988,
+        "max_tilt_rad": 3.122039537862536,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 249,
+              "min_margin_rad": -0.08674636720691997,
+              "violating_frames": 31
+            },
+            "reference": {
+              "frames": 249,
+              "min_margin_rad": -0.008721469044685293,
+              "violating_frames": 1
+            },
+            "raw_pd_target": {
+              "frames": 248,
+              "min_margin_rad": -2.014509634950757,
+              "violating_frames": 187
+            },
+            "applied_pd_target": {
+              "frames": 248,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 992,
+          "min_margin_rad": -0.09129759419242522,
+          "min_margin_by_tendon_rad": [
+            -0.0610112487480966,
+            -0.09129759419242522,
+            -0.06970731795028384,
+            -0.045529284057303165
+          ],
+          "violating_substeps": 120,
+          "initial_min_margin_rad": 0.2286946781724692
+        }
+      },
+      "diamond_pass": false
+    },
+    {
+      "id": "charleston_ref6",
+      "mode": "charleston",
+      "held_out": false,
+      "reference": "data_projected/train/charleston/ref6.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "A1": true,
+        "A2": true,
+        "A3": true,
+        "A4": false,
+        "A5": true
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 1016,
+        "frames_total": 1016,
+        "parity": {
+          "passed": true,
+          "frames": 1016,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 5.7220458984375e-06,
+          "mean_abs": 2.419001021011025e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 1015,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 1016,
+        "end_s": 20.3,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "55e01e0b133c2931d2bd55b211b80d85145d826b6dda83ea6ec64d7868b94ca7",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.028448141713674754,
+        "body_err_m": 0.06127036664648481,
+        "body_err_local_m": 0.010025081021968585,
+        "root_err_m": 0.06073998822612548,
+        "min_base_z": 0.495477331066507,
+        "max_tilt_rad": 0.3867758820625169,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 1016,
+              "min_margin_rad": -0.010387554897708373,
+              "violating_frames": 2
+            },
+            "reference": {
+              "frames": 1016,
+              "min_margin_rad": 0.030999970510601993,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 1015,
+              "min_margin_rad": -0.3699315137905379,
+              "violating_frames": 241
+            },
+            "applied_pd_target": {
+              "frames": 1015,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 4060,
+          "min_margin_rad": -0.010857229175909144,
+          "min_margin_by_tendon_rad": [
+            0.043046154391409686,
+            -0.010857229175909144,
+            0.03039076006327246,
+            0.03343982463053552
+          ],
+          "violating_substeps": 10,
+          "initial_min_margin_rad": 0.3919672629213892
+        }
+      },
+      "diamond_pass": false
+    },
+    {
+      "id": "charleston_m16",
+      "mode": "charleston",
+      "held_out": false,
+      "reference": "data_projected/targets/charleston/m16.npz",
+      "pass": true,
+      "sim_exit": 0,
+      "gates_exit": 0,
+      "gates": {
+        "A1": true,
+        "A2": true,
+        "A3": true,
+        "A4": true,
+        "A5": true
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 1016,
+        "frames_total": 1016,
+        "parity": {
+          "passed": true,
+          "frames": 1016,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 3.814697265625e-06,
+          "mean_abs": 2.4308957399240564e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 1015,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 1016,
+        "end_s": 20.3,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "91cd352ca8ff65d327e5e0bcad53ab54ffc3f835e26ba18f390adb53c879d7fa",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.029231320963152885,
+        "body_err_m": 0.07276696521301375,
+        "body_err_local_m": 0.010380585074436847,
+        "root_err_m": 0.07250717977934582,
+        "min_base_z": 0.4942650774208628,
+        "max_tilt_rad": 0.38754697924146453,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 1016,
+              "min_margin_rad": 0.01947789295372515,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 1016,
+              "min_margin_rad": 0.030999978035688436,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 1015,
+              "min_margin_rad": -0.3713684991007049,
+              "violating_frames": 218
+            },
+            "applied_pd_target": {
+              "frames": 1015,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 4060,
+          "min_margin_rad": 0.018264465810169828,
+          "min_margin_by_tendon_rad": [
+            0.056831478508543865,
+            0.018264465810169828,
+            0.027392469187333734,
+            0.03432962912249948
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.3486270207166672
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "seen_walk_1",
+      "mode": "walk",
+      "held_out": false,
+      "reference": "data_projected/train/walk/21c26df7cbdd6fec7135_0_4285.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "W1": true,
+        "W2": true,
+        "W3": true,
+        "W4": true,
+        "W5": true,
+        "W6": false,
+        "W7": true,
+        "W8": true,
+        "W9": true
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 4285,
+        "frames_total": 4285,
+        "parity": {
+          "passed": true,
+          "frames": 4285,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 2.86102294921875e-06,
+          "mean_abs": 1.5344296563718753e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 4284,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 4285,
+        "end_s": 85.68,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "3aa91245f7362dde8be6870d9ef94434ab7404998a1c34eb101404cd84824598",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.02029173314386864,
+        "body_err_m": 0.22398526847991024,
+        "body_err_local_m": 0.007284017634536398,
+        "root_err_m": 0.2241967793574034,
+        "min_base_z": 0.5628114342395835,
+        "max_tilt_rad": 0.4122344227722829,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 4285,
+              "min_margin_rad": 0.0571931703868967,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 4285,
+              "min_margin_rad": 0.030999985113740025,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 4284,
+              "min_margin_rad": -0.4399985505438099,
+              "violating_frames": 679
+            },
+            "applied_pd_target": {
+              "frames": 4284,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 17136,
+          "min_margin_rad": 0.0571931703868967,
+          "min_margin_by_tendon_rad": [
+            0.0571931703868967,
+            0.09113271839401593,
+            0.08751691563874131,
+            0.13150569264409667
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.4690113361179829
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "seen_walk_2",
+      "mode": "walk",
+      "held_out": false,
+      "reference": "data_projected/train/walk/512c5696b6549ab8739b_0_3942.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "W1": true,
+        "W2": true,
+        "W3": true,
+        "W4": true,
+        "W5": true,
+        "W6": false,
+        "W7": false,
+        "W8": true,
+        "W9": true
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 3942,
+        "frames_total": 3942,
+        "parity": {
+          "passed": true,
+          "frames": 3942,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 3.814697265625e-06,
+          "mean_abs": 1.515320966310545e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 3941,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 3942,
+        "end_s": 78.82000000000001,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "a1f77716b36b0a38b9ea1704c281471711f0eff197afc38aaa8e881bc6f59594",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.01870818970029425,
+        "body_err_m": 0.1879655226718852,
+        "body_err_local_m": 0.007249785555393847,
+        "root_err_m": 0.18738604766902583,
+        "min_base_z": 0.5428843798472848,
+        "max_tilt_rad": 0.24671291773439197,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 3942,
+              "min_margin_rad": 0.01703063709049557,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 3942,
+              "min_margin_rad": 0.030999969765543978,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 3941,
+              "min_margin_rad": -0.3784855475073059,
+              "violating_frames": 605
+            },
+            "applied_pd_target": {
+              "frames": 3941,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 15764,
+          "min_margin_rad": 0.016638765802143407,
+          "min_margin_by_tendon_rad": [
+            0.06528879456727943,
+            0.016638765802143407,
+            0.18923215168137408,
+            0.15540703892764318
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.48024924553930765
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "seen_walk_3",
+      "mode": "walk",
+      "held_out": false,
+      "reference": "data_projected/train/walk/76cee05726070beb1dc4_0_1676.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "W1": true,
+        "W2": true,
+        "W3": true,
+        "W4": true,
+        "W5": true,
+        "W6": false,
+        "W7": true,
+        "W8": true,
+        "W9": true
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 1676,
+        "frames_total": 1676,
+        "parity": {
+          "passed": true,
+          "frames": 1676,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 3.0994415283203125e-06,
+          "mean_abs": 1.7247079866919514e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 1675,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 1676,
+        "end_s": 33.5,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "9576ccd5c3214a6f022299406f5dc1ca1b134fc7787e50139f89f8c0cf23b922",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.022864132837610213,
+        "body_err_m": 0.19738882467910626,
+        "body_err_local_m": 0.008054875909948364,
+        "root_err_m": 0.19716675643380063,
+        "min_base_z": 0.5508341145357222,
+        "max_tilt_rad": 0.38528996324163467,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 1676,
+              "min_margin_rad": 0.06263581669620161,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 1676,
+              "min_margin_rad": 0.0309999719262124,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 1675,
+              "min_margin_rad": -0.44379791967446613,
+              "violating_frames": 480
+            },
+            "applied_pd_target": {
+              "frames": 1675,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 6700,
+          "min_margin_rad": 0.06231851151582701,
+          "min_margin_by_tendon_rad": [
+            0.06790678892690283,
+            0.06231851151582701,
+            0.16682320158172598,
+            0.11768859868647014
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.46206774681806567
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "seen_walk_4",
+      "mode": "walk",
+      "held_out": false,
+      "reference": "data_projected/train/walk/87ef9118cfd559f47066_0_1494.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "W1": true,
+        "W2": true,
+        "W3": true,
+        "W4": false,
+        "W5": true,
+        "W6": false,
+        "W7": false,
+        "W8": true,
+        "W9": true
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 1494,
+        "frames_total": 1494,
+        "parity": {
+          "passed": true,
+          "frames": 1494,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 4.291534423828125e-06,
+          "mean_abs": 1.907915732294647e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 1493,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 1494,
+        "end_s": 29.86,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "a882f1708718f0d5f0fae89a278a07dd65e4d61b9d220b15b5363d7e52418b83",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.027769675366670177,
+        "body_err_m": 0.19419336458041841,
+        "body_err_local_m": 0.009596381639271791,
+        "root_err_m": 0.19332656258074288,
+        "min_base_z": 0.5293384706011809,
+        "max_tilt_rad": 0.3229570481998382,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 1494,
+              "min_margin_rad": 0.04469943290822287,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 1494,
+              "min_margin_rad": 0.030999970361590412,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 1493,
+              "min_margin_rad": -0.4169045469269158,
+              "violating_frames": 443
+            },
+            "applied_pd_target": {
+              "frames": 1493,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 5972,
+          "min_margin_rad": 0.044450296346187024,
+          "min_margin_by_tendon_rad": [
+            0.05968484051156342,
+            0.044450296346187024,
+            0.0743253471552221,
+            0.14532244516086124
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.3455067082867027
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "seen_run_1",
+      "mode": "run",
+      "held_out": false,
+      "reference": "data_projected/train/run/209d8ebff2870d86f746_0_1361.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": null,
+        "R5": true,
+        "R6": true,
+        "R7": false,
+        "R8": false,
+        "R9": false
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 1361,
+        "frames_total": 1361,
+        "parity": {
+          "passed": true,
+          "frames": 1361,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 2.86102294921875e-06,
+          "mean_abs": 2.0286031557230666e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 1360,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 1361,
+        "end_s": 27.2,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "b5f737b12f3f09f624ea42958def493019ef20a7e6b3c38fa27ae6e4722af2f3",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.03602013677984748,
+        "body_err_m": 0.23965211883765955,
+        "body_err_local_m": 0.011659492160126508,
+        "root_err_m": 0.2395607729962954,
+        "min_base_z": 0.5464218317477813,
+        "max_tilt_rad": 0.27220887368794094,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 1361,
+              "min_margin_rad": 0.022846342619761484,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 1361,
+              "min_margin_rad": 0.03099997006356725,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 1360,
+              "min_margin_rad": -0.33021217463016517,
+              "violating_frames": 628
+            },
+            "applied_pd_target": {
+              "frames": 1360,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 5440,
+          "min_margin_rad": 0.02263393743894182,
+          "min_margin_by_tendon_rad": [
+            0.06374303024016709,
+            0.09224040820788859,
+            0.02263393743894182,
+            0.2614963660426617
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.18133892148733144
+        }
+      },
+      "diamond_pass": true
+    },
+    {
+      "id": "seen_run_2",
+      "mode": "run",
+      "held_out": false,
+      "reference": "data_projected/train/run/e1744695660fb57624a3_0_456.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": null,
+        "R5": true,
+        "R6": false,
+        "R7": false,
+        "R8": false,
+        "R9": false
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 456,
+        "frames_total": 456,
+        "parity": {
+          "passed": true,
+          "frames": 456,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 3.039836883544922e-06,
+          "mean_abs": 2.4934549164083315e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 455,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 456,
+        "end_s": 9.1,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "8f43369778f6418c7762bcf26e6113306ed489bc3da62aa1acdb1859dc28545d",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.03666132081202786,
+        "body_err_m": 0.46804011295171477,
+        "body_err_local_m": 0.016451070891265098,
+        "root_err_m": 0.46736390531827426,
+        "min_base_z": 0.5122908635788211,
+        "max_tilt_rad": 0.4263490716571746,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 456,
+              "min_margin_rad": 0.0016335955246506995,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 456,
+              "min_margin_rad": 0.0309999811649323,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 455,
+              "min_margin_rad": -0.3251171998426319,
+              "violating_frames": 115
+            },
+            "applied_pd_target": {
+              "frames": 455,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 1820,
+          "min_margin_rad": -0.0007899293283969433,
+          "min_margin_by_tendon_rad": [
+            0.03485531860047131,
+            0.04645880881319275,
+            -0.0007899293283969433,
+            0.014799258315231212
+          ],
+          "violating_substeps": 1,
+          "initial_min_margin_rad": 0.37071530222892757
+        }
+      },
+      "diamond_pass": false
+    },
+    {
+      "id": "seen_run_3",
+      "mode": "run",
+      "held_out": false,
+      "reference": "data_projected/train/run/f69c1471be1f8381c469_0_336.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": null,
+        "R5": true,
+        "R6": false,
+        "R7": true,
+        "R8": false,
+        "R9": false
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 336,
+        "frames_total": 336,
+        "parity": {
+          "passed": true,
+          "frames": 336,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 2.86102294921875e-06,
+          "mean_abs": 2.3399364992315545e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 335,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 336,
+        "end_s": 6.7,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "e6adfb417f324627dda0b50833ed1e16a797c000461e248515392ecca67268d9",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.03456405454401848,
+        "body_err_m": 0.5551774326864608,
+        "body_err_local_m": 0.012784452836169262,
+        "root_err_m": 0.5547723056082868,
+        "min_base_z": 0.45280247837809107,
+        "max_tilt_rad": 0.4961458636226691,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 336,
+              "min_margin_rad": -0.0022776397607058296,
+              "violating_frames": 2
+            },
+            "reference": {
+              "frames": 336,
+              "min_margin_rad": 0.03099997878074645,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 335,
+              "min_margin_rad": -0.85255775783211,
+              "violating_frames": 157
+            },
+            "applied_pd_target": {
+              "frames": 335,
+              "min_margin_rad": 0.030999999999999917,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 1340,
+          "min_margin_rad": -0.0022776397607058296,
+          "min_margin_by_tendon_rad": [
+            0.06803988832413882,
+            -0.0022776397607058296,
+            0.1381206029827709,
+            0.02488593865216049
+          ],
+          "violating_substeps": 8,
+          "initial_min_margin_rad": 0.09650140285491948
+        }
+      },
+      "diamond_pass": false
+    },
+    {
+      "id": "seen_run_4",
+      "mode": "run",
+      "held_out": false,
+      "reference": "data_projected/train/run/0d121ea51d8bc4e4064e_0_274.npz",
+      "pass": false,
+      "sim_exit": 0,
+      "gates_exit": 1,
+      "gates": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": null,
+        "R5": true,
+        "R6": true,
+        "R7": true,
+        "R8": false,
+        "R9": false
+      },
+      "sim": {
+        "success": true,
+        "complete": true,
+        "fell_at": null,
+        "fell_at_s": null,
+        "frames_played": 274,
+        "frames_total": 274,
+        "parity": {
+          "passed": true,
+          "frames": 274,
+          "atol": 0.0001,
+          "rtol": 0.0001,
+          "max_abs": 2.1457672119140625e-06,
+          "mean_abs": 2.3774944739020084e-07,
+          "mismatches": 0,
+          "first_frame_joint": null
+        },
+        "attempted_frame": 273,
+        "stage": "done",
+        "project_ankle_target": true,
+        "source_fps": 50.0,
+        "source_frames": 274,
+        "end_s": 5.46,
+        "sha256": {
+          "onnx": "30eb41c3ff5d373976b1470c29786324bdcf048076be7f348edb6044fdc71214",
+          "reference": "6d74cf7ca921d79f076f2e6ca703d8c5049eec43bb74cdced3c7d89ad103697e",
+          "ckpt": "13d9af7fd072fc3f840dba4c09deca4079fb12061fab67baafeabd642f3a2bfc",
+          "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+        },
+        "observation_history": 10,
+        "joint_err_rad": 0.04297136729823033,
+        "body_err_m": 1.273734790277255,
+        "body_err_local_m": 0.01443408823031634,
+        "root_err_m": 1.273256299739655,
+        "min_base_z": 0.5152693280679349,
+        "max_tilt_rad": 0.3193094797478807,
+        "ankle": {
+          "tendons": [
+            "left_ankle_sum",
+            "left_ankle_diff",
+            "right_ankle_sum",
+            "right_ankle_diff"
+          ],
+          "control": {
+            "measured": {
+              "frames": 274,
+              "min_margin_rad": 0.03100000202655795,
+              "violating_frames": 0
+            },
+            "reference": {
+              "frames": 274,
+              "min_margin_rad": 0.030999971181154273,
+              "violating_frames": 0
+            },
+            "raw_pd_target": {
+              "frames": 273,
+              "min_margin_rad": -0.2833083262925348,
+              "violating_frames": 159
+            },
+            "applied_pd_target": {
+              "frames": 273,
+              "min_margin_rad": 0.030999999999999805,
+              "violating_frames": 0
+            }
+          },
+          "substeps": 1092,
+          "min_margin_rad": 0.040026210743399515,
+          "min_margin_by_tendon_rad": [
+            0.05852513836364942,
+            0.040026210743399515,
+            0.05343585116649563,
+            0.07660183709374041
+          ],
+          "violating_substeps": 0,
+          "initial_min_margin_rad": 0.03100000202655795
+        }
+      },
+      "diamond_pass": true
+    }
+  ],
+  "pass": false
+}

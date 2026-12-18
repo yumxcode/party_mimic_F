@@ -50,6 +50,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for p in ("onnx", "ckpt", "prepared", "out"):
         parser.add_argument("--" + p, type=Path, required=True)
+    parser.add_argument("--project-ankle-target", action="store_true", help="use matching experimental train-time projection")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     env = dict(os.environ, CUDA_VISIBLE_DEVICES="", MUJOCO_GL="disable", OMP_NUM_THREADS="1")
@@ -64,6 +65,8 @@ def main():
             with (here / "run.log").open("w") as log:
                 cmd = [sys.executable, str(REPO / "tools/f1_unified_run.py"), "--onnx", str(args.onnx),
                        "--ckpt", str(args.ckpt), "--ref-npz", str(ref), "--out", str(trace), "--json", str(sim)]
+                if args.project_ankle_target:
+                    cmd.append("--project-ankle-target")
                 row["sim_exit"] = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, env=env).returncode
                 if sim.is_file() and trace.with_name("trace_motion.npz").is_file():
                     cmd = [sys.executable, str(REPO / "tools/f1_unified_fixed_gates.py"), "--skill", skill, "--sim", str(sim),

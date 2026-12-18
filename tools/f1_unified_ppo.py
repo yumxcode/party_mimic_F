@@ -36,6 +36,7 @@ def parse_args(argv=None):
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--no-randomize", action="store_true", help="nominal debugging: no DR, sensing or reset noise")
     p.add_argument("--compile-mdp", action="store_true", help="optionally compile fixed-batch tensor functions on CUDA")
+    p.add_argument("--geometry-objective", action="store_true", help="experimental phase/sole/ankle reward on actual transitions")
     args = p.parse_args(argv)
     if args.out.resolve() == args.input_ckpt.resolve():
         p.error("--out must not overwrite --input-ckpt")
@@ -92,6 +93,43 @@ def gaussian_kl(old_mean, old_log_std, mean, log_std):
             + ((old_mean - mean) * (-log_std).exp()).square() - 1)).sum(-1)
 
 
+def physical_geometry_reward(env, state, frame, run_mask, dance_mask):
+    """Bounded diagnostic shaping on actual post-step FK; reference clock unchanged."""
+    import torch
+    p, R, v, w, q, qd = state
+    bp, bR, bv, bw = env.mdp.kin.forward(p, R, v, w, q, qd)
+    rp, rR, rv, rw = env.motion.bodies(frame)
+    feet = env.mdp.feet
+    c = bp.new_tensor([[[-.0967,-.0395,-.0337],[.1071,-.0395,-.0337],[-.0967,.0365,-.0337],[.1071,.0365,-.0337]],
+                       [[-.0967,-.0365,-.0337],[.1071,-.0365,-.0337],[-.0967,.0395,-.0337],[.1071,.0395,-.0337]]])
+    def sole(p_, R_, v_, w_):
+        d = (R_[..., feet, :, :].unsqueeze(-3) @ c[..., None]).squeeze(-1)
+        z = p_[..., feet, 2, None] + d[..., 2] - .002
+        u = v_[..., feet, :].unsqueeze(-2) + torch.linalg.cross(w_[..., feet, :].unsqueeze(-2).expand_as(d), d)
+        return z, u
+    z, u = sole(bp,bR,bv,bw)
+    zr, ur = sole(rp,rR,rv,rw)
+    ground, ref_ground = z.amin(-1), zr.amin(-1)
+    support = (ref_ground < .03).float()
+    isrun = run_mask[env.motion.clip_id[frame]]
+    isdance = dance_mask[env.motion.clip_id[frame]]
+    flight = isrun & (ref_ground > .03).all(-1)
+    # A separate timing kernel addresses failure to lift the other foot during reference flight.
+    lift = torch.exp(-((.035-ground).clamp_min(0)/.025).square().mean(-1))
+    shape = torch.exp(-((z-zr)/.035).square().mean((-1,-2)))
+    # Only near-ground reference corners contribute to the quiet-contact objective.
+    weight = torch.sigmoid((.015-zr)/.006)
+    slip = (u[...,:2].square().sum(-1)*weight).sum(-1)/weight.sum(-1).clamp_min(1.)
+    quiet = (support*torch.exp(-slip/.15**2)).mean(-1)
+    # Dance wants support-plane flatness, not just reference ankle-center height.
+    flat = torch.exp(-((z.amax(-1)-z.amin(-1))/.025).square())
+    flat = (flat*support).mean(-1)*isdance.float()
+    cpl = torch.stack([q[..., ip]+s*.68*q[..., ir] for ip,ir in ((4,5),(10,11)) for s in (1,-1)],-1)
+    penalty = (((cpl-.54).clamp_min(0)+(-.50-cpl).clamp_min(0))/.025).square().sum(-1).clamp_max(4)
+    speed = torch.exp(-((v[...,:2]-env.motion.root_v[frame,...,:2])/.3).square().mean(-1))
+    return .02*(1.0*shape + 1.0*quiet + 1.0*flat + 1.5*flight.float()*lift + .5*speed - .5*penalty)
+
+
 class Collector:
     def __init__(self, env, actor, critic, log_std, args, abi, unflatten_state):
         import torch
@@ -99,6 +137,12 @@ class Collector:
         self.env, self.actor, self.critic, self.log_std, self.args = env, actor, critic, log_std, args
         self.unflatten = unflatten_state
         self.k = abi.K
+        self.geometry_objective = getattr(args, "geometry_objective", False)
+        if self.geometry_objective:
+            self.run_mask = torch.tensor([Path(n).name.startswith("run__") for n in env.motion.names], device=env.device)
+            self.dance_mask = torch.tensor([Path(n).name.startswith("charleston") for n in env.motion.names], device=env.device)
+            if not self.run_mask.any() or not self.dance_mask.any():
+                raise ValueError("geometry objective requires both running and Charleston in the training library")
         self.goal = env.motion.goal
         self.features = env.mdp.critic_features
         self.goal_batch, self.features_batch = self.goal, self.features
@@ -134,6 +178,11 @@ class Collector:
                                ("logp", gaussian_logp(raw, mean, old_std)), ("v", self.critic(torch.cat((feat, goal), -1)))):
                     b[key][t].copy_(x)
                 out = env.step_core(act)
+                if self.geometry_objective:
+                    f1 = out["f"]+1
+                    bonus = physical_geometry_reward(env, self.unflatten(out["s1"]), f1, self.run_mask, self.dance_mask)
+                    bonus = torch.where(out["term"], 0., bonus)
+                    out["r"] = out["r"] + bonus
                 for key in ("r", "done", "term"):
                     b[key][t].copy_(out[key])
                 b["timeout_v"][t].zero_()
@@ -300,6 +349,7 @@ def main(argv=None):
                                  wrist_std=base.body_pos_std * s * float(a.get("wrist_std_mult", 0.5)))
     mdp = mdp_mod.MDP(kin, motion, torch.tensor(robot.default_joint_pos_list(), device=dev), layout.dim,
                       robot.sensing, reward, xi_layout=layout)
+    mdp.feet = [robot.tracked_bodies.index(n) for n in ("left_ankle_roll", "right_ankle_roll")]
     if (mdp.obs_dim, motion.goal_dim(abi.K), robot.num_joints) != (abi.O, abi.G, abi.J):
         raise RuntimeError("D2 TrackingSim does not match the required H10 observation/goal/action shapes")
     if args.compile_mdp:

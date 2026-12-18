@@ -51,7 +51,8 @@ def checked_inputs(trace, reference, sim, mode):
         raise ValueError("reference SHA256 does not match the original replay/reference identity")
     if sim.get("sha256", {}).get("xml") != S.XML_SHA:
         raise ValueError("expected the D2 fixed-replay model hash")
-    if (sim.get("project_ankle_target") is not False or sim.get("complete") is not True
+    # Historical raw-suite reports predate the projection option entirely.
+    if (sim.get("project_ankle_target", False) is not False or sim.get("complete") is not True
             or "error" in sim or "output_error" in sim):
         raise ValueError("expected a complete raw fixed replay (not a projected-target arm)")
     d, info = S.load_reference(reference)
@@ -76,7 +77,9 @@ def checked_inputs(trace, reference, sim, mode):
                   target_ankle_margin=(n, 4), sub_time=(steps,), sub_frame=(steps,),
                   sub_step=(steps,), sub_ankle_value=(steps, 4), sub_ankle_margin=(steps, 4))
     with np.load(trace, allow_pickle=False) as x:
-        t = {key: array(x, key, shape) for key, shape in shapes.items()}
+        t = {key: array(x, "target_q" if key == "applied_target_q" and key not in x
+                       and "project_ankle_target" not in sim else key, shape)
+             for key, shape in shapes.items()}
         if tuple(x["tendon_names"].astype(str)) != TENDONS or tuple(x["joint_names"].astype(str)) != S.tables()[0]:
             raise ValueError("unexpected joint/tendon order")
     for key, expected in (("fps", 50), ("frames_total", n), ("frames", np.arange(n)),
