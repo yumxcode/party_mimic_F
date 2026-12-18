@@ -408,13 +408,14 @@ def select_windows(length, evaluate, window=200, stride=50, min_frames=125):
 
 
 class Builder:
-    def __init__(self, out):
+    def __init__(self, out, project_ankles=False):
         import mujoco
         import check_motion_f1 as g
         import f1_gate_windows as gates
         from f1_umr_to_pm_npz import Fk
 
         self.out = out
+        self.project_ankles = project_ankles
         self.fk = Fk()
         self.limits = g.urdf_limits()
         # The legacy builder writes a temporary XML; keep it in the new output tree.
@@ -493,8 +494,29 @@ class Builder:
         proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode:
             raise ValueError(f"roll10 returned {proc.returncode}: {proc.stderr[-2000:]}")
+        if self.project_ankles:
+            # Same coordinate projection as D2 Charleston: clamp both p±k*r
+            # jointly in the preparation inset, then invert. Preserve the
+            # pre-projection lowest sole height; rerun every gate and retain
+            # the unprojected trajectory. No gate or accepted ID is waived.
+            p_new, q_new, j_new, names_new, fps_new = decode_motion(recipe)
+            before, _ = self.measure(recipe, base / "roll10.before.frames.npz", args)
+            k = DIAMOND["coefficient"]
+            for side in ("left", "right"):
+                ip, ir = (names_new.index(f"{side}_ankle_{a}_joint") for a in ("pitch", "roll"))
+                u = np.clip(j_new[:, ip] + k * j_new[:, ir], -.519, .559)
+                v = np.clip(j_new[:, ip] - k * j_new[:, ir], -.519, .559)
+                j_new[:, ip], j_new[:, ir] = (u + v) / 2, (u - v) / (2 * k)
+            projected = base / "roll10.diamond.npz"
+            write_motion(projected, p_new, q_new, j_new, names_new, fps_new, row["path"])
+            after, _ = self.measure(projected, base / "roll10.projected.frames.npz", args)
+            min_z = lambda m: np.minimum(m["sole_z"]["left"].min(-1), m["sole_z"]["right"].min(-1))
+            p_new[:, 2] += min_z(before) - min_z(after)
+            write_motion(projected, p_new, q_new, j_new, names_new, fps_new, row["path"])
+        else:
+            projected = recipe
         sidecar = base / "roll10.frames.npz"
-        m, f = self.measure(recipe, sidecar, args)
+        m, f = self.measure(projected, sidecar, args)
         length = len(m["joints"])
         if length != len(j):
             raise ValueError("roll10 changed frame count; interval lineage cannot be inherited")
@@ -503,7 +525,9 @@ class Builder:
         dump(report, {"thresholds": vars(args), "windows": reports, "selected": [s["interval"] for s in selected]})
         row["processed_artifacts"] = self.artifacts(norm, recipe, Path(str(recipe) + ".json"), sidecar, report)
         row["status"] = "accepted" if selected else "rejected_gates"
-        motion = decode_motion(recipe)
+        if self.project_ankles:
+            row["processed_artifacts"].extend(self.artifacts(projected, base / "roll10.before.frames.npz"))
+        motion = decode_motion(projected)
         outputs = []
         for s in selected:
             a, b = s["interval"]
@@ -554,6 +578,7 @@ def main(argv=None):
     ap.add_argument("--umr-root", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--inventory-only", action="store_true")
+    ap.add_argument("--project-ankles", action="store_true", help="D2 inset coupled projection, then recheck all gates")
     ap.add_argument("--groups-json", type=Path)
     ap.add_argument("--reserve-group", action="append", default=[])
     ap.add_argument("--include-private-charleston", action="store_true")
@@ -587,14 +612,15 @@ def main(argv=None):
     if args.inventory_only or not rows:
         print(f"{len(rows)} UMR motions inventoried in {out}")
         return 0 if rows else 2
-    builder = Builder(out)
+    builder = Builder(out, project_ankles=args.project_ankles)
     trace_paths = ["tools/f1_unified_data.py", "tools/f1_umr_to_pm_npz.py", "tools/f1_walkrun_recipe.py",
                    "tools/check_motion_f1.py", "tools/f1_gate_windows.py", "tools/f1_build_walk_run_library.py",
                    "assets/f1/f1_party.xml", "assets/f1/f1_urdf_limits.json", "work/d2/final/f1_party.xml"]
     tools_sha256 = {p: sha256(REPO / p) if (REPO / p).is_file() else None for p in trace_paths}
     manifest = dict(schema_version=1, umr_latest=LATEST, umr_old=OLD, upstream=upstream, reference_diagnostics=[],
                     tools_sha256=tools_sha256,
-                    roll10=list(ROLL10), diamond=DIAMOND, official_reserved_aliases=sorted(OFFICIAL_GROUPS),
+                    roll10=list(ROLL10), diamond=DIAMOND, project_ankles=args.project_ankles,
+                    official_reserved_aliases=sorted(OFFICIAL_GROUPS),
                     user_reserved_aliases=sorted(set(args.reserve_group)), train=[], holdout=[], targets=[],
                     gate_thresholds={k: vars(builder.gate_args(k)) for k in ("walk", "run", "dance")},
                     notes=["Kinematic gates are reference quality checks, not policy or hardware acceptance.",
