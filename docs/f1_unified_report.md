@@ -49,3 +49,9 @@ H20（`job-365076fe9fa240f6`）在相同 104 窗口、seed 0、D2 参数下从�
 `phase-run4.json` 从同一 12k 跟踪轨迹和 D2 FK 检查 8 个参考离地窗口（≥4 帧），不是另一次训练。部分窗口机器人仍承载，另外一些已接近自由落体（拟合 COM 加速度约 −9.5 至 −9.9 m/s²）但脚底不足 3 cm；需拆开起跳时相与摆脚净空。B9 原参考 W6 p90 为 33.6 cm，且历史七种脚锁虽压低滑移但破坏关节速度/双支撑站距门。后续优先做同一菱形/关节约束下、无辅助根力的参考动力学可行性探针，再决定参考修复或接触相位控制。不放宽现门，不把再调标量奖励当作有证据的修复。
 
 独立诊断包复现（解包后在 `f1_diagnostic_bundle/`）：`sha256sum -c SHA256SUMS`，使用 `requirements.txt` 中的依赖；固定回放 `MUJOCO_GL=disable python tools/f1_unified_run.py --onnx models/tracker.onnx --ref-npz reference/charleston-ref6.npz --out /path/new-trace.npz --json /path/new-result.json`；命令参考 `python tools/f1_unified_command.py --generator models/locogen.onnx --timeline reference/ref6-timeline.json --out /path/new-reference.npz --trace /path/new-compiler.json` 后用同一 runner 与 tracker 回放。无训练依赖的解包固定回放已在 ucloud 复验；验收失败仍保留。包内视频来自诊断会话，不是合格示范。
+
+### 无根部辅助力的动力学排查（ucloud 复验）
+
+`job-54522043153442c2` 用 D2 原 XML、接触单边摩擦棱锥和有界关节驱动力，在 1 cm / 3 cm 两种候选接触高度下计算逐帧浮基逆动力学残差；没有给根部施力，也没有把残差拟合当作闭环或验收门。标称重量 316.1 N，3 cm 口径下，`seen_run_4` 的 47 个无候选接触帧浮基残余力 p50/p90 为 97.6/199.8 N；原 Charleston 的 16 帧为 274.8/378.7 N；旧 B9 的双支撑残余力 p90 为 142.0 N。剔除离地段端点后，run4 七个持续 ≥4 帧离地段的内部残差中位仍为 78–159 N。残差受触地近似、数值差分和冲击影响，提示参考动态一致性存在问题，不构成在所有可行控制器上的不可行证明。
+
+`job-3651a3c0a52e452b` 冻结同一 12k ONNX/初态，仅在 run4 已有离地窗口内部平移根，使 COM 走弹道，保持窗口首尾及关节原样。无接触残差 p50 由 97.6 降至 35.8 N，但 p90 升至 273.3 N，转接不可忽略；机器人腾空仍为 0.73%，R8/R9 仍失败。该诊断参考不替换任何正式测试或舞蹈资产，不纳入训练。工具 `tools/f1_unified_feasibility.py` 和 `tools/f1_unified_run_ballistic.py`；六组报告与对照见 `docs/f1_unified_evidence/feasibility/`，远端逐帧见 `feasibility/`、`ballistic/`。后续若修参考，应联立触地/离地时序、速度连续、接触力和几何约束，而不能只修离地段内部。当前尚无满足全部固定参考硬门并可进入最终在线链路验收的权重。

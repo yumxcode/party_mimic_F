@@ -1,0 +1,1157 @@
+{
+  "schema_version": 1,
+  "reference": "data/testsets/f1_walk_holdout_roll_v6/Male2_B9_turn_left_90_weichai_f1_29.npz",
+  "raw_npz": "feasibility/b9-.01.npz",
+  "sha256": {
+    "reference": "9b25f7095ea466327e1dab93641bbcd6770a645bf16786d068e726584304fccc",
+    "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+  },
+  "versions": {
+    "mujoco": "3.11.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "fps": 50,
+  "source_frames": 252,
+  "excluded_endpoint_frames": [
+    0,
+    251
+  ],
+  "contact_height_m": 0.01,
+  "friction_by_corner": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "body_weight_N": 316.07461405260005,
+  "moment_arm_for_residual_weight_m": 0.5,
+  "position_limit_tolerance_rad": 1e-06,
+  "context": "docs/f1_unified_report.md: R9 contact vs clearance, B9/W6 slip, ref6 A4/hard diamond",
+  "residual_convention": "demand minus fitted forces; root xyz world N, root moment local about free joint Nm, then model DOF order Nm",
+  "base_only": "minimum weighted root residual using only admissible contact forces; no joint equations",
+  "limitations": [
+    "Framewise fixed-path force fit; residuals are not applied root forces and small residuals are not closed-loop evidence.",
+    "Centered 50 Hz differences, no smoothing or impacts; transition frames can be dominated by discretization.",
+    "Eligible sphere-bottom contacts use a unilateral friction pyramid, not stick/slip, complementarity, penetration or collision feasibility. Check corner heights and speeds separately.",
+    "Flight means no eligible corner, not measured unloading; geometric >3 cm is separately listed (no duration filter).",
+    "Nominal D2 model only; bounded independent torques, ideal inward stop reactions and simple Coulomb joint friction approximate PD and MuJoCo's compliant constraints. Check joint and tendon pose margins independently."
+  ],
+  "by_phase": {
+    "flight": {
+      "frames": 34,
+      "position_limit_violating_frames": 2,
+      "min_position_margin_rad": -0.006504862606525386,
+      "residual": {
+        "force_N": {
+          "p50": 356.805881788923,
+          "p90": 468.73376995465475,
+          "max": 535.0598332713895,
+          "worst_frame": 155
+        },
+        "moment_Nm": {
+          "p50": 62.219548354883216,
+          "p90": 203.46325962778548,
+          "max": 398.37498933853675,
+          "worst_frame": 187
+        },
+        "joint_max_Nm": {
+          "p50": 1.482147737874584e-14,
+          "p90": 1.7186252421197425e-14,
+          "max": 2.636085794094356e-14,
+          "worst_frame": 187
+        },
+        "base_only_force_N": {
+          "p50": 356.805881788923,
+          "p90": 468.73376995465475,
+          "max": 535.0598332713895,
+          "worst_frame": 155
+        },
+        "base_only_moment_Nm": {
+          "p50": 62.219548354883216,
+          "p90": 203.46325962778548,
+          "max": 398.37498933853675,
+          "worst_frame": 187
+        }
+      }
+    },
+    "left_stance": {
+      "frames": 114,
+      "position_limit_violating_frames": 3,
+      "min_position_margin_rad": -0.0368836772441864,
+      "residual": {
+        "force_N": {
+          "p50": 93.33936684575825,
+          "p90": 195.83873713358582,
+          "max": 541.65528352131,
+          "worst_frame": 221
+        },
+        "moment_Nm": {
+          "p50": 39.09192302364404,
+          "p90": 84.60301405819725,
+          "max": 221.59534870872207,
+          "worst_frame": 221
+        },
+        "joint_max_Nm": {
+          "p50": 6.816769371198461e-14,
+          "p90": 1.9400037132299996e-13,
+          "max": 9.707790127322369e-13,
+          "worst_frame": 226
+        },
+        "base_only_force_N": {
+          "p50": 93.33936684575824,
+          "p90": 195.83873713358582,
+          "max": 541.6552835213104,
+          "worst_frame": 221
+        },
+        "base_only_moment_Nm": {
+          "p50": 39.09192302364403,
+          "p90": 84.60301405819725,
+          "max": 221.59534870872182,
+          "worst_frame": 221
+        }
+      }
+    },
+    "right_stance": {
+      "frames": 82,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009999999776482582,
+      "residual": {
+        "force_N": {
+          "p50": 99.29594607519726,
+          "p90": 237.4282682265962,
+          "max": 418.18084869687306,
+          "worst_frame": 42
+        },
+        "moment_Nm": {
+          "p50": 43.20799591323364,
+          "p90": 106.80451261202482,
+          "max": 204.27992623376625,
+          "worst_frame": 192
+        },
+        "joint_max_Nm": {
+          "p50": 7.771561172376096e-14,
+          "p90": 1.940003713229999e-13,
+          "max": 8.526512829121202e-13,
+          "worst_frame": 43
+        },
+        "base_only_force_N": {
+          "p50": 99.29594607519726,
+          "p90": 237.42826822659615,
+          "max": 418.18084869687306,
+          "worst_frame": 42
+        },
+        "base_only_moment_Nm": {
+          "p50": 43.20799591323366,
+          "p90": 106.80451261202477,
+          "max": 204.27992623376608,
+          "worst_frame": 192
+        }
+      }
+    },
+    "double_stance": {
+      "frames": 20,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009999999776482582,
+      "residual": {
+        "force_N": {
+          "p50": 20.81920999939408,
+          "p90": 126.11899343143004,
+          "max": 195.93580350744094,
+          "worst_frame": 142
+        },
+        "moment_Nm": {
+          "p50": 8.619342554064726,
+          "p90": 61.57614137599199,
+          "max": 86.68904272177399,
+          "worst_frame": 142
+        },
+        "joint_max_Nm": {
+          "p50": 9.015010959956271e-14,
+          "p90": 1.4068746168049992e-13,
+          "max": 2.8066438062523957e-13,
+          "worst_frame": 5
+        },
+        "base_only_force_N": {
+          "p50": 20.819209999394236,
+          "p90": 126.1189934314291,
+          "max": 195.93580350744122,
+          "worst_frame": 142
+        },
+        "base_only_moment_Nm": {
+          "p50": 8.619342554064641,
+          "p90": 61.57614137599246,
+          "max": 86.68904272177382,
+          "worst_frame": 142
+        }
+      }
+    }
+  },
+  "phase_regions": [
+    {
+      "label": "double_stance",
+      "start_frame": 1,
+      "end_frame_exclusive": 9,
+      "frames": 8,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009999999776482582,
+      "residual": {
+        "force_N": {
+          "p50": 7.052996047710213,
+          "p90": 48.92611262512091,
+          "max": 95.98304391233259,
+          "worst_frame": 5
+        },
+        "moment_Nm": {
+          "p50": 2.8564962251263935,
+          "p90": 20.2992038321146,
+          "max": 39.84161712166471,
+          "worst_frame": 5
+        },
+        "joint_max_Nm": {
+          "p50": 9.992007221626409e-14,
+          "p90": 2.1849189124623078e-13,
+          "max": 2.8066438062523957e-13,
+          "worst_frame": 5
+        },
+        "base_only_force_N": {
+          "p50": 7.052996047709709,
+          "p90": 48.92611262512082,
+          "max": 95.98304391233245,
+          "worst_frame": 5
+        },
+        "base_only_moment_Nm": {
+          "p50": 2.856496225126695,
+          "p90": 20.299203832114642,
+          "max": 39.8416171216648,
+          "worst_frame": 5
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 9,
+      "end_frame_exclusive": 11,
+      "frames": 2,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.17934127897024155,
+      "residual": {
+        "force_N": {
+          "p50": 90.62215626426514,
+          "p90": 133.59820621143868,
+          "max": 144.34221869823205,
+          "worst_frame": 9
+        },
+        "moment_Nm": {
+          "p50": 37.965326834021354,
+          "p90": 55.44148659931096,
+          "max": 59.81052654063336,
+          "worst_frame": 9
+        },
+        "joint_max_Nm": {
+          "p50": 2.657873920952625e-13,
+          "p90": 3.9883651936634125e-13,
+          "max": 4.3209880118411093e-13,
+          "worst_frame": 9
+        },
+        "base_only_force_N": {
+          "p50": 90.62215626426543,
+          "p90": 133.5982062114391,
+          "max": 144.34221869823253,
+          "worst_frame": 9
+        },
+        "base_only_moment_Nm": {
+          "p50": 37.96532683402117,
+          "p90": 55.441486599310664,
+          "max": 59.81052654063304,
+          "worst_frame": 9
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 11,
+      "end_frame_exclusive": 14,
+      "frames": 3,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.18142330646514893,
+      "residual": {
+        "force_N": {
+          "p50": 15.185078286031493,
+          "p90": 20.55736028739212,
+          "max": 21.90043078773228,
+          "worst_frame": 13
+        },
+        "moment_Nm": {
+          "p50": 6.073148575814752,
+          "p90": 8.53765535899698,
+          "max": 9.153782054792538,
+          "worst_frame": 13
+        },
+        "joint_max_Nm": {
+          "p50": 4.884981308350689e-14,
+          "p90": 8.224532166423159e-14,
+          "max": 9.059419880941277e-14,
+          "worst_frame": 12
+        },
+        "base_only_force_N": {
+          "p50": 15.185078286031505,
+          "p90": 20.55736028739213,
+          "max": 21.900430787732287,
+          "worst_frame": 13
+        },
+        "base_only_moment_Nm": {
+          "p50": 6.07314857581475,
+          "p90": 8.537655358996982,
+          "max": 9.15378205479254,
+          "worst_frame": 13
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 14,
+      "end_frame_exclusive": 32,
+      "frames": 18,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.06691144406795502,
+      "residual": {
+        "force_N": {
+          "p50": 91.54581391292604,
+          "p90": 143.46412670086693,
+          "max": 175.90171607387347,
+          "worst_frame": 25
+        },
+        "moment_Nm": {
+          "p50": 37.60587462603331,
+          "p90": 58.20918998111323,
+          "max": 76.58569628732671,
+          "worst_frame": 25
+        },
+        "joint_max_Nm": {
+          "p50": 8.43769498715119e-14,
+          "p90": 4.543920795185841e-13,
+          "max": 5.631051180898794e-13,
+          "worst_frame": 28
+        },
+        "base_only_force_N": {
+          "p50": 91.54581391292606,
+          "p90": 143.46412670086667,
+          "max": 175.90171607387356,
+          "worst_frame": 25
+        },
+        "base_only_moment_Nm": {
+          "p50": 37.6058746260333,
+          "p90": 58.20918998111337,
+          "max": 76.58569628732668,
+          "worst_frame": 25
+        }
+      }
+    },
+    {
+      "label": "flight",
+      "start_frame": 32,
+      "end_frame_exclusive": 34,
+      "frames": 2,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.08831424191594128,
+      "residual": {
+        "force_N": {
+          "p50": 321.8041592777839,
+          "p90": 353.9165062814483,
+          "max": 361.94459303236437,
+          "worst_frame": 32
+        },
+        "moment_Nm": {
+          "p50": 26.60785781805849,
+          "p90": 30.72730362609555,
+          "max": 31.757165078104816,
+          "worst_frame": 32
+        },
+        "joint_max_Nm": {
+          "p50": 1.1497747198774277e-14,
+          "p90": 1.4378775947676557e-14,
+          "max": 1.509903313490213e-14,
+          "worst_frame": 32
+        },
+        "base_only_force_N": {
+          "p50": 321.8041592777839,
+          "p90": 353.9165062814483,
+          "max": 361.94459303236437,
+          "worst_frame": 32
+        },
+        "base_only_moment_Nm": {
+          "p50": 26.60785781805849,
+          "p90": 30.72730362609555,
+          "max": 31.757165078104816,
+          "worst_frame": 32
+        }
+      }
+    },
+    {
+      "label": "right_stance",
+      "start_frame": 34,
+      "end_frame_exclusive": 58,
+      "frames": 24,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.01000002148056034,
+      "residual": {
+        "force_N": {
+          "p50": 49.39151437630444,
+          "p90": 118.8136908437385,
+          "max": 418.18084869687306,
+          "worst_frame": 42
+        },
+        "moment_Nm": {
+          "p50": 20.561319048558296,
+          "p90": 55.730285471467305,
+          "max": 195.68288161294663,
+          "worst_frame": 42
+        },
+        "joint_max_Nm": {
+          "p50": 1.0347278589506459e-13,
+          "p90": 3.378186619329426e-13,
+          "max": 8.526512829121202e-13,
+          "worst_frame": 43
+        },
+        "base_only_force_N": {
+          "p50": 49.3915143763044,
+          "p90": 118.81369084373844,
+          "max": 418.18084869687306,
+          "worst_frame": 42
+        },
+        "base_only_moment_Nm": {
+          "p50": 20.56131904855829,
+          "p90": 55.73028547146729,
+          "max": 195.68288161294663,
+          "worst_frame": 42
+        }
+      }
+    },
+    {
+      "label": "flight",
+      "start_frame": 58,
+      "end_frame_exclusive": 63,
+      "frames": 5,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009533945024013613,
+      "residual": {
+        "force_N": {
+          "p50": 357.86448580782417,
+          "p90": 418.3570103361367,
+          "max": 441.48639517045785,
+          "worst_frame": 60
+        },
+        "moment_Nm": {
+          "p50": 64.78620262328121,
+          "p90": 141.2141270372476,
+          "max": 143.69691306467328,
+          "worst_frame": 59
+        },
+        "joint_max_Nm": {
+          "p50": 1.4540940066615216e-14,
+          "p90": 1.658811976668062e-14,
+          "max": 1.7319479184152442e-14,
+          "worst_frame": 59
+        },
+        "base_only_force_N": {
+          "p50": 357.86448580782417,
+          "p90": 418.3570103361367,
+          "max": 441.48639517045785,
+          "worst_frame": 60
+        },
+        "base_only_moment_Nm": {
+          "p50": 64.78620262328121,
+          "p90": 141.2141270372476,
+          "max": 143.69691306467328,
+          "worst_frame": 59
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 63,
+      "end_frame_exclusive": 84,
+      "frames": 21,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009999999776482582,
+      "residual": {
+        "force_N": {
+          "p50": 73.31481320359525,
+          "p90": 129.37016324378789,
+          "max": 201.45287146641877,
+          "worst_frame": 63
+        },
+        "moment_Nm": {
+          "p50": 33.746722529584666,
+          "p90": 63.0566583576302,
+          "max": 100.32898493182202,
+          "worst_frame": 63
+        },
+        "joint_max_Nm": {
+          "p50": 6.394884621840902e-14,
+          "p90": 9.059419880941277e-14,
+          "max": 9.814371537686384e-14,
+          "worst_frame": 68
+        },
+        "base_only_force_N": {
+          "p50": 73.31481320359539,
+          "p90": 129.37016324378789,
+          "max": 201.45287146641874,
+          "worst_frame": 63
+        },
+        "base_only_moment_Nm": {
+          "p50": 33.74672252958469,
+          "p90": 63.05665835763029,
+          "max": 100.32898493182202,
+          "worst_frame": 63
+        }
+      }
+    },
+    {
+      "label": "flight",
+      "start_frame": 84,
+      "end_frame_exclusive": 89,
+      "frames": 5,
+      "position_limit_violating_frames": 1,
+      "min_position_margin_rad": -0.0031784805655479254,
+      "residual": {
+        "force_N": {
+          "p50": 361.0934889288235,
+          "p90": 471.0086595422834,
+          "max": 484.52050415542595,
+          "worst_frame": 87
+        },
+        "moment_Nm": {
+          "p50": 33.022615347359064,
+          "p90": 94.2481084181487,
+          "max": 94.42740223408111,
+          "worst_frame": 85
+        },
+        "joint_max_Nm": {
+          "p50": 1.529332216421153e-14,
+          "p90": 1.5987211554602254e-14,
+          "max": 1.5987211554602254e-14,
+          "worst_frame": 87
+        },
+        "base_only_force_N": {
+          "p50": 361.0934889288235,
+          "p90": 471.0086595422834,
+          "max": 484.52050415542595,
+          "worst_frame": 87
+        },
+        "base_only_moment_Nm": {
+          "p50": 33.022615347359064,
+          "p90": 94.2481084181487,
+          "max": 94.42740223408111,
+          "worst_frame": 85
+        }
+      }
+    },
+    {
+      "label": "right_stance",
+      "start_frame": 89,
+      "end_frame_exclusive": 109,
+      "frames": 20,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009999999776482582,
+      "residual": {
+        "force_N": {
+          "p50": 88.44690552345611,
+          "p90": 208.12124751949906,
+          "max": 222.20122316973723,
+          "worst_frame": 92
+        },
+        "moment_Nm": {
+          "p50": 37.68865570918037,
+          "p90": 89.30922219700598,
+          "max": 105.29320136903549,
+          "worst_frame": 97
+        },
+        "joint_max_Nm": {
+          "p50": 4.929390229335695e-14,
+          "p90": 9.690026558928368e-14,
+          "max": 1.3200551762793111e-13,
+          "worst_frame": 99
+        },
+        "base_only_force_N": {
+          "p50": 88.44690552345605,
+          "p90": 208.12124751949924,
+          "max": 222.20122316973706,
+          "worst_frame": 92
+        },
+        "base_only_moment_Nm": {
+          "p50": 37.68865570918038,
+          "p90": 89.30922219700588,
+          "max": 105.2932013690354,
+          "worst_frame": 97
+        }
+      }
+    },
+    {
+      "label": "flight",
+      "start_frame": 109,
+      "end_frame_exclusive": 112,
+      "frames": 3,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.049388838261365975,
+      "residual": {
+        "force_N": {
+          "p50": 358.42751582920494,
+          "p90": 371.4078759521736,
+          "max": 374.65296598291576,
+          "worst_frame": 111
+        },
+        "moment_Nm": {
+          "p50": 39.97302690808457,
+          "p90": 51.33486332663651,
+          "max": 54.17532243127449,
+          "worst_frame": 110
+        },
+        "joint_max_Nm": {
+          "p50": 1.3863910020006642e-14,
+          "p90": 1.4852008511923032e-14,
+          "max": 1.509903313490213e-14,
+          "worst_frame": 110
+        },
+        "base_only_force_N": {
+          "p50": 358.42751582920494,
+          "p90": 371.4078759521736,
+          "max": 374.65296598291576,
+          "worst_frame": 111
+        },
+        "base_only_moment_Nm": {
+          "p50": 39.97302690808457,
+          "p90": 51.33486332663651,
+          "max": 54.17532243127449,
+          "worst_frame": 110
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 112,
+      "end_frame_exclusive": 140,
+      "frames": 28,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.041644485019683875,
+      "residual": {
+        "force_N": {
+          "p50": 86.93040658655465,
+          "p90": 154.7031462615645,
+          "max": 191.24735288853375,
+          "worst_frame": 135
+        },
+        "moment_Nm": {
+          "p50": 36.400784116561695,
+          "p90": 72.1867817850316,
+          "max": 84.38817610219655,
+          "worst_frame": 138
+        },
+        "joint_max_Nm": {
+          "p50": 6.826483822663931e-14,
+          "p90": 1.6662227153574356e-13,
+          "max": 2.717825964282383e-13,
+          "worst_frame": 126
+        },
+        "base_only_force_N": {
+          "p50": 86.93040658655468,
+          "p90": 154.70314626156457,
+          "max": 191.24735288853384,
+          "worst_frame": 135
+        },
+        "base_only_moment_Nm": {
+          "p50": 36.40078411656178,
+          "p90": 72.1867817850316,
+          "max": 84.38817610219658,
+          "worst_frame": 138
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 140,
+      "end_frame_exclusive": 149,
+      "frames": 9,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.07342889904975891,
+      "residual": {
+        "force_N": {
+          "p50": 99.50392194497613,
+          "p90": 176.3310086294657,
+          "max": 195.93580350744094,
+          "worst_frame": 142
+        },
+        "moment_Nm": {
+          "p50": 42.27727673501523,
+          "p90": 74.54735604431255,
+          "max": 86.68904272177399,
+          "worst_frame": 142
+        },
+        "joint_max_Nm": {
+          "p50": 1.0480505352461478e-13,
+          "p90": 1.3375967000683885e-13,
+          "max": 1.3500311979441904e-13,
+          "worst_frame": 143
+        },
+        "base_only_force_N": {
+          "p50": 99.50392194497609,
+          "p90": 176.33100862946606,
+          "max": 195.93580350744122,
+          "worst_frame": 142
+        },
+        "base_only_moment_Nm": {
+          "p50": 42.27727673501525,
+          "p90": 74.54735604431235,
+          "max": 86.68904272177382,
+          "worst_frame": 142
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 149,
+      "end_frame_exclusive": 150,
+      "frames": 1,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.12929338216781616,
+      "residual": {
+        "force_N": {
+          "p50": 156.2906632641278,
+          "p90": 156.2906632641278,
+          "max": 156.2906632641278,
+          "worst_frame": 149
+        },
+        "moment_Nm": {
+          "p50": 63.813731851040444,
+          "p90": 63.813731851040444,
+          "max": 63.813731851040444,
+          "worst_frame": 149
+        },
+        "joint_max_Nm": {
+          "p50": 2.1760371282653068e-14,
+          "p90": 2.1760371282653068e-14,
+          "max": 2.1760371282653068e-14,
+          "worst_frame": 149
+        },
+        "base_only_force_N": {
+          "p50": 156.2906632641278,
+          "p90": 156.2906632641278,
+          "max": 156.2906632641278,
+          "worst_frame": 149
+        },
+        "base_only_moment_Nm": {
+          "p50": 63.813731851040444,
+          "p90": 63.813731851040444,
+          "max": 63.813731851040444,
+          "worst_frame": 149
+        }
+      }
+    },
+    {
+      "label": "flight",
+      "start_frame": 150,
+      "end_frame_exclusive": 151,
+      "frames": 1,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.12016484141349792,
+      "residual": {
+        "force_N": {
+          "p50": 149.21845085721148,
+          "p90": 149.21845085721148,
+          "max": 149.21845085721148,
+          "worst_frame": 150
+        },
+        "moment_Nm": {
+          "p50": 214.64276222019487,
+          "p90": 214.64276222019487,
+          "max": 214.64276222019487,
+          "worst_frame": 150
+        },
+        "joint_max_Nm": {
+          "p50": 1.5987211554602254e-14,
+          "p90": 1.5987211554602254e-14,
+          "max": 1.5987211554602254e-14,
+          "worst_frame": 150
+        },
+        "base_only_force_N": {
+          "p50": 149.21845085721148,
+          "p90": 149.21845085721148,
+          "max": 149.21845085721148,
+          "worst_frame": 150
+        },
+        "base_only_moment_Nm": {
+          "p50": 214.64276222019487,
+          "p90": 214.64276222019487,
+          "max": 214.64276222019487,
+          "worst_frame": 150
+        }
+      }
+    },
+    {
+      "label": "right_stance",
+      "start_frame": 151,
+      "end_frame_exclusive": 155,
+      "frames": 4,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.1087648868560791,
+      "residual": {
+        "force_N": {
+          "p50": 215.08346715967193,
+          "p90": 280.26871343590153,
+          "max": 289.08015278741175,
+          "worst_frame": 151
+        },
+        "moment_Nm": {
+          "p50": 100.60946219692956,
+          "p90": 139.41853806924715,
+          "max": 145.7035243524529,
+          "worst_frame": 151
+        },
+        "joint_max_Nm": {
+          "p50": 5.5844218138645374e-14,
+          "p90": 8.668621376273223e-14,
+          "max": 9.947598300641403e-14,
+          "worst_frame": 151
+        },
+        "base_only_force_N": {
+          "p50": 215.08346715967198,
+          "p90": 280.2687134359015,
+          "max": 289.08015278741163,
+          "worst_frame": 151
+        },
+        "base_only_moment_Nm": {
+          "p50": 100.60946219692954,
+          "p90": 139.41853806924718,
+          "max": 145.70352435245294,
+          "worst_frame": 151
+        }
+      }
+    },
+    {
+      "label": "flight",
+      "start_frame": 155,
+      "end_frame_exclusive": 156,
+      "frames": 1,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.13245591521263123,
+      "residual": {
+        "force_N": {
+          "p50": 535.0598332713895,
+          "p90": 535.0598332713895,
+          "max": 535.0598332713895,
+          "worst_frame": 155
+        },
+        "moment_Nm": {
+          "p50": 111.24414360940374,
+          "p90": 111.24414360940374,
+          "max": 111.24414360940374,
+          "worst_frame": 155
+        },
+        "joint_max_Nm": {
+          "p50": 1.4210854715202004e-14,
+          "p90": 1.4210854715202004e-14,
+          "max": 1.4210854715202004e-14,
+          "worst_frame": 155
+        },
+        "base_only_force_N": {
+          "p50": 535.0598332713895,
+          "p90": 535.0598332713895,
+          "max": 535.0598332713895,
+          "worst_frame": 155
+        },
+        "base_only_moment_Nm": {
+          "p50": 111.24414360940374,
+          "p90": 111.24414360940374,
+          "max": 111.24414360940374,
+          "worst_frame": 155
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 156,
+      "end_frame_exclusive": 182,
+      "frames": 26,
+      "position_limit_violating_frames": 3,
+      "min_position_margin_rad": -0.0368836772441864,
+      "residual": {
+        "force_N": {
+          "p50": 107.87940108021971,
+          "p90": 176.82592366995954,
+          "max": 313.18771879643975,
+          "worst_frame": 173
+        },
+        "moment_Nm": {
+          "p50": 48.47694703745104,
+          "p90": 81.30114394457635,
+          "max": 138.54596283393212,
+          "worst_frame": 173
+        },
+        "joint_max_Nm": {
+          "p50": 6.905587213168474e-14,
+          "p90": 1.4033219031261979e-13,
+          "max": 6.548095399239173e-13,
+          "worst_frame": 169
+        },
+        "base_only_force_N": {
+          "p50": 107.87940108021971,
+          "p90": 176.82592366995954,
+          "max": 313.1877187964397,
+          "worst_frame": 173
+        },
+        "base_only_moment_Nm": {
+          "p50": 48.476947037450984,
+          "p90": 81.30114394457635,
+          "max": 138.54596283393212,
+          "worst_frame": 173
+        }
+      }
+    },
+    {
+      "label": "flight",
+      "start_frame": 182,
+      "end_frame_exclusive": 188,
+      "frames": 6,
+      "position_limit_violating_frames": 1,
+      "min_position_margin_rad": -0.006504862606525386,
+      "residual": {
+        "force_N": {
+          "p50": 347.66481900871656,
+          "p90": 500.50655431874486,
+          "max": 531.7129876030168,
+          "worst_frame": 186
+        },
+        "moment_Nm": {
+          "p50": 65.14106973633902,
+          "p90": 301.99149879550293,
+          "max": 398.37498933853675,
+          "worst_frame": 187
+        },
+        "joint_max_Nm": {
+          "p50": 1.6216195053431193e-14,
+          "p90": 2.161812395762297e-14,
+          "max": 2.636085794094356e-14,
+          "worst_frame": 187
+        },
+        "base_only_force_N": {
+          "p50": 347.66481900871656,
+          "p90": 500.50655431874486,
+          "max": 531.7129876030168,
+          "worst_frame": 186
+        },
+        "base_only_moment_Nm": {
+          "p50": 65.14106973633902,
+          "p90": 301.99149879550293,
+          "max": 398.37498933853675,
+          "worst_frame": 187
+        }
+      }
+    },
+    {
+      "label": "right_stance",
+      "start_frame": 188,
+      "end_frame_exclusive": 209,
+      "frames": 21,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009999999776482582,
+      "residual": {
+        "force_N": {
+          "p50": 135.92973154871564,
+          "p90": 267.37502671668284,
+          "max": 375.56321617988357,
+          "worst_frame": 192
+        },
+        "moment_Nm": {
+          "p50": 57.181524843538206,
+          "p90": 126.06950200481764,
+          "max": 204.27992623376625,
+          "worst_frame": 192
+        },
+        "joint_max_Nm": {
+          "p50": 9.103828801926284e-14,
+          "p90": 1.8740564655672642e-13,
+          "max": 3.197442310920451e-13,
+          "worst_frame": 190
+        },
+        "base_only_force_N": {
+          "p50": 135.9297315487156,
+          "p90": 267.37502671668295,
+          "max": 375.5632161798841,
+          "worst_frame": 192
+        },
+        "base_only_moment_Nm": {
+          "p50": 57.18152484353823,
+          "p90": 126.06950200481761,
+          "max": 204.27992623376608,
+          "worst_frame": 192
+        }
+      }
+    },
+    {
+      "label": "flight",
+      "start_frame": 209,
+      "end_frame_exclusive": 217,
+      "frames": 8,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.01000002148056034,
+      "residual": {
+        "force_N": {
+          "p50": 339.12583471875666,
+          "p90": 423.5286974124554,
+          "max": 423.9754822727913,
+          "worst_frame": 213
+        },
+        "moment_Nm": {
+          "p50": 76.8164543257121,
+          "p90": 149.8921100911664,
+          "max": 198.45884617019024,
+          "worst_frame": 216
+        },
+        "joint_max_Nm": {
+          "p50": 1.477290512141849e-14,
+          "p90": 1.6768531008182207e-14,
+          "max": 1.7555401576885288e-14,
+          "worst_frame": 215
+        },
+        "base_only_force_N": {
+          "p50": 339.12583471875666,
+          "p90": 423.5286974124554,
+          "max": 423.9754822727913,
+          "worst_frame": 213
+        },
+        "base_only_moment_Nm": {
+          "p50": 76.8164543257121,
+          "p90": 149.8921100911664,
+          "max": 198.45884617019024,
+          "worst_frame": 216
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 217,
+      "end_frame_exclusive": 235,
+      "frames": 18,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009999999776482582,
+      "residual": {
+        "force_N": {
+          "p50": 176.25812838113853,
+          "p90": 393.5089702305907,
+          "max": 541.65528352131,
+          "worst_frame": 221
+        },
+        "moment_Nm": {
+          "p50": 76.47965381244231,
+          "p90": 182.6723867314667,
+          "max": 221.59534870872207,
+          "worst_frame": 221
+        },
+        "joint_max_Nm": {
+          "p50": 7.460698725481052e-14,
+          "p90": 3.4754421562865937e-13,
+          "max": 9.707790127322369e-13,
+          "worst_frame": 226
+        },
+        "base_only_force_N": {
+          "p50": 176.2581283811385,
+          "p90": 393.5089702305909,
+          "max": 541.6552835213104,
+          "worst_frame": 221
+        },
+        "base_only_moment_Nm": {
+          "p50": 76.47965381244231,
+          "p90": 182.67238673146656,
+          "max": 221.59534870872182,
+          "worst_frame": 221
+        }
+      }
+    },
+    {
+      "label": "flight",
+      "start_frame": 235,
+      "end_frame_exclusive": 238,
+      "frames": 3,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.017910465598106384,
+      "residual": {
+        "force_N": {
+          "p50": 384.60764333459406,
+          "p90": 450.8513559483155,
+          "max": 467.4122841017458,
+          "worst_frame": 237
+        },
+        "moment_Nm": {
+          "p50": 165.10333048858274,
+          "p90": 221.74495715582077,
+          "max": 235.90536382263028,
+          "worst_frame": 237
+        },
+        "joint_max_Nm": {
+          "p50": 1.454392162258955e-14,
+          "p90": 1.6764367671839864e-14,
+          "max": 1.7319479184152442e-14,
+          "worst_frame": 236
+        },
+        "base_only_force_N": {
+          "p50": 384.60764333459406,
+          "p90": 450.8513559483155,
+          "max": 467.4122841017458,
+          "worst_frame": 237
+        },
+        "base_only_moment_Nm": {
+          "p50": 165.10333048858274,
+          "p90": 221.74495715582077,
+          "max": 235.90536382263028,
+          "worst_frame": 237
+        }
+      }
+    },
+    {
+      "label": "right_stance",
+      "start_frame": 238,
+      "end_frame_exclusive": 251,
+      "frames": 13,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.02766838791275028,
+      "residual": {
+        "force_N": {
+          "p50": 135.8055835315196,
+          "p90": 235.60716795127388,
+          "max": 270.26830256570344,
+          "worst_frame": 249
+        },
+        "moment_Nm": {
+          "p50": 64.82181187018806,
+          "p90": 100.03466280660172,
+          "max": 132.13528293638436,
+          "worst_frame": 249
+        },
+        "joint_max_Nm": {
+          "p50": 9.237055564881302e-14,
+          "p90": 1.310951347477385e-13,
+          "max": 1.8118839761882555e-13,
+          "worst_frame": 250
+        },
+        "base_only_force_N": {
+          "p50": 135.80558353151957,
+          "p90": 235.60716795127388,
+          "max": 270.26830256570327,
+          "worst_frame": 249
+        },
+        "base_only_moment_Nm": {
+          "p50": 64.82181187018806,
+          "p90": 100.03466280660173,
+          "max": 132.13528293638439,
+          "worst_frame": 249
+        }
+      }
+    }
+  ],
+  "geometric_flight_3cm_regions": []
+}

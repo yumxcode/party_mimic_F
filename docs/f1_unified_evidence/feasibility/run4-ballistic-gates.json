@@ -1,0 +1,202 @@
+{
+  "gates": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": null,
+    "R5": true,
+    "R6": true,
+    "R7": true,
+    "R8": false,
+    "R9": false
+  },
+  "pose_gates_pass": false,
+  "complete": true,
+  "sim": {
+    "success": true,
+    "complete": true,
+    "fell_at": null,
+    "fell_at_s": null,
+    "frames_played": 274,
+    "frames_total": 274,
+    "parity": null,
+    "attempted_frame": 273,
+    "stage": "done",
+    "project_ankle_target": false,
+    "source_fps": 50.0,
+    "source_frames": 274,
+    "end_s": 5.46,
+    "sha256": {
+      "onnx": "9502a8d56e85dc01e5e5c5a20c7320a0c1e0440429f6f63a6308aa711f05b995",
+      "reference": "372d78c9e42b2e290386e2869ff3b47650f20e044a9ab3c7acd870739f2cf75d",
+      "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+    },
+    "observation_history": 10,
+    "joint_err_rad": 0.036511217771401205,
+    "body_err_m": 0.8885363896836125,
+    "body_err_local_m": 0.012235537377545997,
+    "root_err_m": 0.8883463425468244,
+    "min_base_z": 0.5145646325031452,
+    "max_tilt_rad": 0.3365353814555274,
+    "ankle": {
+      "tendons": [
+        "left_ankle_sum",
+        "left_ankle_diff",
+        "right_ankle_sum",
+        "right_ankle_diff"
+      ],
+      "control": {
+        "measured": {
+          "frames": 274,
+          "min_margin_rad": 0.028629184607831926,
+          "violating_frames": 0
+        },
+        "reference": {
+          "frames": 274,
+          "min_margin_rad": 0.030999971181154273,
+          "violating_frames": 0
+        },
+        "raw_pd_target": {
+          "frames": 273,
+          "min_margin_rad": -1.4153190964614355,
+          "violating_frames": 204
+        },
+        "applied_pd_target": {
+          "frames": 273,
+          "min_margin_rad": -1.4153190964614355,
+          "violating_frames": 204
+        }
+      },
+      "substeps": 1092,
+      "min_margin_rad": 0.027580306708342328,
+      "min_margin_by_tendon_rad": [
+        0.07487777060970258,
+        0.027580306708342328,
+        0.08017678608316747,
+        0.07596804506430543
+      ],
+      "violating_substeps": 0,
+      "initial_min_margin_rad": 0.03100000202655795
+    }
+  },
+  "flat_pct": [
+    88.57142857142857,
+    84.92063492063492
+  ],
+  "stance_frames": [
+    70,
+    126
+  ],
+  "roll_ratio": 2.0034047566078463,
+  "R4_diagnostic_pass": false,
+  "adduct_pct": 0.0,
+  "body_limit_m": 0.05,
+  "gait_rollout": {
+    "frames": 274,
+    "fps": 50.0,
+    "feet": {
+      "left": {
+        "stance_runs": 8,
+        "stance_frames": 124,
+        "contact_pct": 45.25547445255474
+      },
+      "right": {
+        "stance_runs": 5,
+        "stance_frames": 213,
+        "contact_pct": 78.83211678832117
+      }
+    },
+    "slip_p50": 0.48510587168959896,
+    "slip_p95": 3.4288615096049777,
+    "slip_interior_p50": 0.3394625411626085,
+    "slip_interior_p95": 3.4457632317355666,
+    "stance_frames_total": 324,
+    "slip_drift_rate_p50": 0.06997964463284022,
+    "slip_drift_rate_p95": 0.8981160437409912,
+    "slip_drift_cm_p50": 1.8178626966205351,
+    "slip_drift_cm_p95": 104.9206721126771,
+    "stance_runs": 13,
+    "slip_mid_drift_cm_p50": 0.638443036460807,
+    "slip_mid_drift_cm_p90": 6.144876981338836,
+    "swing_apex_median_m": 0.08902018520916588,
+    "swing_apex_p25_m": 0.0643089852338638,
+    "swing_apexes_m": [
+      0.0637,
+      0.1577,
+      0.1728,
+      0.1586,
+      0.1629,
+      0.1346,
+      0.0934,
+      0.0492,
+      0.0847,
+      0.0763,
+      0.0645,
+      0.0387
+    ],
+    "roll_excursion_deg": 41.429815100974565,
+    "cadence_steps_per_s": 1.1861313868613137,
+    "flight_pct": 0.7299270072992701,
+    "flight_runs": 1,
+    "double_support_pct": 25.547445255474454,
+    "speed_mean_mps": 1.625162374259375,
+    "speed_p95_mps": 2.066055839710088,
+    "net_disp_m": 6.078182917487167,
+    "duration_s": 5.48
+  },
+  "gait_reference": {
+    "frames": 274,
+    "fps": 50.0,
+    "feet": {
+      "left": {
+        "stance_runs": 6,
+        "stance_frames": 86,
+        "contact_pct": 31.386861313868614
+      },
+      "right": {
+        "stance_runs": 7,
+        "stance_frames": 136,
+        "contact_pct": 52.919708029197075
+      }
+    },
+    "slip_p50": 0.5471415270048177,
+    "slip_p95": 3.3967110926956092,
+    "slip_interior_p50": 0.3802653283977374,
+    "slip_interior_p95": 2.620456878681042,
+    "stance_frames_total": 209,
+    "slip_drift_rate_p50": 0.5341614196700063,
+    "slip_drift_rate_p95": 0.9601826016947264,
+    "slip_drift_cm_p50": 11.790865500268884,
+    "slip_drift_cm_p95": 30.474384585861266,
+    "stance_runs": 13,
+    "slip_mid_drift_cm_p50": 3.2942525112701753,
+    "slip_mid_drift_cm_p90": 8.607955341959391,
+    "swing_apex_median_m": 0.11008128325671482,
+    "swing_apex_p25_m": 0.0701944702483289,
+    "swing_apexes_m": [
+      0.0693,
+      0.1999,
+      0.2176,
+      0.2083,
+      0.1897,
+      0.1212,
+      0.0486,
+      0.1175,
+      0.1142,
+      0.106,
+      0.0734,
+      0.073,
+      0.0579,
+      0.0557
+    ],
+    "roll_excursion_deg": 20.679702872984738,
+    "cadence_steps_per_s": 1.1861313868613137,
+    "flight_pct": 16.78832116788321,
+    "flight_runs": 10,
+    "double_support_pct": 1.824817518248175,
+    "speed_mean_mps": 1.9960824090872162,
+    "speed_p95_mps": 2.5298315467117773,
+    "net_disp_m": 7.363212341686416,
+    "duration_s": 5.48
+  }
+}

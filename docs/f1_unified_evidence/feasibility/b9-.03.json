@@ -1,0 +1,1283 @@
+{
+  "schema_version": 1,
+  "reference": "data/testsets/f1_walk_holdout_roll_v6/Male2_B9_turn_left_90_weichai_f1_29.npz",
+  "raw_npz": "feasibility/b9-.03.npz",
+  "sha256": {
+    "reference": "9b25f7095ea466327e1dab93641bbcd6770a645bf16786d068e726584304fccc",
+    "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+  },
+  "versions": {
+    "mujoco": "3.11.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "fps": 50,
+  "source_frames": 252,
+  "excluded_endpoint_frames": [
+    0,
+    251
+  ],
+  "contact_height_m": 0.03,
+  "friction_by_corner": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "body_weight_N": 316.07461405260005,
+  "moment_arm_for_residual_weight_m": 0.5,
+  "position_limit_tolerance_rad": 1e-06,
+  "context": "docs/f1_unified_report.md: R9 contact vs clearance, B9/W6 slip, ref6 A4/hard diamond",
+  "residual_convention": "demand minus fitted forces; root xyz world N, root moment local about free joint Nm, then model DOF order Nm",
+  "base_only": "minimum weighted root residual using only admissible contact forces; no joint equations",
+  "limitations": [
+    "Framewise fixed-path force fit; residuals are not applied root forces and small residuals are not closed-loop evidence.",
+    "Centered 50 Hz differences, no smoothing or impacts; transition frames can be dominated by discretization.",
+    "Eligible sphere-bottom contacts use a unilateral friction pyramid, not stick/slip, complementarity, penetration or collision feasibility. Check corner heights and speeds separately.",
+    "Flight means no eligible corner, not measured unloading; geometric >3 cm is separately listed (no duration filter).",
+    "Nominal D2 model only; bounded independent torques, ideal inward stop reactions and simple Coulomb joint friction approximate PD and MuJoCo's compliant constraints. Check joint and tendon pose margins independently."
+  ],
+  "by_phase": {
+    "flight": {
+      "frames": 0
+    },
+    "left_stance": {
+      "frames": 72,
+      "position_limit_violating_frames": 3,
+      "min_position_margin_rad": -0.0368836772441864,
+      "residual": {
+        "force_N": {
+          "p50": 81.17894101670552,
+          "p90": 232.55886174763398,
+          "max": 541.65528352131,
+          "worst_frame": 221
+        },
+        "moment_Nm": {
+          "p50": 36.66752169608475,
+          "p90": 108.27684752146686,
+          "max": 221.59534870872207,
+          "worst_frame": 221
+        },
+        "joint_max_Nm": {
+          "p50": 6.927791673660977e-14,
+          "p90": 2.357669615093982e-13,
+          "max": 6.548095399239173e-13,
+          "worst_frame": 169
+        },
+        "base_only_force_N": {
+          "p50": 81.17894101670558,
+          "p90": 232.5588617476341,
+          "max": 541.6552835213104,
+          "worst_frame": 221
+        },
+        "base_only_moment_Nm": {
+          "p50": 36.66752169608472,
+          "p90": 108.27684752146682,
+          "max": 221.59534870872182,
+          "worst_frame": 221
+        }
+      }
+    },
+    "right_stance": {
+      "frames": 66,
+      "position_limit_violating_frames": 1,
+      "min_position_margin_rad": -0.006504862606525386,
+      "residual": {
+        "force_N": {
+          "p50": 95.0642936504432,
+          "p90": 227.1032865565096,
+          "max": 418.18084869687306,
+          "worst_frame": 42
+        },
+        "moment_Nm": {
+          "p50": 40.74887461156105,
+          "p90": 113.94339671757841,
+          "max": 225.22203618859695,
+          "worst_frame": 187
+        },
+        "joint_max_Nm": {
+          "p50": 8.43769498715119e-14,
+          "p90": 2.0516921495072893e-13,
+          "max": 8.526512829121202e-13,
+          "worst_frame": 43
+        },
+        "base_only_force_N": {
+          "p50": 95.06429365044323,
+          "p90": 227.1032865565094,
+          "max": 418.18084869687306,
+          "worst_frame": 42
+        },
+        "base_only_moment_Nm": {
+          "p50": 40.748874611561035,
+          "p90": 113.94339671757841,
+          "max": 225.22203618859703,
+          "worst_frame": 187
+        }
+      }
+    },
+    "double_stance": {
+      "frames": 112,
+      "position_limit_violating_frames": 1,
+      "min_position_margin_rad": -0.0031784805655479254,
+      "residual": {
+        "force_N": {
+          "p50": 38.14851887860905,
+          "p90": 142.0129113463203,
+          "max": 272.9757554414227,
+          "worst_frame": 151
+        },
+        "moment_Nm": {
+          "p50": 17.204214922002173,
+          "p90": 61.098403807425036,
+          "max": 122.47100194526078,
+          "worst_frame": 151
+        },
+        "joint_max_Nm": {
+          "p50": 8.79296635503124e-14,
+          "p90": 2.9094504583326866e-13,
+          "max": 1.8063328610651297e-12,
+          "worst_frame": 143
+        },
+        "base_only_force_N": {
+          "p50": 38.14851887860917,
+          "p90": 142.01291134632018,
+          "max": 272.9757554414224,
+          "worst_frame": 151
+        },
+        "base_only_moment_Nm": {
+          "p50": 17.204214922002112,
+          "p90": 61.09840380742497,
+          "max": 122.47100194526097,
+          "worst_frame": 151
+        }
+      }
+    }
+  },
+  "phase_regions": [
+    {
+      "label": "double_stance",
+      "start_frame": 1,
+      "end_frame_exclusive": 36,
+      "frames": 35,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009999999776482582,
+      "residual": {
+        "force_N": {
+          "p50": 15.179117814556573,
+          "p90": 79.02662256925184,
+          "max": 112.18228129633245,
+          "worst_frame": 19
+        },
+        "moment_Nm": {
+          "p50": 6.756324506450796,
+          "p90": 33.48423604832238,
+          "max": 46.86319262764812,
+          "worst_frame": 19
+        },
+        "joint_max_Nm": {
+          "p50": 7.460698725481052e-14,
+          "p90": 1.8971491044794677e-13,
+          "max": 1.0329515021112456e-12,
+          "worst_frame": 13
+        },
+        "base_only_force_N": {
+          "p50": 15.179117814556495,
+          "p90": 79.02662256925134,
+          "max": 112.1822812963325,
+          "worst_frame": 19
+        },
+        "base_only_moment_Nm": {
+          "p50": 6.756324506450844,
+          "p90": 33.48423604832261,
+          "max": 46.863192627648075,
+          "worst_frame": 19
+        }
+      }
+    },
+    {
+      "label": "right_stance",
+      "start_frame": 36,
+      "end_frame_exclusive": 51,
+      "frames": 15,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.01000002148056034,
+      "residual": {
+        "force_N": {
+          "p50": 48.72867755359063,
+          "p90": 131.9690301614295,
+          "max": 418.18084869687306,
+          "worst_frame": 42
+        },
+        "moment_Nm": {
+          "p50": 20.11350273814222,
+          "p90": 53.7156647094803,
+          "max": 195.68288161294663,
+          "worst_frame": 42
+        },
+        "joint_max_Nm": {
+          "p50": 8.348877145181177e-14,
+          "p90": 4.892974914127989e-13,
+          "max": 8.526512829121202e-13,
+          "worst_frame": 43
+        },
+        "base_only_force_N": {
+          "p50": 48.72867755359053,
+          "p90": 131.96903016142937,
+          "max": 418.18084869687306,
+          "worst_frame": 42
+        },
+        "base_only_moment_Nm": {
+          "p50": 20.11350273814227,
+          "p90": 53.71566470948039,
+          "max": 195.68288161294663,
+          "worst_frame": 42
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 51,
+      "end_frame_exclusive": 56,
+      "frames": 5,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.028874671086668968,
+      "residual": {
+        "force_N": {
+          "p50": 23.766125365800736,
+          "p90": 40.30630723505004,
+          "max": 46.04811268221739,
+          "worst_frame": 51
+        },
+        "moment_Nm": {
+          "p50": 9.816144048170127,
+          "p90": 17.264687032769103,
+          "max": 19.51792592604846,
+          "worst_frame": 51
+        },
+        "joint_max_Nm": {
+          "p50": 8.881784197001252e-14,
+          "p90": 1.2594369991347777e-13,
+          "max": 1.3589129821411916e-13,
+          "worst_frame": 51
+        },
+        "base_only_force_N": {
+          "p50": 23.766125365800782,
+          "p90": 40.3063072350502,
+          "max": 46.04811268221764,
+          "worst_frame": 51
+        },
+        "base_only_moment_Nm": {
+          "p50": 9.81614404817009,
+          "p90": 17.26468703276902,
+          "max": 19.517925926048317,
+          "worst_frame": 51
+        }
+      }
+    },
+    {
+      "label": "right_stance",
+      "start_frame": 56,
+      "end_frame_exclusive": 57,
+      "frames": 1,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.019737103953957558,
+      "residual": {
+        "force_N": {
+          "p50": 55.884101254808556,
+          "p90": 55.884101254808556,
+          "max": 55.884101254808556,
+          "worst_frame": 56
+        },
+        "moment_Nm": {
+          "p50": 23.48295029268917,
+          "p90": 23.48295029268917,
+          "max": 23.48295029268917,
+          "worst_frame": 56
+        },
+        "joint_max_Nm": {
+          "p50": 3.4861002973229915e-13,
+          "p90": 3.4861002973229915e-13,
+          "max": 3.4861002973229915e-13,
+          "worst_frame": 56
+        },
+        "base_only_force_N": {
+          "p50": 55.88410125480833,
+          "p90": 55.88410125480833,
+          "max": 55.88410125480833,
+          "worst_frame": 56
+        },
+        "base_only_moment_Nm": {
+          "p50": 23.482950292689303,
+          "p90": 23.482950292689303,
+          "max": 23.482950292689303,
+          "worst_frame": 56
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 57,
+      "end_frame_exclusive": 62,
+      "frames": 5,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.013135157823562671,
+      "residual": {
+        "force_N": {
+          "p50": 52.38654405940429,
+          "p90": 134.65272795694526,
+          "max": 144.341775888988,
+          "worst_frame": 59
+        },
+        "moment_Nm": {
+          "p50": 23.53796221591592,
+          "p90": 61.95806684817612,
+          "max": 67.6074417776521,
+          "worst_frame": 59
+        },
+        "joint_max_Nm": {
+          "p50": 1.4788170688007085e-13,
+          "p90": 5.064393349130114e-13,
+          "max": 7.114309141798003e-13,
+          "worst_frame": 57
+        },
+        "base_only_force_N": {
+          "p50": 52.386544059404386,
+          "p90": 134.65272795694534,
+          "max": 144.34177588898805,
+          "worst_frame": 59
+        },
+        "base_only_moment_Nm": {
+          "p50": 23.53796221591586,
+          "p90": 61.95806684817604,
+          "max": 67.60744177765204,
+          "worst_frame": 59
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 62,
+      "end_frame_exclusive": 77,
+      "frames": 15,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009533945024013613,
+      "residual": {
+        "force_N": {
+          "p50": 57.30220838102311,
+          "p90": 116.12402712947139,
+          "max": 182.914352064066,
+          "worst_frame": 64
+        },
+        "moment_Nm": {
+          "p50": 22.70180275152639,
+          "p90": 60.792128064870525,
+          "max": 77.83679435087859,
+          "worst_frame": 64
+        },
+        "joint_max_Nm": {
+          "p50": 6.394884621840902e-14,
+          "p90": 1.911804048404519e-13,
+          "max": 6.021849685566849e-13,
+          "worst_frame": 74
+        },
+        "base_only_force_N": {
+          "p50": 57.30220838102312,
+          "p90": 116.12402712947112,
+          "max": 182.91435206406592,
+          "worst_frame": 64
+        },
+        "base_only_moment_Nm": {
+          "p50": 22.701802751526376,
+          "p90": 60.79212806487064,
+          "max": 77.83679435087865,
+          "worst_frame": 64
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 77,
+      "end_frame_exclusive": 81,
+      "frames": 4,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.06000859662890434,
+      "residual": {
+        "force_N": {
+          "p50": 27.239822823040715,
+          "p90": 54.99079958146807,
+          "max": 63.512236916513785,
+          "worst_frame": 79
+        },
+        "moment_Nm": {
+          "p50": 12.818862093130237,
+          "p90": 24.245393308807564,
+          "max": 27.148369562641623,
+          "worst_frame": 79
+        },
+        "joint_max_Nm": {
+          "p50": 9.658940314238862e-14,
+          "p90": 1.7350565428841948e-13,
+          "max": 1.9895196601282805e-13,
+          "worst_frame": 78
+        },
+        "base_only_force_N": {
+          "p50": 27.23982282304062,
+          "p90": 54.990799581468245,
+          "max": 63.512236916514055,
+          "worst_frame": 79
+        },
+        "base_only_moment_Nm": {
+          "p50": 12.8188620931303,
+          "p90": 24.24539330880748,
+          "max": 27.14836956264149,
+          "worst_frame": 79
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 81,
+      "end_frame_exclusive": 85,
+      "frames": 4,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009999999776482582,
+      "residual": {
+        "force_N": {
+          "p50": 55.35225590907929,
+          "p90": 111.74711178662207,
+          "max": 129.37016324378789,
+          "worst_frame": 82
+        },
+        "moment_Nm": {
+          "p50": 22.84260910872934,
+          "p90": 47.12137883281422,
+          "max": 54.888046009878025,
+          "worst_frame": 82
+        },
+        "joint_max_Nm": {
+          "p50": 6.750155989720952e-14,
+          "p90": 1.6089352072867772e-13,
+          "max": 1.9939605522267811e-13,
+          "worst_frame": 84
+        },
+        "base_only_force_N": {
+          "p50": 55.352255909079055,
+          "p90": 111.74711178662199,
+          "max": 129.37016324378789,
+          "worst_frame": 82
+        },
+        "base_only_moment_Nm": {
+          "p50": 22.842609108729476,
+          "p90": 47.12137883281428,
+          "max": 54.888046009878046,
+          "worst_frame": 82
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 85,
+      "end_frame_exclusive": 88,
+      "frames": 3,
+      "position_limit_violating_frames": 1,
+      "min_position_margin_rad": -0.0031784805655479254,
+      "residual": {
+        "force_N": {
+          "p50": 17.391345783527278,
+          "p90": 42.09233722321841,
+          "max": 48.267585083141185,
+          "worst_frame": 87
+        },
+        "moment_Nm": {
+          "p50": 8.595961200051955,
+          "p90": 17.693671197686236,
+          "max": 19.968098697094806,
+          "worst_frame": 87
+        },
+        "joint_max_Nm": {
+          "p50": 1.234568003383174e-13,
+          "p90": 2.0943247136528954e-13,
+          "max": 2.3092638912203256e-13,
+          "worst_frame": 87
+        },
+        "base_only_force_N": {
+          "p50": 17.3913457835272,
+          "p90": 42.092337223218216,
+          "max": 48.267585083140965,
+          "worst_frame": 87
+        },
+        "base_only_moment_Nm": {
+          "p50": 8.59596120005199,
+          "p90": 17.693671197686367,
+          "max": 19.96809869709496,
+          "worst_frame": 87
+        }
+      }
+    },
+    {
+      "label": "right_stance",
+      "start_frame": 88,
+      "end_frame_exclusive": 101,
+      "frames": 13,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009358138591051168,
+      "residual": {
+        "force_N": {
+          "p50": 97.78193048150362,
+          "p90": 207.77401971223136,
+          "max": 224.96719732150706,
+          "worst_frame": 92
+        },
+        "moment_Nm": {
+          "p50": 39.23274187041869,
+          "p90": 96.81982146974423,
+          "max": 105.29320136903549,
+          "worst_frame": 97
+        },
+        "joint_max_Nm": {
+          "p50": 6.106226635438361e-14,
+          "p90": 1.2958523143424828e-13,
+          "max": 3.0331293032759277e-13,
+          "worst_frame": 88
+        },
+        "base_only_force_N": {
+          "p50": 97.78193048150371,
+          "p90": 207.7740197122315,
+          "max": 224.96719732150697,
+          "worst_frame": 92
+        },
+        "base_only_moment_Nm": {
+          "p50": 39.232741870418636,
+          "p90": 96.81982146974427,
+          "max": 105.2932013690354,
+          "worst_frame": 97
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 101,
+      "end_frame_exclusive": 112,
+      "frames": 11,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009999999776482582,
+      "residual": {
+        "force_N": {
+          "p50": 43.128146866622,
+          "p90": 54.754915656427045,
+          "max": 139.94916448262933,
+          "worst_frame": 107
+        },
+        "moment_Nm": {
+          "p50": 18.646510617994323,
+          "p90": 23.164860502964157,
+          "max": 61.30416222835384,
+          "worst_frame": 107
+        },
+        "joint_max_Nm": {
+          "p50": 4.884981308350689e-14,
+          "p90": 1.234568003383174e-13,
+          "max": 1.8207657603852567e-13,
+          "worst_frame": 110
+        },
+        "base_only_force_N": {
+          "p50": 43.12814686662208,
+          "p90": 54.754915656427016,
+          "max": 139.94916448262944,
+          "worst_frame": 107
+        },
+        "base_only_moment_Nm": {
+          "p50": 18.64651061799428,
+          "p90": 23.164860502964167,
+          "max": 61.30416222835378,
+          "worst_frame": 107
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 112,
+      "end_frame_exclusive": 122,
+      "frames": 10,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.041644485019683875,
+      "residual": {
+        "force_N": {
+          "p50": 77.056019641848,
+          "p90": 103.23605968950493,
+          "max": 117.40913364829859,
+          "worst_frame": 120
+        },
+        "moment_Nm": {
+          "p50": 32.28878102635949,
+          "p90": 48.245877613605366,
+          "max": 51.953147389341126,
+          "worst_frame": 114
+        },
+        "joint_max_Nm": {
+          "p50": 6.228351168147128e-14,
+          "p90": 2.55617749189696e-13,
+          "max": 3.979039320256561e-13,
+          "worst_frame": 113
+        },
+        "base_only_force_N": {
+          "p50": 77.05601964184848,
+          "p90": 103.23605968950451,
+          "max": 117.40913364829863,
+          "worst_frame": 120
+        },
+        "base_only_moment_Nm": {
+          "p50": 32.28878102635956,
+          "p90": 48.245877613605316,
+          "max": 51.953147389341176,
+          "worst_frame": 114
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 122,
+      "end_frame_exclusive": 128,
+      "frames": 6,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.13261736929416656,
+      "residual": {
+        "force_N": {
+          "p50": 51.726742910715714,
+          "p90": 87.78020898887084,
+          "max": 113.99599388209879,
+          "worst_frame": 123
+        },
+        "moment_Nm": {
+          "p50": 23.472260578399855,
+          "p90": 38.680325397365195,
+          "max": 48.68002929985407,
+          "worst_frame": 123
+        },
+        "joint_max_Nm": {
+          "p50": 7.803480084334069e-14,
+          "p90": 2.823297151621773e-13,
+          "max": 2.9309887850104133e-13,
+          "worst_frame": 127
+        },
+        "base_only_force_N": {
+          "p50": 51.726742910715686,
+          "p90": 87.7802089888709,
+          "max": 113.99599388209901,
+          "worst_frame": 123
+        },
+        "base_only_moment_Nm": {
+          "p50": 23.47226057839991,
+          "p90": 38.68032539736514,
+          "max": 48.68002929985394,
+          "worst_frame": 123
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 128,
+      "end_frame_exclusive": 130,
+      "frames": 2,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.15967407822608948,
+      "residual": {
+        "force_N": {
+          "p50": 26.557381477845695,
+          "p90": 27.323269349499174,
+          "max": 27.514741317412543,
+          "worst_frame": 128
+        },
+        "moment_Nm": {
+          "p50": 10.999767762452827,
+          "p90": 11.31917089492557,
+          "max": 11.399021678043756,
+          "worst_frame": 128
+        },
+        "joint_max_Nm": {
+          "p50": 8.518186156436514e-14,
+          "p90": 9.124367927881849e-14,
+          "max": 9.275913370743183e-14,
+          "worst_frame": 129
+        },
+        "base_only_force_N": {
+          "p50": 26.557381477845645,
+          "p90": 27.323269349499164,
+          "max": 27.514741317412543,
+          "worst_frame": 128
+        },
+        "base_only_moment_Nm": {
+          "p50": 10.999767762452858,
+          "p90": 11.319170894925577,
+          "max": 11.399021678043756,
+          "worst_frame": 128
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 130,
+      "end_frame_exclusive": 159,
+      "frames": 29,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.06977231800556183,
+      "residual": {
+        "force_N": {
+          "p50": 72.79812094329625,
+          "p90": 179.43310748162577,
+          "max": 272.9757554414227,
+          "worst_frame": 151
+        },
+        "moment_Nm": {
+          "p50": 30.841696349524494,
+          "p90": 77.79657327819149,
+          "max": 122.47100194526078,
+          "worst_frame": 151
+        },
+        "joint_max_Nm": {
+          "p50": 9.114931032172535e-14,
+          "p90": 6.997957768817287e-13,
+          "max": 1.8063328610651297e-12,
+          "worst_frame": 143
+        },
+        "base_only_force_N": {
+          "p50": 72.7981209432963,
+          "p90": 179.43310748162594,
+          "max": 272.9757554414224,
+          "worst_frame": 151
+        },
+        "base_only_moment_Nm": {
+          "p50": 30.841696349524472,
+          "p90": 77.79657327819139,
+          "max": 122.47100194526097,
+          "worst_frame": 151
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 159,
+      "end_frame_exclusive": 172,
+      "frames": 13,
+      "position_limit_violating_frames": 3,
+      "min_position_margin_rad": -0.0368836772441864,
+      "residual": {
+        "force_N": {
+          "p50": 79.42479694634044,
+          "p90": 127.79134157211834,
+          "max": 136.35147235906723,
+          "worst_frame": 165
+        },
+        "moment_Nm": {
+          "p50": 33.21368364525302,
+          "p90": 69.36792006140031,
+          "max": 83.57426246034319,
+          "worst_frame": 166
+        },
+        "joint_max_Nm": {
+          "p50": 7.815970093361102e-14,
+          "p90": 2.849276370398002e-13,
+          "max": 6.548095399239173e-13,
+          "worst_frame": 169
+        },
+        "base_only_force_N": {
+          "p50": 79.4247969463404,
+          "p90": 127.79134157211837,
+          "max": 136.35147235906723,
+          "worst_frame": 165
+        },
+        "base_only_moment_Nm": {
+          "p50": 33.21368364525304,
+          "p90": 69.3679200614003,
+          "max": 83.57426246034318,
+          "worst_frame": 166
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 172,
+      "end_frame_exclusive": 174,
+      "frames": 2,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.17393401265144348,
+      "residual": {
+        "force_N": {
+          "p50": 178.10505659198083,
+          "p90": 204.5640386926178,
+          "max": 211.17878421777704,
+          "worst_frame": 173
+        },
+        "moment_Nm": {
+          "p50": 73.15894917622988,
+          "p90": 84.28884610196123,
+          "max": 87.07132033339407,
+          "worst_frame": 173
+        },
+        "joint_max_Nm": {
+          "p50": 1.4832579608992091e-13,
+          "p90": 2.3430146711689305e-13,
+          "max": 2.5579538487363607e-13,
+          "worst_frame": 173
+        },
+        "base_only_force_N": {
+          "p50": 178.1050565919808,
+          "p90": 204.5640386926176,
+          "max": 211.1787842177768,
+          "worst_frame": 173
+        },
+        "base_only_moment_Nm": {
+          "p50": 73.15894917622988,
+          "p90": 84.28884610196133,
+          "max": 87.07132033339418,
+          "worst_frame": 173
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 174,
+      "end_frame_exclusive": 177,
+      "frames": 3,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.13916203379631042,
+      "residual": {
+        "force_N": {
+          "p50": 160.00960010755355,
+          "p90": 193.38057298035525,
+          "max": 201.72331619855566,
+          "worst_frame": 174
+        },
+        "moment_Nm": {
+          "p50": 68.02474558495999,
+          "p90": 76.55988857858546,
+          "max": 78.69367432699183,
+          "worst_frame": 174
+        },
+        "joint_max_Nm": {
+          "p50": 3.7969627442180354e-14,
+          "p90": 3.885780586188048e-14,
+          "max": 3.907985046680551e-14,
+          "worst_frame": 175
+        },
+        "base_only_force_N": {
+          "p50": 160.00960010755333,
+          "p90": 193.38057298035494,
+          "max": 201.72331619855535,
+          "worst_frame": 174
+        },
+        "base_only_moment_Nm": {
+          "p50": 68.02474558496013,
+          "p90": 76.55988857858566,
+          "max": 78.69367432699204,
+          "worst_frame": 174
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 177,
+      "end_frame_exclusive": 180,
+      "frames": 3,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.06223466992378235,
+      "residual": {
+        "force_N": {
+          "p50": 69.91930989689294,
+          "p90": 99.87393985241182,
+          "max": 107.36259734129155,
+          "worst_frame": 179
+        },
+        "moment_Nm": {
+          "p50": 30.351195746395764,
+          "p90": 43.33628946484629,
+          "max": 46.58256289445892,
+          "worst_frame": 179
+        },
+        "joint_max_Nm": {
+          "p50": 1.4477308241112041e-13,
+          "p90": 2.1760371282653068e-13,
+          "max": 2.3581137043038325e-13,
+          "worst_frame": 178
+        },
+        "base_only_force_N": {
+          "p50": 69.91930989689281,
+          "p90": 99.87393985241188,
+          "max": 107.36259734129165,
+          "worst_frame": 179
+        },
+        "base_only_moment_Nm": {
+          "p50": 30.35119574639583,
+          "p90": 43.336289464846246,
+          "max": 46.58256289445885,
+          "worst_frame": 179
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 180,
+      "end_frame_exclusive": 183,
+      "frames": 3,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009999999776482582,
+      "residual": {
+        "force_N": {
+          "p50": 103.4993064717107,
+          "p90": 106.74969036979186,
+          "max": 107.56228634431216,
+          "worst_frame": 180
+        },
+        "moment_Nm": {
+          "p50": 45.115947884107854,
+          "p90": 54.623846537464175,
+          "max": 57.00082120080326,
+          "worst_frame": 180
+        },
+        "joint_max_Nm": {
+          "p50": 1.0835776720341528e-13,
+          "p90": 1.666222715357435e-13,
+          "max": 1.8118839761882555e-13,
+          "worst_frame": 180
+        },
+        "base_only_force_N": {
+          "p50": 103.49930647171078,
+          "p90": 106.74969036979192,
+          "max": 107.56228634431221,
+          "worst_frame": 180
+        },
+        "base_only_moment_Nm": {
+          "p50": 45.1159478841078,
+          "p90": 54.62384653746415,
+          "max": 57.000821200803244,
+          "worst_frame": 180
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 183,
+      "end_frame_exclusive": 186,
+      "frames": 3,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.027796239875793494,
+      "residual": {
+        "force_N": {
+          "p50": 82.17050061341503,
+          "p90": 85.58664458033788,
+          "max": 86.44068057206859,
+          "worst_frame": 185
+        },
+        "moment_Nm": {
+          "p50": 37.620672028323874,
+          "p90": 39.47696790674715,
+          "max": 39.94104187635297,
+          "worst_frame": 185
+        },
+        "joint_max_Nm": {
+          "p50": 1.0835776720341528e-13,
+          "p90": 1.2967404927621828e-13,
+          "max": 1.3500311979441904e-13,
+          "worst_frame": 185
+        },
+        "base_only_force_N": {
+          "p50": 82.17050061341513,
+          "p90": 85.58664458033806,
+          "max": 86.4406805720688,
+          "worst_frame": 185
+        },
+        "base_only_moment_Nm": {
+          "p50": 37.62067202832382,
+          "p90": 39.476967906747056,
+          "max": 39.94104187635286,
+          "worst_frame": 185
+        }
+      }
+    },
+    {
+      "label": "right_stance",
+      "start_frame": 186,
+      "end_frame_exclusive": 211,
+      "frames": 25,
+      "position_limit_violating_frames": 1,
+      "min_position_margin_rad": -0.006504862606525386,
+      "residual": {
+        "force_N": {
+          "p50": 125.30332325979033,
+          "p90": 288.1266989732187,
+          "max": 382.30295463917236,
+          "worst_frame": 187
+        },
+        "moment_Nm": {
+          "p50": 57.181524843538206,
+          "p90": 134.9905437349892,
+          "max": 225.22203618859695,
+          "worst_frame": 187
+        },
+        "joint_max_Nm": {
+          "p50": 8.526512829121202e-14,
+          "p90": 1.866062859789963e-13,
+          "max": 2.2026824808563106e-13,
+          "worst_frame": 187
+        },
+        "base_only_force_N": {
+          "p50": 125.30332325979053,
+          "p90": 288.1266989732186,
+          "max": 382.3029546391722,
+          "worst_frame": 187
+        },
+        "base_only_moment_Nm": {
+          "p50": 57.18152484353823,
+          "p90": 134.99054373498927,
+          "max": 225.22203618859703,
+          "worst_frame": 187
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 211,
+      "end_frame_exclusive": 212,
+      "frames": 1,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.05535110816359523,
+      "residual": {
+        "force_N": {
+          "p50": 22.753609533994084,
+          "p90": 22.753609533994084,
+          "max": 22.753609533994084,
+          "worst_frame": 211
+        },
+        "moment_Nm": {
+          "p50": 10.22357925192228,
+          "p90": 10.22357925192228,
+          "max": 10.22357925192228,
+          "worst_frame": 211
+        },
+        "joint_max_Nm": {
+          "p50": 1.6209256159527285e-13,
+          "p90": 1.6209256159527285e-13,
+          "max": 1.6209256159527285e-13,
+          "worst_frame": 211
+        },
+        "base_only_force_N": {
+          "p50": 22.75360953399424,
+          "p90": 22.75360953399424,
+          "max": 22.75360953399424,
+          "worst_frame": 211
+        },
+        "base_only_moment_Nm": {
+          "p50": 10.223579251922189,
+          "p90": 10.223579251922189,
+          "max": 10.223579251922189,
+          "worst_frame": 211
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 212,
+      "end_frame_exclusive": 229,
+      "frames": 17,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.01000002148056034,
+      "residual": {
+        "force_N": {
+          "p50": 151.5139860628117,
+          "p90": 356.6171762089475,
+          "max": 541.65528352131,
+          "worst_frame": 221
+        },
+        "moment_Nm": {
+          "p50": 65.56824036631846,
+          "p90": 170.9307924940591,
+          "max": 221.59534870872207,
+          "worst_frame": 221
+        },
+        "joint_max_Nm": {
+          "p50": 8.526512829121202e-14,
+          "p90": 1.9415580254644737e-13,
+          "max": 2.4913404672588513e-13,
+          "worst_frame": 212
+        },
+        "base_only_force_N": {
+          "p50": 151.51398606281143,
+          "p90": 356.61717620894757,
+          "max": 541.6552835213104,
+          "worst_frame": 221
+        },
+        "base_only_moment_Nm": {
+          "p50": 65.56824036631865,
+          "p90": 170.93079249405903,
+          "max": 221.59534870872182,
+          "worst_frame": 221
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 229,
+      "end_frame_exclusive": 230,
+      "frames": 1,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.1288454234600067,
+      "residual": {
+        "force_N": {
+          "p50": 236.72211224761998,
+          "p90": 236.72211224761998,
+          "max": 236.72211224761998,
+          "worst_frame": 229
+        },
+        "moment_Nm": {
+          "p50": 110.95700088515653,
+          "p90": 110.95700088515653,
+          "max": 110.95700088515653,
+          "worst_frame": 229
+        },
+        "joint_max_Nm": {
+          "p50": 6.483702463810914e-14,
+          "p90": 6.483702463810914e-14,
+          "max": 6.483702463810914e-14,
+          "worst_frame": 229
+        },
+        "base_only_force_N": {
+          "p50": 236.72211224761972,
+          "p90": 236.72211224761972,
+          "max": 236.72211224761972,
+          "worst_frame": 229
+        },
+        "base_only_moment_Nm": {
+          "p50": 110.95700088515665,
+          "p90": 110.95700088515665,
+          "max": 110.95700088515665,
+          "worst_frame": 229
+        }
+      }
+    },
+    {
+      "label": "left_stance",
+      "start_frame": 230,
+      "end_frame_exclusive": 235,
+      "frames": 5,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.009999999776482582,
+      "residual": {
+        "force_N": {
+          "p50": 90.97402393225771,
+          "p90": 173.07750644031205,
+          "max": 185.3226550514074,
+          "worst_frame": 230
+        },
+        "moment_Nm": {
+          "p50": 35.914515801859665,
+          "p90": 76.61214814248065,
+          "max": 82.17743346615256,
+          "worst_frame": 230
+        },
+        "joint_max_Nm": {
+          "p50": 5.861977570020827e-14,
+          "p90": 1.0196288258157437e-13,
+          "max": 1.0658141036401503e-13,
+          "worst_frame": 232
+        },
+        "base_only_force_N": {
+          "p50": 90.97402393225764,
+          "p90": 173.07750644031202,
+          "max": 185.32265505140742,
+          "worst_frame": 230
+        },
+        "base_only_moment_Nm": {
+          "p50": 35.914515801859714,
+          "p90": 76.61214814248063,
+          "max": 82.17743346615254,
+          "worst_frame": 230
+        }
+      }
+    },
+    {
+      "label": "double_stance",
+      "start_frame": 235,
+      "end_frame_exclusive": 239,
+      "frames": 4,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.017910465598106384,
+      "residual": {
+        "force_N": {
+          "p50": 98.55886224444957,
+          "p90": 165.94466348243293,
+          "max": 169.69229558042537,
+          "worst_frame": 237
+        },
+        "moment_Nm": {
+          "p50": 44.09849344897013,
+          "p90": 74.09258088674231,
+          "max": 75.76801753048612,
+          "worst_frame": 237
+        },
+        "joint_max_Nm": {
+          "p50": 2.310374114244951e-13,
+          "p90": 8.877343304902754e-13,
+          "max": 1.1182166304024577e-12,
+          "worst_frame": 237
+        },
+        "base_only_force_N": {
+          "p50": 98.55886224444959,
+          "p90": 165.9446634824331,
+          "max": 169.69229558042562,
+          "worst_frame": 237
+        },
+        "base_only_moment_Nm": {
+          "p50": 44.09849344897012,
+          "p90": 74.09258088674221,
+          "max": 75.76801753048596,
+          "worst_frame": 237
+        }
+      }
+    },
+    {
+      "label": "right_stance",
+      "start_frame": 239,
+      "end_frame_exclusive": 251,
+      "frames": 12,
+      "position_limit_violating_frames": 0,
+      "min_position_margin_rad": 0.02766838791275028,
+      "residual": {
+        "force_N": {
+          "p50": 131.75286025539927,
+          "p90": 204.989471056074,
+          "max": 270.26830256570344,
+          "worst_frame": 249
+        },
+        "moment_Nm": {
+          "p50": 62.838489513626726,
+          "p90": 101.2888970742842,
+          "max": 132.13528293638436,
+          "worst_frame": 249
+        },
+        "joint_max_Nm": {
+          "p50": 9.192646643896296e-14,
+          "p90": 1.3415935029570393e-13,
+          "max": 1.8118839761882555e-13,
+          "worst_frame": 250
+        },
+        "base_only_force_N": {
+          "p50": 131.7528602553993,
+          "p90": 204.989471056074,
+          "max": 270.26830256570327,
+          "worst_frame": 249
+        },
+        "base_only_moment_Nm": {
+          "p50": 62.838489513626854,
+          "p90": 101.28889707428422,
+          "max": 132.13528293638439,
+          "worst_frame": 249
+        }
+      }
+    }
+  ],
+  "geometric_flight_3cm_regions": []
+}
