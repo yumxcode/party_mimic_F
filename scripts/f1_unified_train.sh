@@ -43,6 +43,10 @@ export PM_HOOK="$stack/scripts/f1_fix2_hook.py" PM_HOOK_AT=100,2000,6000,11999
 export TORCHINDUCTOR_COMPILE_THREADS=${F1_COMPILE_THREADS:-1}
 cmd=("$python" -u -m partymimic.train --robot f1 --seed "$seed" --iterations "$iterations" --num_envs "$envs"
      --motion_dir "$motions" --log_dir "$output/checkpoints" --ckpt_every "$ckpt_every" --log_every 50)
+if [[ -n ${F1_HIST:-} ]]; then
+  [[ $F1_HIST = 10 || $F1_HIST = 20 ]]
+  cmd+=(--hist "$F1_HIST")
+fi
 if [[ -n ${F1_RESUME:-} ]]; then
   [[ -f $F1_RESUME && $F1_RESUME = /* ]]
   cmd+=(--resume "$F1_RESUME" --contact_reward "${F1_CONTACT_REWARD:-0.25}")
