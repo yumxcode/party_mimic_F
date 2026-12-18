@@ -267,14 +267,24 @@ def ankle_window(x, a, b):
 
 
 def score_session(name, spans, trace, x, sim, timing, folder, baseline=None):
-    fr, events = trace["frames"], trace["events"]
-    n = len(fr)
-    validate_record(x, sim, n)
-    d = M.derived(x)
-    z = feet(x)
+    validate_record(x, sim, len(trace["frames"]))
+    report = score_motion(name, spans, trace, x, sim, folder, baseline)
+    report["v5"] = timing_report(report["gates"], trace, timing, folder)
+    return report
+
+
+def record_metrics(x, folder):
+    d, z = M.derived(x), feet(x)
     loads = np.c_[x["force_l"], x["force_r"]]
     np.savez(folder / "metrics.npz", **d, **z, normal_force_n=loads,
              sole_below_3cm=z["sole_min"] < .03, ref_sole_below_3cm=z["ref_sole_min"] < .03)
+    return d, z, loads
+
+
+def score_motion(name, spans, trace, x, sim, folder, baseline=None, *, live_switches=None, walk_requests=None):
+    """Shared V1–V4 rules on a validated record and effective recipe windows."""
+    fr, events = trace["frames"], trace["events"]
+    d, z, loads = record_metrics(x, folder)
     error = d["joint_error"].max(1)
     rows, segments, switches = [], [], []
     M.gate(rows, "V1" if name == "speeds" else "V4", "measured ankle hard diamond",
@@ -283,11 +293,13 @@ def score_session(name, spans, trace, x, sim, timing, folder, baseline=None):
         stats = M.v1(rows, sim, x, d, spans, np.array([f["command_target"] for f in fr]),
                      {s["label"]: skate(x["ref_foot"][s["lo"]:s["hi"]]) for s in spans})
     else:
-        mode_events = [e for e in events if e["event"] == "switch" and e["path"][0] is not None]
-        expected = [(s["lo"], list(path)) for s, path in zip(spans[1:], R.SWITCH_PATHS)]
-        actual = [(e["requested_f"], e["path"]) for e in mode_events]
-        if actual != expected or any(e["effective_f"] != f for e, (f, _) in zip(mode_events, expected)):
-            raise ValueError("required switch path not executed at its requested frame")
+        mode_events = live_switches
+        if mode_events is None:
+            mode_events = [e for e in events if e["event"] == "switch" and e["path"][0] is not None]
+            expected = [(s["lo"], list(path)) for s, path in zip(spans[1:], R.SWITCH_PATHS)]
+            actual = [(e["requested_f"], e["path"]) for e in mode_events]
+            if actual != expected or any(e["effective_f"] != f for e, (f, _) in zip(mode_events, expected)):
+                raise ValueError("required switch path not executed at its requested frame")
         M.gate(rows, "V4", "continuous no-fall replay", sim["success"], True, sim["success"])
     for span in spans:
         a, b, label = (span[k] for k in ("lo", "hi", "label"))
@@ -309,7 +321,7 @@ def score_session(name, spans, trace, x, sim, timing, folder, baseline=None):
         if mode == "walk":
             mode_ok = seg["sources"] == ["walk"]
             M.gate(rows, "V2", label+" walk mode entry", seg["sources"], ["walk"], mode_ok)
-            seg["velocity"] = M.v2_walk(rows, span, d)
+            seg["velocity"] = M.v2_walk(rows, span, d, requested_f=None if walk_requests is None else walk_requests[label])
             seg["walk_diagnostic"] = optional_geometry(x, span, folder, pose, "walk")
         else:
             validate_playback(fr, span)
@@ -326,10 +338,12 @@ def score_session(name, spans, trace, x, sim, timing, folder, baseline=None):
                 a_gates = optional_geometry(x, span, folder, pose, "charleston")
                 seg["charleston_a_gates"] = a_gates
                 M.v3(rows, label, pose, baseline, a_gates)
-        if a:
+        if len(segments) > 1:
             e = mode_events[len(switches)]
-            # Detailed per-frame paths are in compiler_trace.json; these are join keys and boundary snapshots.
-            switches.append(dict(**e, **M.switch_metrics(error, x["tilt"], a, b),
+            metrics = M.switch_metrics(error, x["tilt"], a, b,
+                                       requested_f=None if live_switches is None else e["requested_f"])
+            # These are join keys and boundary snapshots for the original per-frame trace.
+            switches.append(dict(**e, **metrics,
                                  ankle=ankle_window(x, a, min(a+50, b)),
                                  detail_frames=[a-1, min(a+60, b)],
                                  compiler_before=fr[a-1], compiler_after=fr[a],
@@ -338,8 +352,7 @@ def score_session(name, spans, trace, x, sim, timing, folder, baseline=None):
                                                         normal_force_n=loads[a-1:a+1].tolist())))
     if name != "speeds":
         M.v4(rows, switches)
-    return dict(gates=rows, segments=segments, switches=switches, sim=sim, baseline=baseline,
-                v5=timing_report(rows, trace, timing, folder))
+    return dict(gates=rows, segments=segments, switches=switches, sim=sim, baseline=baseline)
 
 
 def environment(generator, tracker):

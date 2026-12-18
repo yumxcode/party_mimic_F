@@ -93,7 +93,7 @@ def v1(rows, sim, x, d, spans, commands, skates):
     return out
 
 
-def v2_walk(rows, span, d):
+def v2_walk(rows, span, d, *, requested_f=None):
     a, b, target, tol = (span[k] for k in ("lo", "hi", "vx", "tol"))
     cmd = np.tile([target, 0, 0], (b-a-50, 1))
     out = velocity_summary(d, slice(a+50, b), cmd)
@@ -101,20 +101,29 @@ def v2_walk(rows, span, d):
     key = span["label"]
     gate(rows, "V2", key+" robot steady vx m/s", speed, [target-tol, target+tol], target-tol <= speed <= target+tol)
     onset = first_sustained((d["robot_vel"][a:b, 0] >= target-tol) & (d["robot_vel"][a:b, 0] <= target+tol), 25, 100)
-    out["entry_s"] = None if onset is None else onset*R.DT
+    latency = 0 if requested_f is None else a-requested_f
+    out["entry_s"] = None if onset is None else (latency+onset)*R.DT
+    if requested_f is not None:
+        out.update(entry_from_effective_s=None if onset is None else onset*R.DT,
+                   entry_f=None if onset is None else a+onset)
     bound(rows, "V2", key+" 0.5 s walk band entry, s", out["entry_s"], R.LIMITS["walk_enter_s"])
     return out
 
 
-def switch_metrics(error, tilt, f, end):
+def switch_metrics(error, tilt, f, end, *, requested_f=None):
     if end-f < 50:
         raise ValueError("incomplete switch peak window")
     # First 1 s peak on [f, f+50). Allow an onset at exactly 1 s, but
     # never borrow confirmation frames from the following mode.
     onset = first_sustained(error[f:min(end, f+60)] <= R.LIMITS["settle_rad"], 10, 50)
-    return dict(settle_s=None if onset is None else onset*R.DT,
-                confirm_f=None if onset is None else f+onset+9,
-                joint_peak_rad=float(error[f:f+50].max()), tilt_peak_rad=float(tilt[f:f+50].max()))
+    latency = 0 if requested_f is None else f-requested_f
+    out = dict(settle_s=None if onset is None else (latency+onset)*R.DT,
+               confirm_f=None if onset is None else f+onset+9,
+               joint_peak_rad=float(error[f:f+50].max()), tilt_peak_rad=float(tilt[f:f+50].max()))
+    if requested_f is not None:
+        out.update(settle_from_effective_s=None if onset is None else onset*R.DT,
+                   settle_f=None if onset is None else f+onset)
+    return out
 
 
 def v4(rows, switches):
