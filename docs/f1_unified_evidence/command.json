@@ -1,0 +1,1760 @@
+{
+  "scope": "simulation measurements only",
+  "pass": false,
+  "sessions": {
+    "speeds": {
+      "score": "speeds/score.json",
+      "gates": [
+        {
+          "gate": "V1",
+          "item": "measured ankle hard diamond",
+          "value": {
+            "tendons": [
+              "left_ankle_sum",
+              "left_ankle_diff",
+              "right_ankle_sum",
+              "right_ankle_diff"
+            ],
+            "control": {
+              "measured": {
+                "frames": 2551,
+                "min_margin_rad": 0.13604037972277616,
+                "violating_frames": 0
+              },
+              "reference": {
+                "frames": 2551,
+                "min_margin_rad": 0.08935985952615744,
+                "violating_frames": 0
+              },
+              "raw_pd_target": {
+                "frames": 2550,
+                "min_margin_rad": -0.6251845158681273,
+                "violating_frames": 792
+              },
+              "applied_pd_target": {
+                "frames": 2550,
+                "min_margin_rad": -0.6251845158681273,
+                "violating_frames": 792
+              }
+            },
+            "substeps": 10200,
+            "min_margin_rad": 0.13604037972277616,
+            "min_margin_by_tendon_rad": [
+              0.1375073362858968,
+              0.17945536557087882,
+              0.13604037972277616,
+              0.16438981474855574
+            ],
+            "violating_substeps": 0,
+            "initial_min_margin_rad": 0.42085665822029117
+          },
+          "limit": "initial + every substep within bounds",
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "continuous/no fall",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "full max tilt rad",
+          "value": 0.16040889807703396,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_0.3 cmd\u2192ref horizontal MAE m/s",
+          "value": 0.0016380318229166162,
+          "limit": 0.1,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_0.3 reference support skate m/s",
+          "value": 0.09081875646898337,
+          "limit": 0.3,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_0.3 cmd\u2192robot component MAE",
+          "value": 0.050679382582710916,
+          "limit": 0.2,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_0.6 cmd\u2192ref horizontal MAE m/s",
+          "value": 0.0016381136500942986,
+          "limit": 0.1,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_0.6 reference support skate m/s",
+          "value": 0.0800785653369659,
+          "limit": 0.3,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_0.6 cmd\u2192robot component MAE",
+          "value": 0.08789279371025925,
+          "limit": 0.2,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_1.0 cmd\u2192ref horizontal MAE m/s",
+          "value": 0.00163805044894771,
+          "limit": 0.1,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_1.0 reference support skate m/s",
+          "value": 0.21777163613308778,
+          "limit": 0.3,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_1.0 cmd\u2192robot component MAE",
+          "value": 0.2548985628514879,
+          "limit": 0.2,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_1.4 cmd\u2192ref horizontal MAE m/s",
+          "value": 0.002098144283450237,
+          "limit": 0.1,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_1.4 reference support skate m/s",
+          "value": 0.8488626351179632,
+          "limit": 0.3,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_1.4 cmd\u2192robot component MAE",
+          "value": 0.38326240762536323,
+          "limit": 0.3,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vy_0.3 cmd\u2192ref horizontal MAE m/s",
+          "value": 0.022748104473899793,
+          "limit": 0.1,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vy_0.3 reference support skate m/s",
+          "value": 0.26648938055859434,
+          "limit": 0.3,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vy_0.3 cmd\u2192robot component MAE",
+          "value": 0.1772343606575182,
+          "limit": 0.15,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_minus_0.4 cmd\u2192ref horizontal MAE m/s",
+          "value": 0.0016387336551025576,
+          "limit": 0.1,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_minus_0.4 reference support skate m/s",
+          "value": 0.13207549396043297,
+          "limit": 0.3,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_minus_0.4 cmd\u2192robot component MAE",
+          "value": 0.06815091653780643,
+          "limit": 0.2,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "wz_0.5 cmd\u2192ref horizontal MAE m/s",
+          "value": 0.0,
+          "limit": 0.1,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "wz_0.5 reference support skate m/s",
+          "value": 0.18304306251548125,
+          "limit": 0.3,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "wz_0.5 cmd\u2192robot component MAE",
+          "value": 0.044095239653930085,
+          "limit": 0.15,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "wz_0.5 cmd\u2192ref yaw MAE rad/s",
+          "value": 0.003276049744029535,
+          "limit": 0.1,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "wz_minus_0.5 cmd\u2192ref horizontal MAE m/s",
+          "value": 0.00163796717932435,
+          "limit": 0.1,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "wz_minus_0.5 reference support skate m/s",
+          "value": 0.11055094836632637,
+          "limit": 0.3,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "wz_minus_0.5 cmd\u2192robot component MAE",
+          "value": 0.04048347008602805,
+          "limit": 0.15,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "wz_minus_0.5 cmd\u2192ref yaw MAE rad/s",
+          "value": 0.0032740396296709294,
+          "limit": 0.1,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "ramp cmd\u2192ref horizontal MAE m/s",
+          "value": 0.01529986828801962,
+          "limit": 0.1,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "ramp reference support skate m/s",
+          "value": 0.09463063976588278,
+          "limit": 0.3,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "stop cmd\u2192ref horizontal MAE m/s",
+          "value": 0.0,
+          "limit": 0.1,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "stop reference support skate m/s",
+          "value": 0.07414633119320359,
+          "limit": 0.3,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "stop horizontal speed m/s",
+          "value": 0.0024570835623817936,
+          "limit": 0.1,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "first three forward MAE mean m/s",
+          "value": 0.1311569130481527,
+          "limit": 0.15,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_0.3 steady reference mode",
+          "value": [
+            "walk"
+          ],
+          "limit": "walk",
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_0.6 steady reference mode",
+          "value": [
+            "walk"
+          ],
+          "limit": "walk",
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_1.0 steady reference mode",
+          "value": [
+            "walk"
+          ],
+          "limit": "walk",
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_1.4 steady reference mode",
+          "value": [
+            "walk"
+          ],
+          "limit": "walk",
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vy_0.3 steady reference mode",
+          "value": [
+            "walk"
+          ],
+          "limit": "walk",
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "vx_minus_0.4 steady reference mode",
+          "value": [
+            "walk"
+          ],
+          "limit": "walk",
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "wz_0.5 steady reference mode",
+          "value": [
+            "walk"
+          ],
+          "limit": "walk",
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "wz_minus_0.5 steady reference mode",
+          "value": [
+            "walk"
+          ],
+          "limit": "walk",
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "ramp steady reference mode",
+          "value": [
+            "walk"
+          ],
+          "limit": "walk",
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V1",
+          "item": "stop steady reference mode",
+          "value": [
+            "stand",
+            "walk"
+          ],
+          "limit": "stand",
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V5",
+          "item": "generator_ms mean per frame",
+          "value": 0.2704375546844374,
+          "limit": 1.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V5",
+          "item": "tracker_ms mean per frame",
+          "value": 1.8931209784398275,
+          "limit": 3.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V5",
+          "item": "loop_ms mean per frame",
+          "value": 3.1595850065266218,
+          "limit": 5.0,
+          "passed": true,
+          "hard": true
+        }
+      ]
+    },
+    "ref6": {
+      "score": "ref6/score.json",
+      "gates": [
+        {
+          "gate": "V4",
+          "item": "measured ankle hard diamond",
+          "value": {
+            "tendons": [
+              "left_ankle_sum",
+              "left_ankle_diff",
+              "right_ankle_sum",
+              "right_ankle_diff"
+            ],
+            "control": {
+              "measured": {
+                "frames": 3078,
+                "min_margin_rad": -0.02075206417934361,
+                "violating_frames": 8
+              },
+              "reference": {
+                "frames": 3078,
+                "min_margin_rad": -0.07319062769412987,
+                "violating_frames": 62
+              },
+              "raw_pd_target": {
+                "frames": 3077,
+                "min_margin_rad": -0.7576813521107038,
+                "violating_frames": 1245
+              },
+              "applied_pd_target": {
+                "frames": 3077,
+                "min_margin_rad": -0.7576813521107038,
+                "violating_frames": 1245
+              }
+            },
+            "substeps": 12308,
+            "min_margin_rad": -0.02075206417934361,
+            "min_margin_by_tendon_rad": [
+              0.05960756448990989,
+              -0.02075206417934361,
+              0.037868074062670676,
+              0.027046280924908572
+            ],
+            "violating_substeps": 32,
+            "initial_min_margin_rad": 0.42085665822029117
+          },
+          "limit": "initial + every substep within bounds",
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "continuous no-fall replay",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "0_walk walk mode entry",
+          "value": [
+            "walk"
+          ],
+          "limit": [
+            "walk"
+          ],
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "0_walk robot steady vx m/s",
+          "value": 0.7334826612964785,
+          "limit": [
+            0.8,
+            1.2
+          ],
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "0_walk 0.5 s walk band entry, s",
+          "value": null,
+          "limit": 2.0,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "1_run full correct run reference/no fall",
+          "value": 148,
+          "limit": 148,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "1_run historical cmd-speed band (not commanded)",
+          "value": 1.2658900160758098,
+          "limit": [
+            1.6,
+            2.4
+          ],
+          "passed": false,
+          "hard": false
+        },
+        {
+          "gate": "V2",
+          "item": "1_run historical cmd-speed band (not commanded)",
+          "value": 1.2658900160758098,
+          "limit": [
+            1.0,
+            1.6
+          ],
+          "passed": true,
+          "hard": false
+        },
+        {
+          "gate": "V2",
+          "item": "1_run historical cmd-speed band (not commanded)",
+          "value": 1.2658900160758098,
+          "limit": [
+            1.5,
+            2.3
+          ],
+          "passed": false,
+          "hard": false
+        },
+        {
+          "gate": "V2",
+          "item": "2_walk walk mode entry",
+          "value": [
+            "walk"
+          ],
+          "limit": [
+            "walk"
+          ],
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "2_walk robot steady vx m/s",
+          "value": 0.9135009959174171,
+          "limit": [
+            1.0,
+            1.6
+          ],
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "2_walk 0.5 s walk band entry, s",
+          "value": null,
+          "limit": 2.0,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston full Charleston playback",
+          "value": 1016,
+          "limit": 1016,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston complete same-tracker from-reset baseline",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston joint_err_rad",
+          "value": 0.027406647430454803,
+          "limit": 0.07757864196593828,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston body_err_local_m",
+          "value": 0.010271314350193619,
+          "limit": 0.03951942445592446,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston max_tilt_rad",
+          "value": 0.39109886223994106,
+          "limit": 0.4939273333421842,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston A1",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston A2",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston A3",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston A4",
+          "value": false,
+          "limit": true,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston A5",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "4_run full correct run reference/no fall",
+          "value": 148,
+          "limit": 148,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "4_run historical cmd-speed band (not commanded)",
+          "value": 1.3102155163972176,
+          "limit": [
+            1.6,
+            2.4
+          ],
+          "passed": false,
+          "hard": false
+        },
+        {
+          "gate": "V2",
+          "item": "4_run historical cmd-speed band (not commanded)",
+          "value": 1.3102155163972176,
+          "limit": [
+            1.0,
+            1.6
+          ],
+          "passed": true,
+          "hard": false
+        },
+        {
+          "gate": "V2",
+          "item": "4_run historical cmd-speed band (not commanded)",
+          "value": 1.3102155163972176,
+          "limit": [
+            1.5,
+            2.3
+          ],
+          "passed": false,
+          "hard": false
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston full Charleston playback",
+          "value": 1016,
+          "limit": 1016,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston complete same-tracker from-reset baseline",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston joint_err_rad",
+          "value": 0.027579786370329717,
+          "limit": 0.07757864196593828,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston body_err_local_m",
+          "value": 0.010348748341498131,
+          "limit": 0.03951942445592446,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston max_tilt_rad",
+          "value": 0.3914578917511285,
+          "limit": 0.4939273333421842,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston A1",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston A2",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston A3",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston A4",
+          "value": false,
+          "limit": true,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston A5",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "6_walk walk mode entry",
+          "value": [
+            "walk"
+          ],
+          "limit": [
+            "walk"
+          ],
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "6_walk robot steady vx m/s",
+          "value": 0.430845817876117,
+          "limit": [
+            0.3,
+            0.7
+          ],
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "6_walk 0.5 s walk band entry, s",
+          "value": 0.34,
+          "limit": 2.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "six mandatory directed paths",
+          "value": [
+            [
+              "walk",
+              "run"
+            ],
+            [
+              "run",
+              "walk"
+            ],
+            [
+              "walk",
+              "charleston"
+            ],
+            [
+              "charleston",
+              "run"
+            ],
+            [
+              "run",
+              "charleston"
+            ],
+            [
+              "charleston",
+              "walk"
+            ]
+          ],
+          "limit": [
+            [
+              "walk",
+              "run"
+            ],
+            [
+              "run",
+              "walk"
+            ],
+            [
+              "walk",
+              "charleston"
+            ],
+            [
+              "charleston",
+              "run"
+            ],
+            [
+              "run",
+              "charleston"
+            ],
+            [
+              "charleston",
+              "walk"
+            ]
+          ],
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "fraction settling by 0.5 s",
+          "value": 0.5,
+          "limit": {
+            "min": 0.8
+          },
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "walk\u2192run settle onset s",
+          "value": null,
+          "limit": 1.0,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "walk\u2192run first-second joint peak rad",
+          "value": 0.4470287997240426,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "walk\u2192run first-second tilt peak rad",
+          "value": 0.10807565526147013,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "run\u2192walk settle onset s",
+          "value": 0.64,
+          "limit": 1.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "run\u2192walk first-second joint peak rad",
+          "value": 0.5800502288523808,
+          "limit": 0.5,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "run\u2192walk first-second tilt peak rad",
+          "value": 0.07794883473475875,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "walk\u2192charleston settle onset s",
+          "value": 0.18,
+          "limit": 1.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "walk\u2192charleston first-second joint peak rad",
+          "value": 0.31514847965819726,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "walk\u2192charleston first-second tilt peak rad",
+          "value": 0.08501623441173638,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "charleston\u2192run settle onset s",
+          "value": null,
+          "limit": 1.0,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "charleston\u2192run first-second joint peak rad",
+          "value": 0.4299776735748695,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "charleston\u2192run first-second tilt peak rad",
+          "value": 0.12385779152886836,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "run\u2192charleston settle onset s",
+          "value": 0.44,
+          "limit": 1.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "run\u2192charleston first-second joint peak rad",
+          "value": 0.3882924123059256,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "run\u2192charleston first-second tilt peak rad",
+          "value": 0.08100058344280019,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "charleston\u2192walk settle onset s",
+          "value": 0.16,
+          "limit": 1.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "charleston\u2192walk first-second joint peak rad",
+          "value": 0.21887907607440726,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "charleston\u2192walk first-second tilt peak rad",
+          "value": 0.06627206638725558,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V5",
+          "item": "generator_ms mean per frame",
+          "value": 0.1450006601689409,
+          "limit": 1.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V5",
+          "item": "tracker_ms mean per frame",
+          "value": 1.445775297270955,
+          "limit": 3.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V5",
+          "item": "loop_ms mean per frame",
+          "value": 2.5545396635075512,
+          "limit": 5.0,
+          "passed": true,
+          "hard": true
+        }
+      ]
+    },
+    "m16": {
+      "score": "m16/score.json",
+      "gates": [
+        {
+          "gate": "V4",
+          "item": "measured ankle hard diamond",
+          "value": {
+            "tendons": [
+              "left_ankle_sum",
+              "left_ankle_diff",
+              "right_ankle_sum",
+              "right_ankle_diff"
+            ],
+            "control": {
+              "measured": {
+                "frames": 3078,
+                "min_margin_rad": 0.0059284594654854805,
+                "violating_frames": 0
+              },
+              "reference": {
+                "frames": 3078,
+                "min_margin_rad": -0.07319062769412987,
+                "violating_frames": 62
+              },
+              "raw_pd_target": {
+                "frames": 3077,
+                "min_margin_rad": -0.7576813521107038,
+                "violating_frames": 1259
+              },
+              "applied_pd_target": {
+                "frames": 3077,
+                "min_margin_rad": -0.7576813521107038,
+                "violating_frames": 1259
+              }
+            },
+            "substeps": 12308,
+            "min_margin_rad": 0.00438360765427559,
+            "min_margin_by_tendon_rad": [
+              0.06611081696847348,
+              0.00438360765427559,
+              0.0349777701944628,
+              0.02768027323604294
+            ],
+            "violating_substeps": 0,
+            "initial_min_margin_rad": 0.42085665822029117
+          },
+          "limit": "initial + every substep within bounds",
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "continuous no-fall replay",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "0_walk walk mode entry",
+          "value": [
+            "walk"
+          ],
+          "limit": [
+            "walk"
+          ],
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "0_walk robot steady vx m/s",
+          "value": 0.7334826612964785,
+          "limit": [
+            0.8,
+            1.2
+          ],
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "0_walk 0.5 s walk band entry, s",
+          "value": null,
+          "limit": 2.0,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "1_run full correct run reference/no fall",
+          "value": 148,
+          "limit": 148,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "1_run historical cmd-speed band (not commanded)",
+          "value": 1.2658900160758098,
+          "limit": [
+            1.6,
+            2.4
+          ],
+          "passed": false,
+          "hard": false
+        },
+        {
+          "gate": "V2",
+          "item": "1_run historical cmd-speed band (not commanded)",
+          "value": 1.2658900160758098,
+          "limit": [
+            1.0,
+            1.6
+          ],
+          "passed": true,
+          "hard": false
+        },
+        {
+          "gate": "V2",
+          "item": "1_run historical cmd-speed band (not commanded)",
+          "value": 1.2658900160758098,
+          "limit": [
+            1.5,
+            2.3
+          ],
+          "passed": false,
+          "hard": false
+        },
+        {
+          "gate": "V2",
+          "item": "2_walk walk mode entry",
+          "value": [
+            "walk"
+          ],
+          "limit": [
+            "walk"
+          ],
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "2_walk robot steady vx m/s",
+          "value": 0.9134668914041707,
+          "limit": [
+            1.0,
+            1.6
+          ],
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "2_walk 0.5 s walk band entry, s",
+          "value": null,
+          "limit": 2.0,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston full Charleston playback",
+          "value": 1016,
+          "limit": 1016,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston complete same-tracker from-reset baseline",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston joint_err_rad",
+          "value": 0.02814014131492323,
+          "limit": 0.07831649979878198,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston body_err_local_m",
+          "value": 0.010654115839054236,
+          "limit": 0.039970708967427555,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston max_tilt_rad",
+          "value": 0.3964351760165012,
+          "limit": 0.49722430935842554,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston A1",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston A2",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston A3",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston A4",
+          "value": false,
+          "limit": true,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "3_charleston A5",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "4_run full correct run reference/no fall",
+          "value": 148,
+          "limit": 148,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "4_run historical cmd-speed band (not commanded)",
+          "value": 1.3100599136068645,
+          "limit": [
+            1.6,
+            2.4
+          ],
+          "passed": false,
+          "hard": false
+        },
+        {
+          "gate": "V2",
+          "item": "4_run historical cmd-speed band (not commanded)",
+          "value": 1.3100599136068645,
+          "limit": [
+            1.0,
+            1.6
+          ],
+          "passed": true,
+          "hard": false
+        },
+        {
+          "gate": "V2",
+          "item": "4_run historical cmd-speed band (not commanded)",
+          "value": 1.3100599136068645,
+          "limit": [
+            1.5,
+            2.3
+          ],
+          "passed": false,
+          "hard": false
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston full Charleston playback",
+          "value": 1016,
+          "limit": 1016,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston complete same-tracker from-reset baseline",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston joint_err_rad",
+          "value": 0.028375000119367156,
+          "limit": 0.07831649979878198,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston body_err_local_m",
+          "value": 0.010717715548089323,
+          "limit": 0.039970708967427555,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston max_tilt_rad",
+          "value": 0.39690727537895654,
+          "limit": 0.49722430935842554,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston A1",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston A2",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston A3",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston A4",
+          "value": false,
+          "limit": true,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V3",
+          "item": "5_charleston A5",
+          "value": true,
+          "limit": true,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "6_walk walk mode entry",
+          "value": [
+            "walk"
+          ],
+          "limit": [
+            "walk"
+          ],
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "6_walk robot steady vx m/s",
+          "value": 0.42828256272296705,
+          "limit": [
+            0.3,
+            0.7
+          ],
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V2",
+          "item": "6_walk 0.5 s walk band entry, s",
+          "value": 0.34,
+          "limit": 2.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "six mandatory directed paths",
+          "value": [
+            [
+              "walk",
+              "run"
+            ],
+            [
+              "run",
+              "walk"
+            ],
+            [
+              "walk",
+              "charleston"
+            ],
+            [
+              "charleston",
+              "run"
+            ],
+            [
+              "run",
+              "charleston"
+            ],
+            [
+              "charleston",
+              "walk"
+            ]
+          ],
+          "limit": [
+            [
+              "walk",
+              "run"
+            ],
+            [
+              "run",
+              "walk"
+            ],
+            [
+              "walk",
+              "charleston"
+            ],
+            [
+              "charleston",
+              "run"
+            ],
+            [
+              "run",
+              "charleston"
+            ],
+            [
+              "charleston",
+              "walk"
+            ]
+          ],
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "fraction settling by 0.5 s",
+          "value": 0.5,
+          "limit": {
+            "min": 0.8
+          },
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "walk\u2192run settle onset s",
+          "value": null,
+          "limit": 1.0,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "walk\u2192run first-second joint peak rad",
+          "value": 0.4470287997240426,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "walk\u2192run first-second tilt peak rad",
+          "value": 0.10807565526147013,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "run\u2192walk settle onset s",
+          "value": 0.64,
+          "limit": 1.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "run\u2192walk first-second joint peak rad",
+          "value": 0.5800502288523808,
+          "limit": 0.5,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "run\u2192walk first-second tilt peak rad",
+          "value": 0.07794883473475875,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "walk\u2192charleston settle onset s",
+          "value": 0.18,
+          "limit": 1.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "walk\u2192charleston first-second joint peak rad",
+          "value": 0.3136185934704091,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "walk\u2192charleston first-second tilt peak rad",
+          "value": 0.0859005336780263,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "charleston\u2192run settle onset s",
+          "value": null,
+          "limit": 1.0,
+          "passed": false,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "charleston\u2192run first-second joint peak rad",
+          "value": 0.43434427029806033,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "charleston\u2192run first-second tilt peak rad",
+          "value": 0.12352862970582518,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "run\u2192charleston settle onset s",
+          "value": 0.44,
+          "limit": 1.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "run\u2192charleston first-second joint peak rad",
+          "value": 0.38807961016101966,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "run\u2192charleston first-second tilt peak rad",
+          "value": 0.07896164835818668,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "charleston\u2192walk settle onset s",
+          "value": 0.16,
+          "limit": 1.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "charleston\u2192walk first-second joint peak rad",
+          "value": 0.21776348514942653,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V4",
+          "item": "charleston\u2192walk first-second tilt peak rad",
+          "value": 0.06662014890653152,
+          "limit": 0.5,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V5",
+          "item": "generator_ms mean per frame",
+          "value": 0.15262507797270958,
+          "limit": 1.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V5",
+          "item": "tracker_ms mean per frame",
+          "value": 1.993399669265757,
+          "limit": 3.0,
+          "passed": true,
+          "hard": true
+        },
+        {
+          "gate": "V5",
+          "item": "loop_ms mean per frame",
+          "value": 3.111472863676256,
+          "limit": 5.0,
+          "passed": true,
+          "hard": true
+        }
+      ]
+    }
+  },
+  "environment": {
+    "platform": "Linux-5.15.0-113-generic-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "cpu_count": 16,
+    "python": "3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ]",
+    "numpy": "2.5.4",
+    "mujoco": "3.11.0",
+    "onnxruntime": "1.32.0",
+    "generator_providers": [
+      "CPUExecutionProvider"
+    ],
+    "tracker_providers": [
+      "CPUExecutionProvider"
+    ],
+    "tracker_intra_threads": 1,
+    "tracker_inter_threads": 1,
+    "generator_threads": "ORT defaults",
+    "thread_env": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": null
+    },
+    "control_hz": 50,
+    "physics_decimation": 4,
+    "blend_s": 0.6
+  },
+  "sha256": {
+    "run": "ac41c90f8f681da23b8b4b192a9fe9386525f60b351292d877e61dfb95940d69",
+    "ref6": "55e01e0b133c2931d2bd55b211b80d85145d826b6dda83ea6ec64d7868b94ca7",
+    "m16": "91cd352ca8ff65d327e5e0bcad53ab54ffc3f835e26ba18f390adb53c879d7fa",
+    "generator": "15bdc1510710a4a65f4da19b4464395b8a2596b451c8c08e4870369977d0b0b2",
+    "tracker": "9502a8d56e85dc01e5e5c5a20c7320a0c1e0440429f6f63a6308aa711f05b995",
+    "generator_metadata": "4a3828c9fae99011b5d2ce2c21c5a006870130f9a9f2e89693e10cfc02d99509",
+    "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
+  },
+  "gates": {
+    "V1": false,
+    "V2": false,
+    "V3": false,
+    "V4": false,
+    "V5": true
+  }
+}

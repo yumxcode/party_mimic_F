@@ -244,6 +244,28 @@ def timing_report(rows, trace, timing, folder):
     return out
 
 
+def hard_ankle(sim):
+    a = sim.get("ankle") or {}
+    return (a.get("violating_substeps") == 0 and a.get("substeps", 0) > 0
+            and a.get("initial_min_margin_rad", float("-inf")) >= 0)
+
+
+def ankle_window(x, a, b):
+    stats = {}
+    for name, field in (("reference", "reference_ankle_margin"), ("raw_target", "target_ankle_margin"),
+                        ("applied_target", "applied_target_ankle_margin"), ("measured", "ankle_margin"),
+                        ("measured_substeps", "sub_ankle_margin")):
+        if field not in x:
+            stats[name] = None
+            continue
+        sl = ((x["sub_frame"] >= a) & (x["sub_frame"] < b) if name == "measured_substeps"
+              else slice(a, min(b, len(x[field]) - 1) if name.endswith("target") else b))
+        v = x[field][sl]
+        stats[name] = dict(samples=len(v), min_margin_rad=float(v.min()) if v.size else None,
+                           violations=int((v < 0).any(axis=1).sum()))
+    return stats
+
+
 def score_session(name, spans, trace, x, sim, timing, folder, baseline=None):
     fr, events = trace["frames"], trace["events"]
     n = len(fr)
@@ -255,6 +277,8 @@ def score_session(name, spans, trace, x, sim, timing, folder, baseline=None):
              sole_below_3cm=z["sole_min"] < .03, ref_sole_below_3cm=z["ref_sole_min"] < .03)
     error = d["joint_error"].max(1)
     rows, segments, switches = [], [], []
+    M.gate(rows, "V1" if name == "speeds" else "V4", "measured ankle hard diamond",
+           sim.get("ankle"), "initial + every substep within bounds", hard_ankle(sim))
     if name == "speeds":
         stats = M.v1(rows, sim, x, d, spans, np.array([f["command_target"] for f in fr]),
                      {s["label"]: skate(x["ref_foot"][s["lo"]:s["hi"]]) for s in spans})
@@ -270,6 +294,7 @@ def score_session(name, spans, trace, x, sim, timing, folder, baseline=None):
         fell = sim["fell_at"] is not None and sim["fell_at"] < b
         pose = M.pose(x, d, a, b, fell=fell)
         seg = dict(**span, sources=sorted({r["source"] for r in fr[a:b]}), pose=pose,
+                   ankle=ankle_window(x, a, b),
                    robot_flight=flight(z["sole_min"], a, b), reference_flight=flight(z["ref_sole_min"], a, b))
         segments.append(seg)
         if name == "speeds":
@@ -305,6 +330,7 @@ def score_session(name, spans, trace, x, sim, timing, folder, baseline=None):
             e = mode_events[len(switches)]
             # Detailed per-frame paths are in compiler_trace.json; these are join keys and boundary snapshots.
             switches.append(dict(**e, **M.switch_metrics(error, x["tilt"], a, b),
+                                 ankle=ankle_window(x, a, min(a+50, b)),
                                  detail_frames=[a-1, min(a+60, b)],
                                  compiler_before=fr[a-1], compiler_after=fr[a],
                                  feet_before_after=dict(sole_min_m=z["sole_min"][a-1:a+1].tolist(),

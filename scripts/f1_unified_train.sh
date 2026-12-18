@@ -39,8 +39,15 @@ export PM_F1_DR_PROFILE=dr_v1_lite PM_F1_ANKLE_SCALE_MULT=0.5 PM_F1_TILT_IN_OBS=
 export PM_F1_W_ROOT_XY=0 PM_F1_ROOT_XY_STD=0.05 PM_F1_W_ROOT_VXY=0 PM_F1_W_FOOT_SLIP=0 PM_F1_FOOT_SLIP_V0=0
 export PM_F1_W_TD_SLIP=0 PM_F1_TD_SLIP_V0=0.3 PM_F1_W_SWING_CLEAR=0 PM_F1_SWING_CLEAR_Z=0.08
 export PM_HOOK="$stack/scripts/f1_fix2_hook.py" PM_HOOK_AT=100,2000,6000,11999
+# Limit Inductor worker fan-out on this container; does not change training math.
+export TORCHINDUCTOR_COMPILE_THREADS=${F1_COMPILE_THREADS:-1}
 cmd=("$python" -u -m partymimic.train --robot f1 --seed "$seed" --iterations "$iterations" --num_envs "$envs"
      --motion_dir "$motions" --log_dir "$output/checkpoints" --ckpt_every "$ckpt_every" --log_every 50)
+if [[ -n ${F1_RESUME:-} ]]; then
+  [[ -f $F1_RESUME && $F1_RESUME = /* ]]
+  cmd+=(--resume "$F1_RESUME" --contact_reward "${F1_CONTACT_REWARD:-0.25}")
+  sha256sum "$F1_RESUME" > "$output/resume-sha256.txt"
+fi
 (cd "$stack/pm"; env | sort | awk -F= '$1 ~ /^PM_/ || $1 == "PYTHONPATH" || $1 == "OMP_NUM_THREADS"'; printf '%q ' "${cmd[@]}"; printf '\n') > "$output/config.txt"
 "$python" -m pip freeze > "$output/python-packages.txt"
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv > "$output/gpu.txt"

@@ -149,8 +149,15 @@ def replay(d, deploy, rows, subs, report, *, train=None, legacy=None, tilt_deg=(
         report["stage"] = "inference"
         a = P.action(deploy(history, g), "ONNX action")
         row["actions"] = a
-        row["target_q"] = target = q0 + scale * a
-        for name, pose in (("reference", q[f]), ("target", target)):
+        row["target_q"] = raw = q0 + scale * a
+        target = raw.copy()
+        if report.get("project_ankle_target"):
+            for side in SIDES:
+                ip, ir = (names.index(f"{side}_ankle_{axis}_joint") for axis in ("pitch", "roll"))
+                u, v = np.clip([raw[ip] + .68 * raw[ir], raw[ip] - .68 * raw[ir]], -.519, .559)
+                target[ip], target[ir] = (u + v) / 2, (u - v) / 1.36
+        row["applied_target_q"] = target
+        for name, pose in (("reference", q[f]), ("target", raw), ("applied_target", target)):
             candidate = data.qpos.copy()
             candidate[qa] = pose
             row[name + "_ankle_value"], row[name + "_ankle_margin"] = sample_margin(candidate)
@@ -193,7 +200,8 @@ def outputs(path, rows, subs, report):
     sub = x["sub_ankle_margin"]
     ankle_control = {}
     for kind, arr in (("measured", x["ankle_margin"]), ("reference", x["reference_ankle_margin"]),
-                      ("raw_pd_target", x["target_ankle_margin"][:-1])):
+                      ("raw_pd_target", x["target_ankle_margin"][:-1]),
+                      ("applied_pd_target", x["applied_target_ankle_margin"][:-1])):
         ankle_control[kind] = dict(frames=len(arr), min_margin_rad=float(arr.min()) if arr.size else None,
                                   violating_frames=int((arr < 0).any(axis=1).sum()))
     report.update(joint_err_rad=float(abs(x["q"] - x["ref_q"]).mean()),
@@ -222,6 +230,7 @@ def main(argv=None):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--ckpt", type=Path, help="trusted training checkpoint; check every action on identical inputs")
     p.add_argument("--legacy-onnx", type=Path, help="optional diagnostic comparison against the D2 four-input ABI")
+    p.add_argument("--project-ankle-target", action="store_true", help="diagnostic PD-target projection; actor history stays raw")
     p.add_argument("--tilt-deg", nargs=2, metavar=("ROLL", "PITCH"), type=float, default=(0., 0.))
     p.add_argument("--gyro-bias", nargs=3, metavar=("X", "Y", "Z"), type=float, default=(0., 0., 0.))
     args = p.parse_args(argv)
@@ -233,6 +242,7 @@ def main(argv=None):
         p.error("output paths overlap each other or inputs")
     report = dict(success=False, complete=False, fell_at=None, fell_at_s=None, frames_played=0,
                   frames_total=None, parity=None, attempted_frame=None, stage="setup")
+    report["project_ankle_target"] = args.project_ankle_target
     rows, subs = [], []
     try:
         d, info = S.load_reference(args.ref_npz)
