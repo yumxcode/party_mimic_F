@@ -18,6 +18,10 @@ H, O, K, J, G = 10, 99, 10, 29, 730  # H is the original and legacy default.
 DT, SUBSTEPS = 0.02, 4
 ABI = "f1_d2_external_goal_v1"
 HISTORY_ABIS = {H: ABI, 20: "f1_d2_external_goal_h20_v1"}
+PHASE_ARG = "reference_contact_phase"
+GROUND_PHASE = "sole_ground_z_height_only_v1"
+GROUND_ABI = "f1_d2_external_goal_ground_z_height_only_v1"
+GROUND_FLAG = "--ground-height-phase"
 
 # Qualified imports keep the root tools and work/d2 implementations distinct.
 sys.path.insert(0, str(REPO))
@@ -58,16 +62,21 @@ def history_length(value):
     return int(value)
 
 
-def metadata(history=H):
+def metadata(history=H, *, ground_height_phase=False):
     history = history_length(history)
+    if ground_height_phase and history != H:
+        raise ValueError("ground-height phase requires H=10")
     names, tracked, (kp, kd, _, _), q0, scale = tables()
     fmt = lambda a: ",".join(str(float(x)) for x in a)
-    return dict(abi=HISTORY_ABIS[history], reference_interface="external_goal", model_xml_sha256=XML_SHA,
+    meta = dict(abi=HISTORY_ABIS[history], reference_interface="external_goal", model_xml_sha256=XML_SHA,
                 observation_history=str(history), observation_dim=str(O), goal_frames=str(K),
                 control_dt=str(DT), joint_names=",".join(names), body_names=",".join(tracked),
                 joint_stiffness=fmt(kp), joint_damping=fmt(kd), default_joint_pos=fmt(q0),
                 action_scale=fmt(scale), observation_names="joint_pos,joint_vel,base_ang_vel,"
                 "projected_gravity,actions,motion_anchor_ori_b", tilt_in_obs="1")
+    if ground_height_phase:
+        meta.update(abi=GROUND_ABI, **{PHASE_ARG: GROUND_PHASE})
+    return meta
 
 
 def finite(label, *arrays):
@@ -75,8 +84,8 @@ def finite(label, *arrays):
         raise ValueError(f"nonfinite {label}")
 
 
-def load_reference(path):
-    """Read a PartyMimic motion. Preserve every sample on a native 50 Hz grid."""
+def reference_samples(path, *, native_only=False):
+    """Read validated source samples, without resampling (shared with experimental PPO)."""
     names, tracked, *_ = tables()
     with np.load(path, allow_pickle=False) as x:
         fps = float(np.asarray(x["fps"]).item())
@@ -90,12 +99,20 @@ def load_reference(path):
             or p.ndim != 3 or quat.ndim != 3 or p.shape[0] != len(q) or quat.shape[0] != len(q)
             or not p.shape[1] or p.shape[1] != quat.shape[1] or p.shape[-1] != 3 or quat.shape[-1] != 4):
         raise ValueError("expected fps > 0, joint_pos (N,29), body_pos_w (N,B,3), body_quat_w (N,B,4)")
+    if native_only and fps != 50:
+        raise ValueError(f"ground-height phase requires native 50 Hz references: {path} has {fps} Hz")
     p, quat = p[:, 0], quat[:, 0]
     finite("reference", p, quat, q)
     norm = np.linalg.norm(quat.astype(float), axis=1, keepdims=True)
     if np.any(norm < 1e-8):
         raise ValueError("zero reference quaternion")
     quat = (quat / norm).astype(np.float32)
+    return p, quat, q, fps
+
+
+def load_reference(path, *, native_only=False):
+    """Read a PartyMimic motion. Preserve every sample on a native 50 Hz grid."""
+    p, quat, q, fps = reference_samples(path, native_only=native_only)
     source_frames = len(q)
     if fps != 50 and source_frames > 1:
         # Integer rounding tolerance avoids a floating-point loss on aligned endpoints.

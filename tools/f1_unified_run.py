@@ -71,13 +71,17 @@ def legacy_action(sess, obs, quat_history, d, frame):
 
 
 def replay(d, deploy, rows, subs, report, *, history_length=S.H, train=None, legacy=None,
-           tilt_deg=(0., 0.), gyro_bias=(0., 0., 0.), frame_source=None, frames_total=None):
+           tilt_deg=(0., 0.), gyro_bias=(0., 0., 0.), frame_source=None, frames_total=None,
+           ground_height_phase=False):
     """Fixed replay, or consume one LiveTick from frame_source(f) per control tick.
 
     Live replay requires d=None and an explicit positive frames_total. The
     first source call initializes physics; subsequent calls never reset it.
     The last tick evaluates the actor but does not apply its action, as offline.
     """
+    if ground_height_phase and (frame_source is not None or legacy is not None or history_length != S.H):
+        raise ValueError("ground-height phase requires fixed H10 replay without legacy audit")
+
     import mujoco as mj
 
     if frame_source is not None:
@@ -188,7 +192,12 @@ def replay(d, deploy, rows, subs, report, *, history_length=S.H, train=None, leg
                    force_l=load[0], force_r=load[1], tilt=tilt, ankle_value=value, ankle_margin=margin,
                    obs_history=history[0].copy(), goal=g[0])
         report["stage"] = "inference"
-        a = P.action(deploy(history, g), "ONNX action")
+        extra = ()
+        if ground_height_phase:
+            ref_root_z = P.checked_ref_root_z(p[None, 2:3])
+            row["ref_root_z"] = ref_root_z[0].copy()
+            extra = (ref_root_z,)
+        a = P.action(deploy(history, g, *extra), "ONNX action")
         row["actions"] = a
         row["target_q"] = raw = q0 + scale * a
         target = raw.copy()
@@ -203,7 +212,7 @@ def replay(d, deploy, rows, subs, report, *, history_length=S.H, train=None, leg
             candidate[qa] = pose
             row[name + "_ankle_value"], row[name + "_ankle_margin"] = sample_margin(candidate)
         if train is not None:
-            row["train_actions"] = P.action(train(history, g), "checkpoint action")
+            row["train_actions"] = P.action(train(history, g, *extra), "checkpoint action")
         if legacy is not None:
             row["legacy_actions"] = P.action(legacy_action(legacy, history, quat_history, d, f), "legacy action")
         rows.append(row)
@@ -271,10 +280,13 @@ def main(argv=None):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--ckpt", type=Path, help="trusted training checkpoint; check every action on identical inputs")
     p.add_argument("--legacy-onnx", type=Path, help="optional H=10 nominal diagnostic against the D2 four-input ABI")
+    p.add_argument(S.GROUND_FLAG, action="store_true", help="opt into the native-50-Hz fixed H10 experimental graph")
     p.add_argument("--project-ankle-target", action="store_true", help="diagnostic PD-target projection; actor history stays raw")
     p.add_argument("--tilt-deg", nargs=2, metavar=("ROLL", "PITCH"), type=float, default=(0., 0.))
     p.add_argument("--gyro-bias", nargs=3, metavar=("X", "Y", "Z"), type=float, default=(0., 0., 0.))
     args = p.parse_args(argv)
+    if args.ground_height_phase and (args.legacy_onnx or args.project_ankle_target):
+        p.error(f"{S.GROUND_FLAG} requires unprojected replay without legacy audit")
     if args.out.suffix != ".npz" or args.json.suffix != ".json":
         p.error("expected --out *.npz and --json *.json")
     generated = (args.out, args.out.with_name(args.out.stem + "_motion.npz"), args.json)
@@ -286,18 +298,23 @@ def main(argv=None):
     report["project_ankle_target"] = args.project_ankle_target
     rows, subs = [], []
     try:
-        d, info = S.load_reference(args.ref_npz)
+        d, info = S.load_reference(args.ref_npz, native_only=args.ground_height_phase)
         report.update(info)
-        sess = P.session(args.onnx)
+        sess = P.session(args.onnx, ground_height_phase=args.ground_height_phase)
         history = P.history_length(sess)
-        train = P.torch_policy(args.ckpt, expected_history=history) if args.ckpt else None
+        phase_kwargs = dict(ground_height_phase=True, session=sess) if args.ground_height_phase else {}
+        train = P.torch_policy(args.ckpt, expected_history=history, **phase_kwargs) if args.ckpt else None
+        if args.ground_height_phase:
+            report[S.PHASE_ARG] = S.GROUND_PHASE
         legacy = P.session(args.legacy_onnx, legacy=True) if args.legacy_onnx else None
         report["sha256"] = {name: S.sha256(path) for name, path in
                             (("onnx", args.onnx), ("reference", args.ref_npz), ("ckpt", args.ckpt),
                              ("legacy_onnx", args.legacy_onnx), ("xml", S.XML)) if path is not None}
         with np.errstate(over="raise", invalid="raise", divide="raise"):
-            replay(d, P.onnx_policy(sess), rows, subs, report, train=train, legacy=legacy,
-                   history_length=history, tilt_deg=args.tilt_deg, gyro_bias=args.gyro_bias)
+            replay(d, P.onnx_policy(sess, ground_height_phase=args.ground_height_phase), rows, subs, report,
+                   train=train, legacy=legacy,
+                   history_length=history, tilt_deg=args.tilt_deg, gyro_bias=args.gyro_bias,
+                   ground_height_phase=args.ground_height_phase)
         report["stage"] = "done"
     except Exception as exc:
         report["error"] = dict(type=type(exc).__name__, message=str(exc), stage=report["stage"],

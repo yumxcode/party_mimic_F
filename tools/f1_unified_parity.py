@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -20,9 +21,11 @@ def history_length(sess):
     return S.history_length(obs.shape[1])
 
 
-def session(path, legacy=False):
+def session(path, legacy=False, *, ground_height_phase=False):
     import onnxruntime as ort
 
+    if legacy and ground_height_phase:
+        raise ValueError("legacy ABI does not support ground-height phase")
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = opts.inter_op_num_threads = 1
     sess = ort.InferenceSession(str(path), sess_options=opts, providers=["CPUExecutionProvider"])
@@ -33,6 +36,8 @@ def session(path, legacy=False):
     else:
         history = history_length(sess)
         inputs = {"obs_history": [1, history, S.O], "goal": [1, S.G]}
+        if ground_height_phase:
+            inputs["ref_root_z"] = [1, 1]
         outputs = {"actions": [1, S.J]}
     for nodes, expected in ((sess.get_inputs(), inputs), (sess.get_outputs(), outputs)):
         if ({n.name: n.shape for n in nodes} != expected or any(n.type != "tensor(float)" for n in nodes)):
@@ -40,18 +45,38 @@ def session(path, legacy=False):
                              f"{[(n.name, n.shape, n.type) for n in nodes]}")
     if not legacy:
         meta = sess.get_modelmeta().custom_metadata_map
-        for key, value in S.metadata(history).items():
+        for key, value in S.metadata(history, ground_height_phase=ground_height_phase).items():
             if meta.get(key) != value:
                 raise ValueError(f"ONNX metadata mismatch: {key}")
+        if ground_height_phase:
+            if not re.fullmatch(r"[0-9a-f]{64}", meta.get("checkpoint_sha256", "")):
+                raise ValueError("ground-height ONNX requires checkpoint_sha256 metadata")
+        elif meta.get(S.PHASE_ARG) == S.GROUND_PHASE:
+            raise ValueError(f"unexpected experimental ONNX metadata: {S.PHASE_ARG}")
+    elif sess.get_modelmeta().custom_metadata_map.get("abi") == S.GROUND_ABI:
+        raise ValueError("legacy ABI does not support ground-height phase")
     return sess
 
 
-def torch_policy(ckpt, *, expected_history=None):
+def torch_policy(ckpt, *, expected_history=None, ground_height_phase=False, session=None):
     import torch
     from f1_unified_export import load_actor
 
     torch.set_num_threads(1)
-    actor, _ = load_actor(ckpt, expected_history=expected_history)
+    if ground_height_phase:
+        meta = session.get_modelmeta().custom_metadata_map if session is not None else {}
+        if (meta.get("abi") != S.GROUND_ABI or meta.get(S.PHASE_ARG) != S.GROUND_PHASE
+                or meta.get("checkpoint_sha256") != S.sha256(ckpt)):
+            raise ValueError("ground-height checkpoint hash or ONNX tag mismatch")
+    actor, _ = load_actor(ckpt, expected_history=expected_history, ground_height_phase=ground_height_phase)
+
+    if ground_height_phase:
+        @torch.inference_mode()
+        def query(obs, goal, ref_root_z):
+            return actor(torch.from_numpy(obs), torch.from_numpy(goal),
+                         torch.from_numpy(checked_ref_root_z(ref_root_z))).numpy()
+
+        return query
 
     @torch.inference_mode()
     def query(obs, goal):
@@ -60,11 +85,25 @@ def torch_policy(ckpt, *, expected_history=None):
     return query
 
 
-def onnx_policy(sess):
+def onnx_policy(sess, *, ground_height_phase=False):
+    if ground_height_phase:
+        def query(obs, goal, ref_root_z):
+            return sess.run(["actions"], dict(obs_history=obs, goal=goal, ref_root_z=checked_ref_root_z(ref_root_z)))[0]
+
+        return query
+
     def query(obs, goal):
         return sess.run(["actions"], {"obs_history": obs, "goal": goal})[0]
 
     return query
+
+
+def checked_ref_root_z(z, n=1):
+    z = np.asarray(z)
+    if z.shape != (n, 1) or z.dtype != np.float32:
+        raise ValueError(f"expected float32 ref_root_z ({n},1), got {z.shape} {z.dtype}")
+    S.finite("ref_root_z", z)
+    return z
 
 
 def action(a, label):
@@ -92,12 +131,13 @@ def main(argv=None):
     for key in ("onnx", "ckpt", "trace"):
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--json", type=Path)
+    p.add_argument(S.GROUND_FLAG, action="store_true", help="verify an experimental fixed-replay trace")
     args = p.parse_args(argv)
     result = {"passed": False}
     try:
-        sess = session(args.onnx)
+        sess = session(args.onnx, ground_height_phase=args.ground_height_phase)
         history = history_length(sess)
-        deploy = onnx_policy(sess)
+        deploy = onnx_policy(sess, ground_height_phase=args.ground_height_phase)
         with np.load(args.trace, allow_pickle=False) as trace:
             obs, goal, frames = (trace[k] for k in ("obs_history", "goal", "frames"))
             n = len(frames)
@@ -105,13 +145,16 @@ def main(argv=None):
                     or goal.shape != (n, S.G) or obs.dtype != np.float32 or goal.dtype != np.float32
                     or n != int(trace["frames_total"].item())):
                 raise ValueError(f"trace must contain all frames and float32 raw actor inputs for H={history}")
+            z = checked_ref_root_z(trace["ref_root_z"], n) if args.ground_height_phase else None
         S.finite("parity inputs", obs, goal)
-        train = torch_policy(args.ckpt, expected_history=history)
+        phase_kwargs = dict(ground_height_phase=True, session=sess) if args.ground_height_phase else {}
+        train = torch_policy(args.ckpt, expected_history=history, **phase_kwargs)
         a, b = [], []
         for f in range(n):
             o, g = obs[f:f+1], goal[f:f+1]
-            a.append(action(deploy(o, g), f"ONNX frame {f}"))
-            b.append(action(train(o, g), f"torch frame {f}"))
+            extra = (z[f:f+1],) if z is not None else ()
+            a.append(action(deploy(o, g, *extra), f"ONNX frame {f}"))
+            b.append(action(train(o, g, *extra), f"torch frame {f}"))
         result = compare(a, b)
     except Exception as exc:
         result.update(error=dict(type=type(exc).__name__, message=str(exc)))

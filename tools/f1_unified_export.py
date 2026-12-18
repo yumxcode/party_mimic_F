@@ -11,7 +11,7 @@ from pathlib import Path
 import f1_unified_stack as S
 
 
-PHASE_ARG = "reference_contact_phase"
+PHASE_ARG = S.PHASE_ARG
 
 
 def training_api():
@@ -33,9 +33,9 @@ def new_actor(args):
     history = S.history_length(args.get("hist"))
     phase = args.get(PHASE_ARG)
     if phase is not None:
-        from f1_unified_phase import PhaseActor, VERSION
+        from f1_unified_phase import GroundHeightActor, PhaseActor, VERSION
 
-        if phase != VERSION or history != S.H:
+        if phase not in (VERSION, S.GROUND_PHASE) or history != S.H:
             raise ValueError(f"unsupported reference contact phase {phase!r} for H={history}")
     mdp, networks = training_api()
 
@@ -54,15 +54,20 @@ def new_actor(args):
     widths = lambda key: tuple(map(int, args.get(key, "2048,1024,512,256").split(",")))
     parent = networks.Policy(S.O, S.G, S.J, hist=history, enc_hidden=widths("enc_hidden"),
                              dec_hidden=widths("dec_hidden"), **networks.policy_kwargs(args, RobotTables()))
-    return parent if phase is None else PhaseActor(parent)
+    if phase is None:
+        return parent
+    return (GroundHeightActor if phase == S.GROUND_PHASE else PhaseActor)(parent)
 
 
-def load_actor(path, *, expected_history=None):
+def load_actor(path, *, expected_history=None, ground_height_phase=None):
     import numpy as np
     import torch
 
     # Training checkpoints are pickle files: never call this with untrusted input.
     ck = torch.load(path, map_location="cpu", weights_only=False)
+    if (ground_height_phase is not None
+            and (ck["args"].get(PHASE_ARG) == S.GROUND_PHASE) != ground_height_phase):
+        raise ValueError("checkpoint ground-height phase tag does not match requested ABI")
     history = S.history_length(ck["args"].get("hist"))
     if expected_history is not None and history != expected_history:
         raise ValueError(f"checkpoint history H={history} does not match ONNX history H={expected_history}")
@@ -76,12 +81,13 @@ def load_actor(path, *, expected_history=None):
     return actor.eval(), ck.get("iteration")
 
 
-def export(ckpt, out):
+def export(ckpt, out, *, verbose=False):
     import onnx
     import torch
 
     actor, iteration = load_actor(ckpt)
     history = actor.hist
+    ground_height_phase = getattr(actor, "requires_ref_root_z", False)
     out = Path(out)
     if Path(ckpt).resolve() == out.resolve():
         raise ValueError("output must not overwrite the checkpoint")
@@ -89,16 +95,23 @@ def export(ckpt, out):
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         path = Path(tmp) / "tracker.onnx"
         # Trace only the deterministic actor; normalization and optional phase stay inside the graph.
+        inputs = (torch.zeros(1, history, S.O), torch.zeros(1, S.G))
+        input_names = ["obs_history", "goal"]
+        if ground_height_phase:
+            inputs += (torch.zeros(1, 1),)
+            input_names.append("ref_root_z")
         with torch.no_grad():
-            torch.onnx.export(actor, (torch.zeros(1, history, S.O), torch.zeros(1, S.G)), str(path),
-                              input_names=["obs_history", "goal"], output_names=["actions"],
+            torch.onnx.export(actor, inputs, str(path), input_names=input_names, output_names=["actions"],
                               opset_version=18, dynamo=False)
         model = onnx.load(path)
-        onnx.helper.set_model_props(model, dict(S.metadata(history), checkpoint_sha256=S.sha256(ckpt),
-                                                iteration=str(iteration)))
+        onnx.helper.set_model_props(model, dict(S.metadata(history, ground_height_phase=ground_height_phase),
+                                                checkpoint_sha256=S.sha256(ckpt), iteration=str(iteration)))
         onnx.checker.check_model(model)
         onnx.save(model, path)
         path.replace(out)
+    if verbose:
+        extra = ", ref_root_z 1x1" if ground_height_phase else ""
+        print(f"Wrote {out} (obs_history 1x{history}x{S.O}, goal 1x{S.G}{extra})")
     return history
 
 
@@ -107,8 +120,7 @@ def main():
     p.add_argument("--ckpt", type=Path, required=True, help="trusted D2 training checkpoint (args and pi)")
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
-    history = export(args.ckpt, args.out)
-    print(f"Wrote {args.out} (obs_history 1x{history}x{S.O}, goal 1x{S.G})")
+    export(args.ckpt, args.out, verbose=True)
 
 
 if __name__ == "__main__":

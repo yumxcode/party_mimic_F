@@ -45,7 +45,8 @@ def sparse5_bodies(tracked: tuple[str, ...]) -> list[int]:
 
 
 class MotionLib:
-    def __init__(self, files: list[str], kin: Kinematics, device: str, load_motion: Callable[[str], MotionArrays]):
+    def __init__(self, files: list[str], kin: Kinematics, device: str, load_motion: Callable[[str], MotionArrays],
+                 *, native_only: bool = False):
         self.device = device
         self.names = [os.path.splitext(os.path.basename(f))[0] for f in files]
         ps, qs, js = [], [], []
@@ -53,8 +54,14 @@ class MotionLib:
         for f in files:
             p, quat, j, src_fps = load_motion(f)
             p, quat, j = (torch.tensor(x, dtype=torch.float32) for x in (p, quat, j))
-            # resample to 50 Hz
             T_src = p.shape[0]
+            if native_only:
+                if src_fps != 50 or T_src < 2:
+                    raise ValueError(f"expected native 50 Hz motion with at least two samples: {f}")
+                ps.append(p), qs.append(quat), js.append(j)
+                lens.append(T_src)
+                continue
+            # resample to 50 Hz
             dur = (T_src - 1) / src_fps
             n = int(np.floor(dur / CONTROL_DT)) + 1
             t = torch.arange(n, dtype=torch.float32) * CONTROL_DT * src_fps

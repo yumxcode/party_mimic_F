@@ -48,7 +48,20 @@ This is a feature prototype, not a policy artifact or a gate result.
    gates as the proxy arm. Keep live/command and legacy loaders fail-closed
    for the new ABI; do not wire live as part of this experiment.
 
-No training, export, or fixed replay changes are shipped here: this local
-environment lacks the D2 dependencies needed to verify that path. The probe
-uses the pinned XML and float32 inputs with double-precision reference math.
+The standalone probe uses the pinned XML and float32 inputs with double-precision reference math.
 Run its tests with `python3 -m unittest discover -s tests -p 'test_f1_unified_ground_phase.py'`.
+
+## Height-only policy follow-up
+
+The implemented arm drops the speed sigmoid as well as the window minimum.
+It has a distinct checkpoint tag `reference_contact_phase=sole_ground_z_height_only_v1`
+and graph ABI `f1_d2_external_goal_ground_z_height_only_v1` with the three inputs above.
+The probe retains its original speed-gated calculation. With the D2 environment:
+
+- Start PPO from the vanilla H10 checkpoint with `--ground-height-phase`; keep the
+  baseline PPO settings. Training requires native 50 Hz clips with at least two samples.
+- Export normally with `tools/f1_unified_export.py --ckpt ... --out ...`; the checkpoint tag selects the graph.
+- Pass `--ground-height-phase` to `tools/f1_unified_run.py` or `scripts/f1_unified_fixed_suite.py`.
+  Replay requires native 50 Hz and records the supplied scalar as float32 `ref_root_z [N,1]`.
+  Use the matching checkpoint for same-input parity; `tools/f1_unified_parity.py` also requires the flag.
+  Ankle projection, legacy audit and live/command replay are not part of this ABI.

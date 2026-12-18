@@ -81,15 +81,27 @@ class ReferenceContactPhase(nn.Module):
         return torch.cat((support, flight.unsqueeze(-1)), dim=-1)
 
 
+class GroundHeightPhase(ReferenceContactPhase):
+    """Ground-relative sole clearance only: no window minimum or speed suppression."""
+
+    def forward(self, goal, ref_root_z):
+        clearance = self.sole_height(goal) + ref_root_z[:, None, :]
+        support = torch.sigmoid((0.025 - clearance) / 0.010)
+        flight = (1.0 - support[..., 0]) * (1.0 - support[..., 1])
+        return torch.cat((support, flight.unsqueeze(-1)), dim=-1)
+
+
 class PhaseActor(nn.Module):
     """Frozen parent plus a shared reference phase → action residual."""
+
+    phase_type = ReferenceContactPhase
 
     def __init__(self, parent):
         super().__init__()
         if parent.hist != S.H:
             raise ValueError("contact phase is supported only for H10")
         self.parent = parent.requires_grad_(False)
-        self.phase = ReferenceContactPhase()
+        self.phase = self.phase_type()
         self.residual = nn.Sequential(nn.Linear(S.K * 3, 32), nn.Tanh(), nn.Linear(32, S.J))
         nn.init.zeros_(self.residual[-1].weight)
         nn.init.zeros_(self.residual[-1].bias)
@@ -112,3 +124,11 @@ class PhaseActor(nn.Module):
 
     def forward(self, obs_history, goal):
         return self.parent(obs_history, goal) + self.residual(self.phase(goal).flatten(1))
+
+
+class GroundHeightActor(PhaseActor):
+    phase_type = GroundHeightPhase
+    requires_ref_root_z = True
+
+    def forward(self, obs_history, goal, ref_root_z):
+        return self.parent(obs_history, goal) + self.residual(self.phase(goal, ref_root_z).flatten(1))

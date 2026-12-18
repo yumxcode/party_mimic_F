@@ -37,8 +37,11 @@ def parse_args(argv=None):
     p.add_argument("--no-randomize", action="store_true", help="nominal debugging: no DR, sensing or reset noise")
     p.add_argument("--compile-mdp", action="store_true", help="optionally compile fixed-batch tensor functions on CUDA")
     p.add_argument("--geometry-objective", action="store_true", help="experimental phase/sole/ankle reward on actual transitions")
-    p.add_argument("--reference-contact-phase", action="store_true",
-                   help="add a zero-initialized goal-only contact-phase residual to a frozen H10 parent")
+    phase = p.add_mutually_exclusive_group()
+    phase.add_argument("--reference-contact-phase", action="store_true",
+                       help="add a zero-initialized goal-only contact-phase residual to a frozen H10 parent")
+    phase.add_argument("--ground-height-phase", action="store_true",
+                       help="experimental height-only residual on a frozen H10 parent (native 50 Hz only)")
     args = p.parse_args(argv)
     if args.out.resolve() == args.input_ckpt.resolve():
         p.error("--out must not overwrite --input-ckpt")
@@ -157,6 +160,8 @@ class Collector:
             ("hist", (abi.H, abi.O)), ("goal", (abi.G,)), ("features", (feature_dim,)), ("raw", (abi.J,)),
             ("mean", (abi.J,)), ("logp", ()), ("v", ()), ("r", ()), ("timeout_v", ()))}
         self.buf.update({key: torch.empty(shape, device=env.device, dtype=torch.bool) for key in ("done", "term")})
+        if getattr(actor, "requires_ref_root_z", False):
+            self.buf["ref_root_z"] = torch.empty((*shape, 1), device=env.device, dtype=torch.float32)
 
     def collect(self):
         import torch
@@ -168,9 +173,16 @@ class Collector:
             for t in range(self.args.rollout_steps):
                 obs = env.observe()
                 self.hist = history_step(self.hist, obs, env.ep_step == 0)
-                goal = self.goal_batch(env.f, self.k)
-                feat = self.features_batch(env.state(), env.f, env.layout.normalize(env.xi))
-                mean = self.actor(self.hist, goal)
+                f = env.f
+                goal = self.goal_batch(f, self.k)
+                feat = self.features_batch(env.state(), f, env.layout.normalize(env.xi))
+                if "ref_root_z" in b:
+                    # Advanced indexing snapshots the current reference frame, before either step mutates env.f.
+                    ref_root_z = env.motion.root_p[f, 2:3]
+                    b["ref_root_z"][t].copy_(ref_root_z)
+                    mean = self.actor(self.hist, goal, ref_root_z)
+                else:
+                    mean = self.actor(self.hist, goal)
                 raw = mean + old_std.exp() * torch.randn_like(mean)
                 # PPO models the raw Gaussian action; clipping is a deterministic part of the environment map.
                 # Never compute a Gaussian density at the clipped action (it has point masses at the bounds).
@@ -208,6 +220,8 @@ class Collector:
             stats = torch.stack((b["r"].mean(), b["term"].float().mean(), b["done"].sum(), *avg,
                                  episode_stats[2] / b["raw"].numel()))
             flat = {key: b[key].flatten(0, 1) for key in ("hist", "goal", "features", "mean", "raw", "logp")}
+            if "ref_root_z" in b:
+                flat["ref_root_z"] = b["ref_root_z"].flatten(0, 1)
             return flat, adv.flatten(), target.flatten(), old_std, stats
 
 
@@ -221,12 +235,17 @@ def optimize(actor, critic, log_std, opts, batch, adv, target, old_std, args, up
     sums = torch.zeros(5, device=target.device)  # policy loss, clip share, actor samples, value loss, value samples
     kl = target.new_zeros(())
     allow_actor = update_actor
+
+    def policy_at(idx, goal):
+        extra = (batch["ref_root_z"][idx],) if "ref_root_z" in batch else ()
+        return actor(batch["hist"][idx], goal, *extra)
+
     for _ in range(args.epochs):
         perm = torch.randperm(n, device=target.device)
         for idx in perm.split(args.minibatch_size):
             g = batch["goal"][idx]
             if allow_actor:
-                mean = actor(batch["hist"][idx], g)
+                mean = policy_at(idx, g)
                 ratio = (gaussian_logp(batch["raw"][idx], mean, log_std) - batch["logp"][idx]).exp()
                 clipped = ratio.clamp(1 - args.clip, 1 + args.clip)
                 loss = -torch.minimum(ratio * adv[idx], clipped * adv[idx]).mean()
@@ -251,7 +270,7 @@ def optimize(actor, critic, log_std, opts, batch, adv, target, old_std, args, up
             with torch.no_grad():
                 # Check KL on a shuffled subset *after* the epoch to stop further policy passes.
                 i = perm[:min(4096, n)]
-                kl = gaussian_kl(batch["mean"][i], old_std, actor(batch["hist"][i], batch["goal"][i]), log_std).mean()
+                kl = gaussian_kl(batch["mean"][i], old_std, policy_at(i, batch["goal"][i]), log_std).mean()
                 if not torch.isfinite(kl):
                     raise RuntimeError("nonfinite policy KL")
                 if args.target_kl and kl.item() > args.target_kl:
@@ -307,12 +326,17 @@ def main(argv=None):
     # Keep only the metadata after strict-loading the deployed (not pi_live) weights.
     source = {k: ck[k] for k in ("args", "iteration", "sim_steps") if k in ck}
     del ck
-    added_phase = args.reference_contact_phase and a.get(PHASE_ARG) is None
-    if added_phase:
-        from f1_unified_phase import PhaseActor, VERSION
+    added_phase = False
+    if args.reference_contact_phase or args.ground_height_phase:
+        from f1_unified_phase import GroundHeightActor, PhaseActor, VERSION
 
-        actor = PhaseActor(actor).eval()
-        source["args"] = dict(a, **{PHASE_ARG: VERSION})
+        desired = abi.GROUND_PHASE if args.ground_height_phase else VERSION
+        if a.get(PHASE_ARG) is None:
+            actor = (GroundHeightActor if args.ground_height_phase else PhaseActor)(actor).eval()
+            source["args"] = dict(a, **{PHASE_ARG: desired})
+            added_phase = True
+        elif a[PHASE_ARG] != desired:
+            raise ValueError("cannot switch reference contact phase variants in a checkpoint")
     if not args.iterations:
         save_actor(args.out, actor, source, 0, 0, 0.0)
         operation = "Validated and wrapped" if added_phase else "Validated and copied"
@@ -346,7 +370,11 @@ def main(argv=None):
     if abi.sha256(robot.mjcf_path) != abi.XML_SHA:
         raise RuntimeError("D2 simulator MJCF does not match the pinned hard-tendon deployment model")
     kin = Kinematics(robot, dev)
-    motion = MotionLib.from_dir(str(args.motion_dir), robot, kin, dev)
+    if getattr(actor, "requires_ref_root_z", False):
+        motion = MotionLib(sorted(map(str, args.motion_dir.glob("*.npz"))), kin, dev,
+                           lambda path: abi.reference_samples(path, native_only=True), native_only=True)
+    else:
+        motion = MotionLib.from_dir(str(args.motion_dir), robot, kin, dev)
     motion.set_interface("joint", robot.tracked_bodies, "none")
     layout = XiLayout(robot, dev)
     base = mdp_mod.RewardCfg()
