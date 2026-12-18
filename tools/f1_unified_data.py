@@ -418,12 +418,13 @@ class Builder:
         self.fk = Fk()
         self.limits = g.urdf_limits()
         # The legacy builder writes a temporary XML; keep it in the new output tree.
-        legacy_tmp = g.TMP_DIR
+        legacy_tmp, legacy_xml = g.TMP_DIR, g.F1_XML
         try:
             g.TMP_DIR = out
+            g.F1_XML = REPO / "work/d2/assets/f1/f1_party.xml"
             self.model = gates.build_model()
         finally:
-            g.TMP_DIR = legacy_tmp
+            g.TMP_DIR, g.F1_XML = legacy_tmp, legacy_xml
         self.data = mujoco.MjData(self.model)
 
     @staticmethod
