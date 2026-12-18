@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""Replay a fixed NPZ reference in CPU MuJoCo using one D2 external-goal policy."""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+import f1_unified_parity as P
+import f1_unified_stack as S
+
+SIDES = ("left", "right")
+TENDONS = tuple(f"{side}_ankle_{op}" for side in SIDES for op in ("sum", "diff"))
+
+
+def build_model():
+    from work.d2.tools import f1_sim2sim as sim
+
+    if S.sha256(S.XML) != S.XML_SHA:
+        raise ValueError("D2 hard-ankle XML digest mismatch")
+    names, _, pd, _, _ = S.tables()
+    # The legacy constructor writes a sibling temporary XML. Keep the D2 stack read-only.
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / S.XML.name
+        shutil.copyfile(S.XML, path)
+        model = sim.build_model(path, names, *pd)
+    sim.apply_mujoco_cfg(model)
+    if model.ntendon != 4 or not np.isclose(model.opt.timestep, S.DT / S.SUBSTEPS):
+        raise ValueError("missing D2 tendons or wrong decimation")
+    return model
+
+
+def ankle_monitor(model):
+    import mujoco as mj
+
+    jadr, coef, limits = [], [], []
+    for name in TENDONS:
+        side, _, op = name.split("_")
+        tid = model.tendon(name).id
+        start, num = model.tendon_adr[tid], model.tendon_num[tid]
+        wraps = slice(start, start + num)
+        joints = [model.joint(f"{side}_ankle_{axis}_joint").id for axis in ("pitch", "roll")]
+        c, limit = model.wrap_prm[wraps], model.tendon_range[tid]
+        if (num != 2 or not model.tendon_limited[tid]
+                or not np.all(model.wrap_type[wraps] == mj.mjtWrap.mjWRAP_JOINT)
+                or not np.array_equal(model.wrap_objid[wraps], joints)
+                or not np.allclose(c, [1, .68 if op == "sum" else -.68])
+                or not np.allclose(limit, [-.55, .59])):
+            raise ValueError(f"non-D2 ankle constraint: {name}")
+        jadr.append(model.jnt_qposadr[joints]); coef.append(c); limits.append(limit)
+    lo, hi = np.asarray(limits).T
+
+    def sample(qpos):
+        # mj_step's ten_length still belongs to the pre-integration state.
+        value = np.sum(qpos[jadr] * coef, axis=1)
+        return value, np.minimum(value - lo, hi - value)
+
+    return sample
+
+
+def legacy_action(sess, obs, quat_history, d, frame):
+    idx = np.minimum(frame + np.arange(S.K + 2), len(d["q"]) - 1)
+    feed = dict(proprio=obs[0, :, :-6].flatten(), root_quat_hist=quat_history.flatten(),
+                ref_joint_pos=d["q"][idx].flatten(),
+                ref_root=np.c_[d["root_p"][idx], d["root_quat"][idx]].flatten())
+    return sess.run(["action"], feed)[0][None]
+
+
+def replay(d, deploy, rows, subs, report, *, train=None, legacy=None, tilt_deg=(0., 0.), gyro_bias=(0., 0., 0.)):
+    import mujoco as mj
+
+    model = build_model()
+    names, tracked, _, q0, scale = S.tables()
+    ids = [model.joint(n).id for n in names]
+    qa, va = model.jnt_qposadr[ids], model.jnt_dofadr[ids]
+    ca = [model.actuator(f"motor_{n}").id for n in names]
+    bodies = [model.body(n).id for n in tracked]
+    feet = [model.body(f"{side}_ankle_roll").id for side in SIDES]
+    foot_geom = {i: feet.index(b) for i, b in enumerate(model.geom_bodyid) if b in feet}
+    ground = model.geom("terrain").id
+    sample_margin = ankle_monitor(model)
+    data, fk = mj.MjData(model), mj.MjData(model)
+    p, quat, Rr, q = (d[k] for k in ("root_p", "root_quat", "root_R", "q"))
+    S.finite("sensing settings", tilt_deg, gyro_bias)
+    mount = S.tilt_matrix(*np.deg2rad(tilt_deg))
+    bias = np.asarray(gyro_bias)
+    data.qpos[:3], data.qpos[3:7], data.qpos[qa] = p[0], quat[0], q[0]
+    data.qvel[:3], data.qvel[3:6], data.qvel[va] = d["root_v"][0], d["root_w_local"][0], d["qd"][0]
+    data.ctrl[ca] = q[0]
+    bad_warning = int(mj.mjtWarning.mjWARN_BADQPOS)
+
+    def check_state(step):
+        S.finite("MuJoCo state", data.qpos, data.qvel, data.qacc)
+        if not np.isclose(data.time, step * model.opt.timestep, rtol=0, atol=1e-8):
+            raise RuntimeError(f"MuJoCo clock discontinuity at physics step {step}: {data.time}")
+        if np.any(data.warning.number[bad_warning:]):
+            raise RuntimeError(f"MuJoCo bad-state warning at physics step {step}")
+
+    def fall(R, frame):
+        tilt = float(np.arccos(np.clip(R[2, 2], -1, 1)))
+        if report["fell_at"] is None and (data.qpos[2] <= .25 or tilt >= .8):
+            report.update(fell_at=frame, fell_at_s=float(data.time))
+        return tilt
+
+    previous = np.zeros(S.J, dtype=np.float32)
+    history = np.zeros((1, S.H, S.O), dtype=np.float32)
+    quat_history = np.zeros((S.H, 8), dtype=np.float32)
+    for f in range(len(q)):
+        report.update(attempted_frame=f, stage="frame")
+        mj.mj_forward(model, data)
+        check_state(f * S.SUBSTEPS)
+        R = S.ref.quat_to_mat(data.qpos[3:7])
+        tilt = fall(R, f)
+        o = S.observation(data.qpos[qa], data.qvel[va], data.qvel[3:6], R, Rr[f], previous, q0, mount, bias)
+        g = S.goal_at(d, f)[None]
+        if f == 0:
+            history[:] = o
+            quat_history[:] = np.r_[data.qpos[3:7], quat[f]]
+        else:
+            history[:, :-1] = history[:, 1:].copy()
+            history[:, -1] = o
+            quat_history[:-1] = quat_history[1:].copy()
+            quat_history[-1] = np.r_[data.qpos[3:7], quat[f]]
+        S.finite("actor inputs", history, g)
+        fk.qpos[:3], fk.qpos[3:7], fk.qpos[qa] = p[f], quat[f], q[f]
+        mj.mj_kinematics(model, fk)
+        load = np.zeros(2)
+        wrench = np.zeros(6)
+        for i in range(data.ncon):
+            c = data.contact[i]
+            other = c.geom2 if c.geom1 == ground else c.geom1 if c.geom2 == ground else -1
+            if other in foot_geom:
+                mj.mj_contactForce(model, data, i, wrench)
+                load[foot_geom[other]] += wrench[0]
+        value, margin = sample_margin(data.qpos)
+        row = dict(frames=f, time=data.time, q=data.qpos[qa].copy(), qd=data.qvel[va].copy(),
+                   qpos=data.qpos.copy(), qvel=data.qvel.copy(), root_pos=data.qpos[:3].copy(),
+                   root_quat=data.qpos[3:7].copy(), body_pos=data.xpos[bodies],
+                   body_R=data.xmat[bodies].reshape(-1, 3, 3), ref_p=fk.xpos[bodies],
+                   ref_q=q[f], ref_root_pos=p[f], ref_root_quat=quat[f],
+                   foot=data.xpos[feet], foot_R=data.xmat[feet].reshape(2, 3, 3),
+                   ref_foot=fk.xpos[feet], ref_foot_R=fk.xmat[feet].reshape(2, 3, 3),
+                   force_l=load[0], force_r=load[1], tilt=tilt, ankle_value=value, ankle_margin=margin,
+                   obs_history=history[0].copy(), goal=g[0])
+        report["stage"] = "inference"
+        a = P.action(deploy(history, g), "ONNX action")
+        row["actions"] = a
+        if train is not None:
+            row["train_actions"] = P.action(train(history, g), "checkpoint action")
+        if legacy is not None:
+            row["legacy_actions"] = P.action(legacy_action(legacy, history, quat_history, d, f), "legacy action")
+        rows.append(row)
+        if f + 1 == len(q):
+            break  # final action is evaluated, never applied
+        report["stage"] = "physics"
+        data.ctrl[ca] = q0 + scale * a
+        for i in range(1, S.SUBSTEPS + 1):
+            mj.mj_step(model, data)
+            check_state(f * S.SUBSTEPS + i)
+            value, margin = sample_margin(data.qpos)
+            subs.append(dict(time=data.time, frame=f+1, step=i, ankle_value=value, ankle_margin=margin))
+            fall(S.ref.quat_to_mat(data.qpos[3:7]), f + 1)
+        previous = a
+
+
+def outputs(path, rows, subs, report):
+    report["frames_played"] = len(rows)
+    if not rows:
+        return
+    x = {k: np.stack([r[k] for r in rows]) for k in rows[0]}
+    n = len(rows)
+    names, tracked, *_ = S.tables()
+    for k in ("time", "frame", "step", "ankle_value", "ankle_margin"):
+        x["sub_" + k] = np.array([r[k] for r in subs]) if subs else np.empty((0, 4) if k.startswith("ankle_") else (0,))
+    x.update(joint_names=names, body_names=tracked, tendon_names=TENDONS, frames_total=report["frames_total"], fps=50)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(path, **x)
+    np.savez_compressed(path.with_name(path.stem + "_motion.npz"), fps=50, joint_pos=x["q"], joint_names=names,
+                        body_names=tracked[:1], body_pos_w=x["root_pos"][:, None], body_quat_w=x["root_quat"][:, None])
+    R, Rr = S.ref.quat_to_mat(x["root_quat"]), S.ref.quat_to_mat(x["ref_root_quat"])
+    world = x["body_pos"] - x["ref_p"]
+    local = ((x["body_pos"] - x["root_pos"][:, None]) @ S.ref.yaw_mat(R)
+             - (x["ref_p"] - x["ref_root_pos"][:, None]) @ S.ref.yaw_mat(Rr))
+    sub = x["sub_ankle_margin"]
+    report.update(joint_err_rad=float(abs(x["q"] - x["ref_q"]).mean()),
+                  body_err_m=float(np.linalg.norm(world, axis=-1).mean()),
+                  body_err_local_m=float(np.linalg.norm(local, axis=-1).mean()),
+                  root_err_m=float(np.linalg.norm(x["root_pos"] - x["ref_root_pos"], axis=-1).mean()),
+                  min_base_z=float(x["root_pos"][:, 2].min()), max_tilt_rad=float(x["tilt"].max()),
+                  complete=n == report["frames_total"] and len(sub) == (n - 1) * S.SUBSTEPS,
+                  ankle=dict(tendons=TENDONS, substeps=len(sub), min_margin_rad=float(sub.min()) if sub.size else None,
+                             min_margin_by_tendon_rad=sub.min(axis=0).tolist() if sub.size else None,
+                             violating_substeps=int((sub < 0).any(axis=1).sum()),
+                             initial_min_margin_rad=float(x["ankle_margin"][0].min())))
+    if "train_actions" in x:
+        report["parity"] = P.compare(x["actions"], x["train_actions"])
+    if "legacy_actions" in x:
+        audit = P.compare(x["actions"], x["legacy_actions"])
+        # Where old central differences have one extra real lookahead sample the two goals agree.
+        audit["interior"] = P.compare(x["actions"][:n-S.K-1], x["legacy_actions"][:n-S.K-1]) if n > S.K+1 else None
+        report["legacy_audit"] = audit
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--ref-npz", "--ref_npz", type=Path, required=True)
+    for name in ("onnx", "out", "json"):
+        p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument("--ckpt", type=Path, help="trusted training checkpoint; check every action on identical inputs")
+    p.add_argument("--legacy-onnx", type=Path, help="optional diagnostic comparison against the D2 four-input ABI")
+    p.add_argument("--tilt-deg", nargs=2, metavar=("ROLL", "PITCH"), type=float, default=(0., 0.))
+    p.add_argument("--gyro-bias", nargs=3, metavar=("X", "Y", "Z"), type=float, default=(0., 0., 0.))
+    args = p.parse_args(argv)
+    if args.out.suffix != ".npz" or args.json.suffix != ".json":
+        p.error("expected --out *.npz and --json *.json")
+    generated = (args.out, args.out.with_name(args.out.stem + "_motion.npz"), args.json)
+    input_paths = {x.resolve() for x in (args.ref_npz, args.onnx, args.ckpt, args.legacy_onnx, S.XML) if x}
+    if len({x.resolve() for x in generated}) != len(generated) or any(x.resolve() in input_paths for x in generated):
+        p.error("output paths overlap each other or inputs")
+    report = dict(success=False, complete=False, fell_at=None, fell_at_s=None, frames_played=0,
+                  frames_total=None, parity=None, attempted_frame=None, stage="setup")
+    rows, subs = [], []
+    try:
+        d, info = S.load_reference(args.ref_npz)
+        report.update(info)
+        sess = P.session(args.onnx)
+        train = P.torch_policy(args.ckpt) if args.ckpt else None
+        legacy = P.session(args.legacy_onnx, legacy=True) if args.legacy_onnx else None
+        if legacy is not None and (any(args.tilt_deg) or any(args.gyro_bias)):
+            raise ValueError("legacy ABI audit is only supported at nominal sensing")
+        report["sha256"] = {name: S.sha256(path) for name, path in
+                            (("onnx", args.onnx), ("reference", args.ref_npz), ("ckpt", args.ckpt),
+                             ("legacy_onnx", args.legacy_onnx), ("xml", S.XML)) if path is not None}
+        with np.errstate(over="raise", invalid="raise", divide="raise"):
+            replay(d, P.onnx_policy(sess), rows, subs, report, train=train, legacy=legacy,
+                   tilt_deg=args.tilt_deg, gyro_bias=args.gyro_bias)
+        report["stage"] = "done"
+    except Exception as exc:
+        report["error"] = dict(type=type(exc).__name__, message=str(exc), stage=report["stage"],
+                               frame=report["attempted_frame"])
+    try:
+        outputs(args.out, rows, subs, report)
+    except Exception as exc:
+        report["output_error"] = dict(type=type(exc).__name__, message=str(exc))
+    parity_pass = not args.ckpt or bool((report["parity"] or {}).get("passed"))
+    report["success"] = (report["complete"] and report["fell_at"] is None and parity_pass
+                         and "error" not in report and "output_error" not in report)
+    text = json.dumps(report, indent=2, allow_nan=False)
+    args.json.parent.mkdir(parents=True, exist_ok=True)
+    args.json.write_text(text + "\n")
+    print(text)
+    # A complete fall is a scored rollout (legacy convention), not a runner failure.
+    return int(not report["complete"] or not parity_pass or "error" in report or "output_error" in report)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
