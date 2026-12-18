@@ -23,11 +23,12 @@ def training_api():
 
 
 def new_actor(args):
-    mdp, networks = training_api()
     if (args.get("robot") != "f1" or args.get("interface", "joint") != "joint"
-            or args.get("obs_err", "none") != "none" or args.get("hist") != S.H
+            or args.get("obs_err", "none") != "none"
             or args.get("goal_frames") != S.K or args.get("terrain", False)):
-        raise ValueError("checkpoint must be D2 F1 joint / obs_err=none / H=10 / K=10 / flat terrain")
+        raise ValueError("checkpoint must be D2 F1 joint / obs_err=none / K=10 / flat terrain")
+    history = S.history_length(args.get("hist"))
+    mdp, networks = training_api()
 
     class RobotTables:
         # policy_kwargs only needs these two lists; use pinned D2 deployment settings,
@@ -42,16 +43,19 @@ def new_actor(args):
         raise RuntimeError("D2 training observation ABI changed")
     networks.AMP_DTYPE = None
     widths = lambda key: tuple(map(int, args.get(key, "2048,1024,512,256").split(",")))
-    return networks.Policy(S.O, S.G, S.J, hist=S.H, enc_hidden=widths("enc_hidden"),
+    return networks.Policy(S.O, S.G, S.J, hist=history, enc_hidden=widths("enc_hidden"),
                            dec_hidden=widths("dec_hidden"), **networks.policy_kwargs(args, RobotTables()))
 
 
-def load_actor(path):
+def load_actor(path, *, expected_history=None):
     import numpy as np
     import torch
 
     # Training checkpoints are pickle files: never call this with untrusted input.
     ck = torch.load(path, map_location="cpu", weights_only=False)
+    history = S.history_length(ck["args"].get("hist"))
+    if expected_history is not None and history != expected_history:
+        raise ValueError(f"checkpoint history H={history} does not match ONNX history H={expected_history}")
     actor = new_actor(ck["args"]).cpu().float()
     actor.load_state_dict(ck["pi"], strict=True)
     if actor.ref_off is not None:
@@ -67,6 +71,7 @@ def export(ckpt, out):
     import torch
 
     actor, iteration = load_actor(ckpt)
+    history = actor.hist
     out = Path(out)
     if Path(ckpt).resolve() == out.resolve():
         raise ValueError("output must not overwrite the checkpoint")
@@ -75,15 +80,16 @@ def export(ckpt, out):
         path = Path(tmp) / "tracker.onnx"
         # Trace only deterministic Policy.forward; RunningNorm remains inside the graph.
         with torch.no_grad():
-            torch.onnx.export(actor, (torch.zeros(1, S.H, S.O), torch.zeros(1, S.G)), str(path),
+            torch.onnx.export(actor, (torch.zeros(1, history, S.O), torch.zeros(1, S.G)), str(path),
                               input_names=["obs_history", "goal"], output_names=["actions"],
                               opset_version=18, dynamo=False)
         model = onnx.load(path)
-        onnx.helper.set_model_props(model, dict(S.metadata(), checkpoint_sha256=S.sha256(ckpt),
+        onnx.helper.set_model_props(model, dict(S.metadata(history), checkpoint_sha256=S.sha256(ckpt),
                                                 iteration=str(iteration)))
         onnx.checker.check_model(model)
         onnx.save(model, path)
         path.replace(out)
+    return history
 
 
 def main():
@@ -91,8 +97,8 @@ def main():
     p.add_argument("--ckpt", type=Path, required=True, help="trusted D2 training checkpoint (args and pi)")
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
-    export(args.ckpt, args.out)
-    print(f"Wrote {args.out} (obs_history 1x{S.H}x{S.O}, goal 1x{S.G})")
+    history = export(args.ckpt, args.out)
+    print(f"Wrote {args.out} (obs_history 1x{history}x{S.O}, goal 1x{S.G})")
 
 
 if __name__ == "__main__":

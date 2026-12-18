@@ -77,21 +77,21 @@ def test_parity_reports_late_mismatch_and_rejects_nan():
         P.compare(act, train)
 
 
-def fixture_onnx(path):
+def fixture_onnx(path, history=S.H, metadata=None):
     onnx = pytest.importorskip("onnx")
     h, t = onnx.helper, onnx.TensorProto.FLOAT
     # Tiny actor: use both real inputs, but output only a small controlled action.
-    obs = h.make_tensor_value_info("obs_history", t, [1, S.H, S.O])
+    obs = h.make_tensor_value_info("obs_history", t, [1, history, S.O])
     goal = h.make_tensor_value_info("goal", t, [1, S.G])
     actions = h.make_tensor_value_info("actions", t, [1, S.J])
     graph = h.make_graph([h.make_node("Flatten", ["obs_history"], ["history"]),
                           h.make_node("MatMul", ["history", "W"], ["a"]),
                           h.make_node("MatMul", ["goal", "U"], ["b"]),
                           h.make_node("Add", ["a", "b"], ["actions"])], "fixture", [obs, goal], [actions],
-                         [onnx.numpy_helper.from_array(np.eye(S.H * S.O, S.J, dtype=np.float32) * .01, "W"),
+                         [onnx.numpy_helper.from_array(np.eye(history * S.O, S.J, dtype=np.float32) * .01, "W"),
                           onnx.numpy_helper.from_array(np.eye(S.G, S.J, dtype=np.float32) * .01, "U")])
     model = h.make_model(graph, ir_version=9, opset_imports=[h.make_opsetid("", 18)])
-    h.set_model_props(model, S.metadata())
+    h.set_model_props(model, S.metadata(history) if metadata is None else metadata)
     onnx.save(model, path)
 
 
@@ -126,6 +126,64 @@ def test_failure_writes_json(tmp_path):
     assert json.loads(out.read_text())["error"]["stage"] == "setup"
 
 
+def test_history_contract_is_additive():
+    h10, h20 = S.metadata(), S.metadata(20)
+    assert h10 == S.metadata(10)
+    assert h10["abi"] == "f1_d2_external_goal_v1" and h10["observation_history"] == "10"
+    assert h20["abi"] != h10["abi"] and h20["observation_history"] == "20"
+    assert {k for k in h10 if h10[k] != h20[k]} == {"abi", "observation_history"}
+    with pytest.raises(ValueError, match="unsupported observation history"):
+        E.new_actor(dict(robot="f1", hist=15, goal_frames=10))
+
+
+@pytest.mark.parametrize(("history", "metadata_history", "error"), [
+    (20, 10, "metadata mismatch: abi"), (10, 20, "metadata mismatch: abi"),
+    (15, 10, "unsupported observation history"),
+])
+def test_session_rejects_inconsistent_or_unsupported_history(tmp_path, history, metadata_history, error):
+    pytest.importorskip("onnxruntime")
+    graph = tmp_path / "bad.onnx"
+    fixture_onnx(graph, history, S.metadata(metadata_history))
+    with pytest.raises(ValueError, match=error):
+        P.session(graph)
+
+
+def test_h20_cpu_history_and_parity_trace_validation(tmp_path, monkeypatch):
+    pytest.importorskip("mujoco")
+    pytest.importorskip("onnxruntime")
+    model, ref, out, js = [tmp_path / f for f in ("actor.onnx", "ref.npz", "trace.npz", "trace.json")]
+    fixture_onnx(model, 20)
+    motion(ref, n=24)
+    args = ["--onnx", str(model), "--ref-npz", str(ref), "--out", str(out), "--json", str(js)]
+    assert R.main(args) == 0
+    report = json.loads(js.read_text())
+    assert report["complete"] and report["observation_history"] == 20
+    with np.load(out) as trace:
+        o = trace["obs_history"]
+        assert o.shape == (24, 20, 99) and o.dtype == np.float32
+        assert trace["actions"].shape == (24, 29) and trace["goal"].shape == (24, 730)
+        np.testing.assert_array_equal(o[0], np.repeat(o[0, -1:], 20, axis=0))
+        np.testing.assert_array_equal(o[1:, :-1], o[:-1, 1:])
+        np.testing.assert_array_equal(o[1:, -1, 64:93], trace["actions"][:-1])
+        np.testing.assert_array_equal(o[-1], o[-20:, -1])
+        bad = tmp_path / "wrong_history.npz"
+        np.savez(bad, obs_history=o[:, -10:], goal=trace["goal"], frames=trace["frames"],
+                 frames_total=trace["frames_total"])
+    def fixture_actor(_ckpt, *, expected_history):
+        assert expected_history == 20
+        return lambda o, g: (o[:, 0, :S.J] + g[:, :S.J]) * np.float32(.01)
+
+    monkeypatch.setattr(P, "torch_policy", fixture_actor)
+    parity_args = ["--onnx", str(model), "--ckpt", "fixture.pt", "--json", str(js), "--trace"]
+    assert P.main(parity_args + [str(out)]) == 0
+    assert json.loads(js.read_text())["frames"] == 24
+    assert P.main(parity_args + [str(bad)]) == 1
+    assert "raw actor inputs for H=20" in json.loads(js.read_text())["error"]["message"]
+    assert R.main(args + ["--legacy-onnx", str(S.D2 / "final/12000.onnx")]) == 1
+    report = json.loads(js.read_text())
+    assert report["frames_played"] == 0 and "only supported for H=10" in report["error"]["message"]
+
+
 def test_original_d2_abi(tmp_path):
     pytest.importorskip("mujoco")
     pytest.importorskip("onnxruntime")
@@ -155,11 +213,12 @@ def test_original_d2_abi(tmp_path):
     assert r["legacy_audit"]["interior"]["passed"]
 
 
-def test_export_and_actual_checkpoint_actor_parity(tmp_path):
+@pytest.mark.parametrize("history", (10, 20))
+def test_export_and_actual_checkpoint_actor_parity(tmp_path, history):
     torch = pytest.importorskip("torch")
     for module in ("mjlab", "mujoco", "onnx", "onnxruntime"):
         pytest.importorskip(module)
-    args = dict(robot="f1", interface="joint", hist=10, goal_frames=10, enc_hidden="16,12", dec_hidden="12,8",
+    args = dict(robot="f1", interface="joint", hist=history, goal_frames=10, enc_hidden="16,12", dec_hidden="12,8",
                 pi_ref_skip=True)
     torch.manual_seed(42)
     actor = E.new_actor(args)
@@ -168,10 +227,13 @@ def test_export_and_actual_checkpoint_actor_parity(tmp_path):
         actor.goal_norm.mean.fill_(.3)
     ckpt, model, ref, out, js = [tmp_path / f for f in ("actor.pt", "actor.onnx", "ref.npz", "trace.npz", "trace.json")]
     torch.save(dict(args=args, pi=actor.state_dict(), iteration=1), ckpt)
-    E.export(ckpt, model)
+    assert E.export(ckpt, model) == history
     motion(ref, n=16)
     assert R.main(["--onnx", str(model), "--ref-npz", str(ref), "--out", str(out), "--json", str(js),
                    "--ckpt", str(ckpt), "--tilt-deg", "1", "-.5"]) == 0
     report = json.loads(js.read_text())
     assert report["parity"]["passed"] and report["parity"]["frames"] == 16
+    assert P.main(["--onnx", str(model), "--ckpt", str(ckpt), "--trace", str(out)]) == 0
+    with pytest.raises(ValueError, match="does not match ONNX history"):
+        P.torch_policy(ckpt, expected_history=30-history)
 

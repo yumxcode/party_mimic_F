@@ -13,36 +13,45 @@ import f1_unified_stack as S
 ATOL = RTOL = 1e-4
 
 
+def history_length(sess):
+    obs = next((n for n in sess.get_inputs() if n.name == "obs_history"), None)
+    if obs is None or len(obs.shape) != 3:
+        raise ValueError("invalid ONNX ABI: expected rank-3 obs_history")
+    return S.history_length(obs.shape[1])
+
+
 def session(path, legacy=False):
     import onnxruntime as ort
 
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = opts.inter_op_num_threads = 1
     sess = ort.InferenceSession(str(path), sess_options=opts, providers=["CPUExecutionProvider"])
-    inputs = {"obs_history": [1, S.H, S.O], "goal": [1, S.G]}
-    outputs = {"actions": [1, S.J]}
     if legacy:
         inputs = {"proprio": [S.H * (S.O - 6)], "root_quat_hist": [S.H * 8],
                   "ref_joint_pos": [(S.K + 2) * S.J], "ref_root": [(S.K + 2) * 7]}
         outputs = {"action": [S.J]}
+    else:
+        history = history_length(sess)
+        inputs = {"obs_history": [1, history, S.O], "goal": [1, S.G]}
+        outputs = {"actions": [1, S.J]}
     for nodes, expected in ((sess.get_inputs(), inputs), (sess.get_outputs(), outputs)):
         if ({n.name: n.shape for n in nodes} != expected or any(n.type != "tensor(float)" for n in nodes)):
             raise ValueError(f"invalid ONNX ABI: expected float32 {expected}, got "
                              f"{[(n.name, n.shape, n.type) for n in nodes]}")
     if not legacy:
         meta = sess.get_modelmeta().custom_metadata_map
-        for key, value in S.metadata().items():
+        for key, value in S.metadata(history).items():
             if meta.get(key) != value:
                 raise ValueError(f"ONNX metadata mismatch: {key}")
     return sess
 
 
-def torch_policy(ckpt):
+def torch_policy(ckpt, *, expected_history=None):
     import torch
     from f1_unified_export import load_actor
 
     torch.set_num_threads(1)
-    actor, _ = load_actor(ckpt)
+    actor, _ = load_actor(ckpt, expected_history=expected_history)
 
     @torch.inference_mode()
     def query(obs, goal):
@@ -78,24 +87,26 @@ def compare(deploy, train):
                 first_frame_joint=bad[0].tolist() if len(bad) else None)
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("onnx", "ckpt", "trace"):
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--json", type=Path)
-    args = p.parse_args()
+    args = p.parse_args(argv)
     result = {"passed": False}
     try:
-        deploy = onnx_policy(session(args.onnx))
-        train = torch_policy(args.ckpt)
+        sess = session(args.onnx)
+        history = history_length(sess)
+        deploy = onnx_policy(sess)
         with np.load(args.trace, allow_pickle=False) as trace:
             obs, goal, frames = (trace[k] for k in ("obs_history", "goal", "frames"))
             n = len(frames)
-            if (not n or not np.array_equal(frames, np.arange(n)) or obs.shape != (n, S.H, S.O)
+            if (not n or not np.array_equal(frames, np.arange(n)) or obs.shape != (n, history, S.O)
                     or goal.shape != (n, S.G) or obs.dtype != np.float32 or goal.dtype != np.float32
                     or n != int(trace["frames_total"].item())):
-                raise ValueError("trace must contain all frames and float32 raw actor inputs")
+                raise ValueError(f"trace must contain all frames and float32 raw actor inputs for H={history}")
         S.finite("parity inputs", obs, goal)
+        train = torch_policy(args.ckpt, expected_history=history)
         a, b = [], []
         for f in range(n):
             o, g = obs[f:f+1], goal[f:f+1]

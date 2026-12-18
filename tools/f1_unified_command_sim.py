@@ -83,7 +83,7 @@ def replay(reference, sess, folder, *, timed=False):
 
     try:
         with np.errstate(over="raise", invalid="raise", divide="raise"):
-            Run.replay(d, policy if timed else query, rows, subs, sim)
+            Run.replay(d, policy if timed else query, rows, subs, sim, history_length=P.history_length(sess))
     except Exception as exc:
         sim.update(error=repr(exc))
         raise

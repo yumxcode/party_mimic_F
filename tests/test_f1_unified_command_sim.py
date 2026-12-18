@@ -172,17 +172,19 @@ def test_missing_or_discontinuous_replay_never_scores():
         Sim.validate_record(dict(x, q=np.full((2, 29), np.nan)), sim, 2)
 
 
-def test_cpu_timed_replay_with_fixture_actor(tmp_path):
+@pytest.mark.parametrize("history", (10, 20))
+def test_cpu_timed_replay_with_fixture_actor(tmp_path, history):
     pytest.importorskip("mujoco")
     pytest.importorskip("onnxruntime")
     from test_f1_unified_tracker import fixture_onnx
 
     graph = tmp_path / "fixture.onnx"
-    fixture_onnx(graph)
+    fixture_onnx(graph, history)
     plan = {"frames": 14, "events": [{"f": 0, "cmd": [.3, 0, 0]}]}
     ref, trace = Sim.compile_session(Generator(), plan, tmp_path)
     x, sim, timing = Sim.replay(ref, Sim.P.session(graph), tmp_path, timed=True)
     assert sim["complete"] and len(x["sub_time"]) == 52
+    assert sim["observation_history"] == history and x["obs_history"].shape == (14, history, 99)
     rows = []
     assert Sim.timing_report(rows, trace, timing, tmp_path)["loop_ms"]["n"] == 13
     assert len(rows) == 3
@@ -192,6 +194,10 @@ def test_cpu_foot_geometry_and_d2_limits_fallback(tmp_path):
     pytest.importorskip("mujoco")
 
     class CpuFixture:
+        def get_inputs(self):
+            from types import SimpleNamespace
+            return [SimpleNamespace(name="obs_history", shape=[1, 10, 99])]
+
         def run(self, outputs, inputs):
             return [np.zeros((1, 29), dtype=np.float32)]
 

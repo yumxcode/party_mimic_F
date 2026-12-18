@@ -9,7 +9,7 @@ tools/f1_unified_command_sim.py --generator /path/locogen.onnx \
 python -m pytest -q tests/test_f1_unified_command_sim.py
 ```
 
-The generator needs its adjacent `.json`; the tracker must match the D2 external-goal ABI. Use a fresh directory. `--plans-only` emits three compiler-compatible timelines without running either actor. Scoring exits `0` only if all required V gates pass and `1` on failure or missing evidence (a plans-only run is not a score). No changes to the compiler, MuJoCo runner or prior gates are required.
+The generator needs its adjacent `.json`; the tracker must match a D2 external-goal ABI (H10 or H20; the validated ONNX selects the replay history). Use a fresh directory. `--plans-only` emits three compiler-compatible timelines without running either actor. Scoring exits `0` only if all required V gates pass and `1` on failure or missing evidence (a plans-only run is not a score). The compiler and gates are unchanged.
 
 ## Frozen recipe
 

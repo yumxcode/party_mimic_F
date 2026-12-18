@@ -70,9 +70,17 @@ def legacy_action(sess, obs, quat_history, d, frame):
     return sess.run(["action"], feed)[0][None]
 
 
-def replay(d, deploy, rows, subs, report, *, train=None, legacy=None, tilt_deg=(0., 0.), gyro_bias=(0., 0., 0.)):
+def replay(d, deploy, rows, subs, report, *, history_length=S.H, train=None, legacy=None,
+           tilt_deg=(0., 0.), gyro_bias=(0., 0., 0.)):
     import mujoco as mj
 
+    history_length = S.history_length(history_length)
+    if legacy is not None:
+        if history_length != S.H:
+            raise ValueError("legacy ABI audit is only supported for H=10")
+        if any(tilt_deg) or any(gyro_bias):
+            raise ValueError("legacy ABI audit is only supported at nominal sensing")
+    report["observation_history"] = history_length
     model = build_model()
     names, tracked, _, q0, scale = S.tables()
     ids = [model.joint(n).id for n in names]
@@ -107,8 +115,8 @@ def replay(d, deploy, rows, subs, report, *, train=None, legacy=None, tilt_deg=(
         return tilt
 
     previous = np.zeros(S.J, dtype=np.float32)
-    history = np.zeros((1, S.H, S.O), dtype=np.float32)
-    quat_history = np.zeros((S.H, 8), dtype=np.float32)
+    history = np.zeros((1, history_length, S.O), dtype=np.float32)
+    quat_history = np.zeros((S.H, 8), dtype=np.float32) if legacy is not None else None
     for f in range(len(q)):
         report.update(attempted_frame=f, stage="frame")
         mj.mj_forward(model, data)
@@ -119,12 +127,14 @@ def replay(d, deploy, rows, subs, report, *, train=None, legacy=None, tilt_deg=(
         g = S.goal_at(d, f)[None]
         if f == 0:
             history[:] = o
-            quat_history[:] = np.r_[data.qpos[3:7], quat[f]]
+            if quat_history is not None:
+                quat_history[:] = np.r_[data.qpos[3:7], quat[f]]
         else:
             history[:, :-1] = history[:, 1:].copy()
             history[:, -1] = o
-            quat_history[:-1] = quat_history[1:].copy()
-            quat_history[-1] = np.r_[data.qpos[3:7], quat[f]]
+            if quat_history is not None:
+                quat_history[:-1] = quat_history[1:].copy()
+                quat_history[-1] = np.r_[data.qpos[3:7], quat[f]]
         S.finite("actor inputs", history, g)
         fk.qpos[:3], fk.qpos[3:7], fk.qpos[qa] = p[f], quat[f], q[f]
         mj.mj_kinematics(model, fk)
@@ -229,7 +239,7 @@ def main(argv=None):
     for name in ("onnx", "out", "json"):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument("--ckpt", type=Path, help="trusted training checkpoint; check every action on identical inputs")
-    p.add_argument("--legacy-onnx", type=Path, help="optional diagnostic comparison against the D2 four-input ABI")
+    p.add_argument("--legacy-onnx", type=Path, help="optional H=10 nominal diagnostic against the D2 four-input ABI")
     p.add_argument("--project-ankle-target", action="store_true", help="diagnostic PD-target projection; actor history stays raw")
     p.add_argument("--tilt-deg", nargs=2, metavar=("ROLL", "PITCH"), type=float, default=(0., 0.))
     p.add_argument("--gyro-bias", nargs=3, metavar=("X", "Y", "Z"), type=float, default=(0., 0., 0.))
@@ -248,16 +258,15 @@ def main(argv=None):
         d, info = S.load_reference(args.ref_npz)
         report.update(info)
         sess = P.session(args.onnx)
-        train = P.torch_policy(args.ckpt) if args.ckpt else None
+        history = P.history_length(sess)
+        train = P.torch_policy(args.ckpt, expected_history=history) if args.ckpt else None
         legacy = P.session(args.legacy_onnx, legacy=True) if args.legacy_onnx else None
-        if legacy is not None and (any(args.tilt_deg) or any(args.gyro_bias)):
-            raise ValueError("legacy ABI audit is only supported at nominal sensing")
         report["sha256"] = {name: S.sha256(path) for name, path in
                             (("onnx", args.onnx), ("reference", args.ref_npz), ("ckpt", args.ckpt),
                              ("legacy_onnx", args.legacy_onnx), ("xml", S.XML)) if path is not None}
         with np.errstate(over="raise", invalid="raise", divide="raise"):
             replay(d, P.onnx_policy(sess), rows, subs, report, train=train, legacy=legacy,
-                   tilt_deg=args.tilt_deg, gyro_bias=args.gyro_bias)
+                   history_length=history, tilt_deg=args.tilt_deg, gyro_bias=args.gyro_bias)
         report["stage"] = "done"
     except Exception as exc:
         report["error"] = dict(type=type(exc).__name__, message=str(exc), stage=report["stage"],

@@ -1,4 +1,4 @@
-"""Fixed deployment contract for the work/d2 joint tracker (no training runtime needed)."""
+"""External-goal contracts for the work/d2 joint tracker (no training runtime needed)."""
 from __future__ import annotations
 
 import ast
@@ -14,9 +14,10 @@ D2 = REPO / "work/d2"
 PM = D2 / "pm"
 XML = PM / "assets/f1/f1_party.xml"
 XML_SHA = "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8"
-H, O, K, J, G = 10, 99, 10, 29, 730
+H, O, K, J, G = 10, 99, 10, 29, 730  # H is the original and legacy default.
 DT, SUBSTEPS = 0.02, 4
 ABI = "f1_d2_external_goal_v1"
+HISTORY_ABIS = {H: ABI, 20: "f1_d2_external_goal_h20_v1"}
 
 # Qualified imports keep the root tools and work/d2 implementations distinct.
 sys.path.insert(0, str(REPO))
@@ -51,11 +52,18 @@ def tables():
     return names, tuple(out["TRACKED_BODIES"]), pd, q0, scale
 
 
-def metadata():
+def history_length(value):
+    if not isinstance(value, (int, np.integer)) or value not in HISTORY_ABIS:
+        raise ValueError(f"unsupported observation history {value!r}; expected H=10 or H=20")
+    return int(value)
+
+
+def metadata(history=H):
+    history = history_length(history)
     names, tracked, (kp, kd, _, _), q0, scale = tables()
     fmt = lambda a: ",".join(str(float(x)) for x in a)
-    return dict(abi=ABI, reference_interface="external_goal", model_xml_sha256=XML_SHA,
-                observation_history=str(H), observation_dim=str(O), goal_frames=str(K),
+    return dict(abi=HISTORY_ABIS[history], reference_interface="external_goal", model_xml_sha256=XML_SHA,
+                observation_history=str(history), observation_dim=str(O), goal_frames=str(K),
                 control_dt=str(DT), joint_names=",".join(names), body_names=",".join(tracked),
                 joint_stiffness=fmt(kp), joint_damping=fmt(kd), default_joint_pos=fmt(q0),
                 action_scale=fmt(scale), observation_names="joint_pos,joint_vel,base_ang_vel,"
