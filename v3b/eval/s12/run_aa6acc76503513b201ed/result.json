@@ -1,0 +1,213 @@
+{
+  "id": "run_aa6acc76503513b201ed",
+  "sim": {
+    "source_fps": 50.0,
+    "source_frames": 170,
+    "frames_total": 170,
+    "end_s": 3.38,
+    "fell_at": null,
+    "fell_at_s": null,
+    "observation_history": 10,
+    "attempted_frame": 169,
+    "stage": "inference",
+    "ms_frame": 1.532132352483185,
+    "complete": true,
+    "frames_played": 170,
+    "ordinary": {
+      "min": 0.04089375039064569,
+      "count": 0,
+      "first_s": null,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "diamond": {
+      "min": 0.05209911515349247,
+      "count": 0,
+      "first_s": null,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "reference_ankle_margin": {
+      "min": 0.09084399193525317,
+      "count": 0
+    },
+    "target_ankle_margin": {
+      "min": -0.6986915747669835,
+      "count": 47
+    },
+    "mae": 0.07077328726115872,
+    "root_error": 0.23519342615001573,
+    "peak_tilt": 0.16672880317839228
+  },
+  "metrics": {
+    "00_run": {
+      "pose": {
+        "complete": true,
+        "success": true,
+        "fell_at": null,
+        "frames_played": 170,
+        "frames_total": 170,
+        "min_base_z": 0.5385892300463035,
+        "max_tilt_rad": 0.16672880317839228,
+        "body_err_local_m": 0.05164368636030556,
+        "joint_err_rad": 0.07077328726115872
+      },
+      "knee": [
+        1.376129687209195,
+        1.3529965334885075
+      ],
+      "hip": 0.9002380776660752,
+      "events": [
+        15,
+        31,
+        50,
+        65,
+        84,
+        99,
+        117,
+        133,
+        151,
+        167
+      ],
+      "ref_events": [
+        13,
+        30,
+        47,
+        64,
+        81,
+        98,
+        115,
+        132,
+        149,
+        166
+      ],
+      "cadence": 2.960526315789474,
+      "ref_cadence": 2.9411764705882355,
+      "loads": [
+        [
+          1,
+          0
+        ],
+        [
+          10,
+          1
+        ],
+        [
+          22,
+          0
+        ],
+        [
+          43,
+          1
+        ],
+        [
+          58,
+          0
+        ],
+        [
+          76,
+          1
+        ],
+        [
+          92,
+          0
+        ],
+        [
+          109,
+          1
+        ],
+        [
+          126,
+          0
+        ],
+        [
+          143,
+          1
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "alt": 1.0,
+      "duty": [
+        0.4470588235294118,
+        0.43529411764705883
+      ],
+      "double": 0.0058823529411764705,
+      "F1": [
+        0.7397260273972602,
+        0.87248322147651
+      ],
+      "leg": 0.10194325908511419,
+      "drift_cm": [
+        0.5748835428339281,
+        0.822339397284016
+      ],
+      "ref_drift_cm": [
+        0.5873448053846783,
+        0.5873924886922866
+      ],
+      "v_min": 1.4484976730890684,
+      "v_max": 1.596773221227143,
+      "v_mean": 1.5459689226362643,
+      "ref_min": 1.5799959897994995,
+      "ref_max": 1.580004334449768,
+      "bad_windows": 0
+    }
+  },
+  "gates": {
+    "no_fall": true,
+    "complete": true,
+    "ordinary": true,
+    "diamond": true,
+    "00_run/R1": true,
+    "00_run/R2": false,
+    "00_run/R3": true,
+    "00_run/R5": true,
+    "00_run/R6": true,
+    "00_run/R7": true,
+    "00_run/R8": true,
+    "00_run/R9": true,
+    "00_run/speed": true
+  },
+  "passed": false,
+  "fraction": 0.9230769230769231,
+  "group": "run",
+  "reference": "v3b/data/train/run_aa6acc76503513b201ed.npz",
+  "ref_sha": "020f2e44d20039289ac15433c5b0b4d4361ff50ebad48e0d2d010d1763b17c28",
+  "trace_sha": "a0f6f8b17e2db4f15c5eb41d6c1c3df222503d4d999277916a8feeb182ad764d"
+}

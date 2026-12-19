@@ -1,0 +1,213 @@
+{
+  "id": "run_aa6acc76503513b201ed",
+  "sim": {
+    "source_fps": 50.0,
+    "source_frames": 170,
+    "frames_total": 170,
+    "end_s": 3.38,
+    "fell_at": null,
+    "fell_at_s": null,
+    "observation_history": 10,
+    "attempted_frame": 169,
+    "stage": "inference",
+    "ms_frame": 1.5286872587988483,
+    "complete": true,
+    "frames_played": 170,
+    "ordinary": {
+      "min": 0.07522196469249764,
+      "count": 0,
+      "first_s": null,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "diamond": {
+      "min": 0.06086353281680357,
+      "count": 0,
+      "first_s": null,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "reference_ankle_margin": {
+      "min": 0.09084399193525317,
+      "count": 0
+    },
+    "target_ankle_margin": {
+      "min": -0.7927422059856355,
+      "count": 112
+    },
+    "mae": 0.029737188493757945,
+    "root_error": 0.10382484380071924,
+    "peak_tilt": 0.04332340516027404
+  },
+  "metrics": {
+    "00_run": {
+      "pose": {
+        "complete": true,
+        "success": true,
+        "fell_at": null,
+        "frames_played": 170,
+        "frames_total": 170,
+        "min_base_z": 0.5425007896326899,
+        "max_tilt_rad": 0.04332340516027404,
+        "body_err_local_m": 0.0100445815321593,
+        "joint_err_rad": 0.029737188493757945
+      },
+      "knee": [
+        1.3328649465086941,
+        1.3320316765836333
+      ],
+      "hip": 0.8477362102225909,
+      "events": [
+        14,
+        31,
+        48,
+        65,
+        82,
+        99,
+        116,
+        133,
+        150,
+        167
+      ],
+      "ref_events": [
+        13,
+        30,
+        47,
+        64,
+        81,
+        98,
+        115,
+        132,
+        149,
+        166
+      ],
+      "cadence": 2.9411764705882355,
+      "ref_cadence": 2.9411764705882355,
+      "loads": [
+        [
+          1,
+          0
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          26,
+          0
+        ],
+        [
+          44,
+          1
+        ],
+        [
+          60,
+          0
+        ],
+        [
+          78,
+          1
+        ],
+        [
+          94,
+          0
+        ],
+        [
+          112,
+          1
+        ],
+        [
+          128,
+          0
+        ],
+        [
+          146,
+          1
+        ],
+        [
+          162,
+          0
+        ]
+      ],
+      "alt": 1.0,
+      "duty": [
+        0.4117647058823529,
+        0.38235294117647056
+      ],
+      "double": 0.0,
+      "F1": [
+        0.8571428571428571,
+        0.9142857142857143
+      ],
+      "leg": 0.03818631448354807,
+      "drift_cm": [
+        0.15700177872424181,
+        0.21676977186664198
+      ],
+      "ref_drift_cm": [
+        0.5873448053846783,
+        0.5873924886922866
+      ],
+      "v_min": 1.4746663973960055,
+      "v_max": 1.5772277329764004,
+      "v_mean": 1.5326005730083796,
+      "ref_min": 1.5799959897994995,
+      "ref_max": 1.580004334449768,
+      "bad_windows": 0
+    }
+  },
+  "gates": {
+    "no_fall": true,
+    "complete": true,
+    "ordinary": true,
+    "diamond": true,
+    "00_run/R1": true,
+    "00_run/R2": true,
+    "00_run/R3": true,
+    "00_run/R5": true,
+    "00_run/R6": true,
+    "00_run/R7": true,
+    "00_run/R8": true,
+    "00_run/R9": true,
+    "00_run/speed": true
+  },
+  "passed": true,
+  "fraction": 1.0,
+  "group": "run",
+  "reference": "v3b/data/train/run_aa6acc76503513b201ed.npz",
+  "ref_sha": "020f2e44d20039289ac15433c5b0b4d4361ff50ebad48e0d2d010d1763b17c28",
+  "trace_sha": "567326aca2efd72cdab78c09ecac2b38fc5d0e2aba2db58551570c7c80dd7d49"
+}

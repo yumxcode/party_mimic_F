@@ -1,0 +1,107 @@
+{
+  "id": "m16",
+  "sim": {
+    "source_fps": 50.0,
+    "source_frames": 1016,
+    "frames_total": 1016,
+    "end_s": 20.3,
+    "fell_at": null,
+    "fell_at_s": null,
+    "observation_history": 10,
+    "attempted_frame": 1015,
+    "stage": "inference",
+    "ms_frame": 1.4430317420679268,
+    "complete": true,
+    "frames_played": 1016,
+    "ordinary": {
+      "min": 0.02050503793024991,
+      "count": 0,
+      "first_s": null,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "diamond": {
+      "min": 0.02179574122466532,
+      "count": 0,
+      "first_s": null,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "reference_ankle_margin": {
+      "min": 0.030999978035688436,
+      "count": 0
+    },
+    "target_ankle_margin": {
+      "min": -0.6280874351402124,
+      "count": 289
+    },
+    "mae": 0.027061424065530474,
+    "root_error": 0.06580138731465782,
+    "peak_tilt": 0.397416417763068
+  },
+  "metrics": {
+    "00_charleston": {
+      "pose": {
+        "complete": true,
+        "success": true,
+        "fell_at": null,
+        "frames_played": 1016,
+        "frames_total": 1016,
+        "min_base_z": 0.49361584184090723,
+        "max_tilt_rad": 0.397416417763068,
+        "body_err_local_m": 0.009493718351759025,
+        "joint_err_rad": 0.027061424065530474
+      }
+    }
+  },
+  "gates": {
+    "no_fall": true,
+    "complete": true,
+    "ordinary": true,
+    "diamond": true,
+    "00_charleston/A1": true,
+    "00_charleston/A2": true,
+    "00_charleston/A3": true,
+    "00_charleston/A4": false,
+    "00_charleston/A5": true
+  },
+  "passed": false,
+  "fraction": 0.8888888888888888,
+  "group": "charleston",
+  "reference": "work/d2/m16/charleston.npz",
+  "ref_sha": "91cd352ca8ff65d327e5e0bcad53ab54ffc3f835e26ba18f390adb53c879d7fa",
+  "trace_sha": "749a652e1a306e0f3c4815299f214c27eeccaa27961fa6e5cafdf13b34b86e92"
+}

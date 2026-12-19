@@ -1,0 +1,1521 @@
+{
+  "model": "v3b/models/b10.onnx",
+  "sha256": "5960a35d0ed7fdad38937464dfb41a559eb3324342a595e4864fc1ae78cc8069",
+  "xml": "23f7b527febc1dace8c11472d7908546330b6ebd4774353a25e67ce8329df4b8",
+  "ort": "1.32.0",
+  "mj": "4.0.1",
+  "groups": {
+    "walk": 1.0,
+    "run": 1.0,
+    "charleston": 0.7777777777777777,
+    "val": 0.8873626373626373,
+    "session": 0.9322033898305084
+  },
+  "rank": [
+    false,
+    7,
+    5,
+    0.7777777777777777,
+    0.9194687609941846,
+    -0.039143417474695456
+  ],
+  "rows": [
+    {
+      "id": "walk_1dfcbad90d03859fce1f",
+      "sim": {
+        "source_fps": 50.0,
+        "source_frames": 240,
+        "frames_total": 240,
+        "end_s": 4.78,
+        "fell_at": null,
+        "fell_at_s": null,
+        "observation_history": 10,
+        "attempted_frame": 239,
+        "stage": "inference",
+        "ms_frame": 1.4822881954993743,
+        "complete": true,
+        "frames_played": 240,
+        "ordinary": {
+          "min": 0.1177244280345186,
+          "count": 0,
+          "first_s": null,
+          "per_axis": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "diamond": {
+          "min": 0.09123307717192086,
+          "count": 0,
+          "first_s": null,
+          "per_axis": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "reference_ankle_margin": {
+          "min": 0.0749974182248116,
+          "count": 0
+        },
+        "target_ankle_margin": {
+          "min": -0.37698494191020715,
+          "count": 63
+        },
+        "mae": 0.04784610547707596,
+        "root_error": 0.14433292776206588,
+        "peak_tilt": 0.08099793424257487
+      },
+      "metrics": {
+        "00_walk": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 240,
+            "frames_total": 240,
+            "min_base_z": 0.5481783963339634,
+            "max_tilt_rad": 0.08099793424257487,
+            "body_err_local_m": 0.02898975393601131,
+            "joint_err_rad": 0.04784610547707596
+          },
+          "v_min": 0.7265538713601724,
+          "v_max": 0.8514620019845918,
+          "v_mean": 0.7793148693767311,
+          "ref_min": 0.7799901962280273,
+          "ref_max": 0.7800097465515137,
+          "bad_windows": 0
+        }
+      },
+      "gates": {
+        "no_fall": true,
+        "complete": true,
+        "ordinary": true,
+        "diamond": true,
+        "00_walk/W1": true,
+        "00_walk/W2": true,
+        "00_walk/W3": true,
+        "00_walk/W4": true,
+        "00_walk/W5": false,
+        "00_walk/W6": true,
+        "00_walk/W7": true,
+        "00_walk/W8": true,
+        "00_walk/W9": true,
+        "00_walk/speed": true
+      },
+      "passed": false,
+      "fraction": 0.9285714285714286,
+      "group": "val",
+      "reference": "v3b/data/val/walk_1dfcbad90d03859fce1f.npz",
+      "ref_sha": "0b5dbd038658ac0d2a8a4cc4a2c9eff92a6c7d06e0b86e099f69ddcbe6734030",
+      "trace_sha": "1106014755374c5d79c1e9b64e27c91aa43960a293f3e8424f51f55ee40e07a5"
+    },
+    {
+      "id": "walk_ecf54e456b02c7cfb6c9",
+      "sim": {
+        "source_fps": 50.0,
+        "source_frames": 240,
+        "frames_total": 240,
+        "end_s": 4.78,
+        "fell_at": null,
+        "fell_at_s": null,
+        "observation_history": 10,
+        "attempted_frame": 239,
+        "stage": "inference",
+        "ms_frame": 1.4815673586175155,
+        "complete": true,
+        "frames_played": 240,
+        "ordinary": {
+          "min": 0.058619060944505696,
+          "count": 0,
+          "first_s": null,
+          "per_axis": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "diamond": {
+          "min": 0.07890139247824068,
+          "count": 0,
+          "first_s": null,
+          "per_axis": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "reference_ankle_margin": {
+          "min": 0.07190939098596577,
+          "count": 0
+        },
+        "target_ankle_margin": {
+          "min": -0.18513948165054117,
+          "count": 68
+        },
+        "mae": 0.019475814414446548,
+        "root_error": 0.05034766362813091,
+        "peak_tilt": 0.042890807178323935
+      },
+      "metrics": {
+        "00_walk": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 240,
+            "frames_total": 240,
+            "min_base_z": 0.5476795362188137,
+            "max_tilt_rad": 0.042890807178323935,
+            "body_err_local_m": 0.008723984949379916,
+            "joint_err_rad": 0.019475814414446548
+          },
+          "v_min": 0.7498061318401034,
+          "v_max": 0.804781930233051,
+          "v_mean": 0.7706782852663177,
+          "ref_min": 0.7799901962280273,
+          "ref_max": 0.7800097465515137,
+          "bad_windows": 0
+        }
+      },
+      "gates": {
+        "no_fall": true,
+        "complete": true,
+        "ordinary": true,
+        "diamond": true,
+        "00_walk/W1": true,
+        "00_walk/W2": true,
+        "00_walk/W3": true,
+        "00_walk/W4": true,
+        "00_walk/W5": true,
+        "00_walk/W6": true,
+        "00_walk/W7": true,
+        "00_walk/W8": true,
+        "00_walk/W9": true,
+        "00_walk/speed": true
+      },
+      "passed": true,
+      "fraction": 1.0,
+      "group": "walk",
+      "reference": "v3b/data/train/walk_ecf54e456b02c7cfb6c9.npz",
+      "ref_sha": "97e46b84d9522d6c0b3a0d7178fa07d7d04fbfcb19e2fc303512ffd3b1dc5455",
+      "trace_sha": "a36ecee04e058be0ad6155836f24f59454a614a205057f520109d8e2479fe6e6"
+    },
+    {
+      "id": "charleston_charleston",
+      "sim": {
+        "source_fps": 50.0,
+        "source_frames": 1016,
+        "frames_total": 1016,
+        "end_s": 20.3,
+        "fell_at": null,
+        "fell_at_s": null,
+        "observation_history": 10,
+        "attempted_frame": 1015,
+        "stage": "inference",
+        "ms_frame": 1.441731134853069,
+        "complete": true,
+        "frames_played": 1016,
+        "ordinary": {
+          "min": -0.004337711759017204,
+          "count": 4,
+          "first_s": 9.85,
+          "per_axis": [
+            0,
+            0,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "diamond": {
+          "min": -0.011222481539695073,
+          "count": 7,
+          "first_s": 9.835,
+          "per_axis": [
+            0,
+            7,
+            0,
+            0
+          ]
+        },
+        "reference_ankle_margin": {
+          "min": 0.030999970510601993,
+          "count": 0
+        },
+        "target_ankle_margin": {
+          "min": -0.6247700635013482,
+          "count": 298
+        },
+        "mae": 0.026398490040661457,
+        "root_error": 0.04553757252411275,
+        "peak_tilt": 0.3980706015549652
+      },
+      "metrics": {
+        "00_charleston": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 1016,
+            "frames_total": 1016,
+            "min_base_z": 0.4947675613293534,
+            "max_tilt_rad": 0.3980706015549652,
+            "body_err_local_m": 0.009168361999914543,
+            "joint_err_rad": 0.026398490040661457
+          }
+        }
+      },
+      "gates": {
+        "no_fall": true,
+        "complete": true,
+        "ordinary": false,
+        "diamond": false,
+        "00_charleston/A1": true,
+        "00_charleston/A2": true,
+        "00_charleston/A3": true,
+        "00_charleston/A4": false,
+        "00_charleston/A5": true
+      },
+      "passed": false,
+      "fraction": 0.6666666666666666,
+      "group": "charleston",
+      "reference": "v3b/data/train/charleston_charleston.npz",
+      "ref_sha": "55e01e0b133c2931d2bd55b211b80d85145d826b6dda83ea6ec64d7868b94ca7",
+      "trace_sha": "aeaf101b011a569cb9f2752a9dc7c665fe7c0d74cd2a3a12df1f47036a22d89f"
+    },
+    {
+      "id": "run_da67c5aa2aa115dc5d0d",
+      "sim": {
+        "source_fps": 50.0,
+        "source_frames": 170,
+        "frames_total": 170,
+        "end_s": 3.38,
+        "fell_at": null,
+        "fell_at_s": null,
+        "observation_history": 10,
+        "attempted_frame": 169,
+        "stage": "inference",
+        "ms_frame": 1.4914757352979744,
+        "complete": true,
+        "frames_played": 170,
+        "ordinary": {
+          "min": 0.04048156357462401,
+          "count": 0,
+          "first_s": null,
+          "per_axis": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "diamond": {
+          "min": 0.03452415334817571,
+          "count": 0,
+          "first_s": null,
+          "per_axis": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "reference_ankle_margin": {
+          "min": 0.09109336242079741,
+          "count": 0
+        },
+        "target_ankle_margin": {
+          "min": -0.7756955220378936,
+          "count": 102
+        },
+        "mae": 0.08071984356139854,
+        "root_error": 1.084350524672218,
+        "peak_tilt": 0.12089007663989397
+      },
+      "metrics": {
+        "00_run": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 170,
+            "frames_total": 170,
+            "min_base_z": 0.529655544019138,
+            "max_tilt_rad": 0.12089007663989397,
+            "body_err_local_m": 0.03215414674585988,
+            "joint_err_rad": 0.08071984356139854
+          },
+          "knee": [
+            1.3073512433446,
+            1.303232778565201
+          ],
+          "hip": 0.6635551921447955,
+          "events": [
+            14,
+            32,
+            49,
+            67,
+            82,
+            101,
+            115,
+            135,
+            150,
+            169
+          ],
+          "ref_events": [
+            13,
+            31,
+            47,
+            65,
+            81,
+            99,
+            115,
+            133,
+            149,
+            167
+          ],
+          "cadence": 2.903225806451613,
+          "ref_cadence": 2.9220779220779223,
+          "loads": [
+            [
+              1,
+              0
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              25,
+              0
+            ],
+            [
+              44,
+              1
+            ],
+            [
+              61,
+              0
+            ],
+            [
+              77,
+              1
+            ],
+            [
+              95,
+              0
+            ],
+            [
+              111,
+              1
+            ],
+            [
+              128,
+              0
+            ],
+            [
+              147,
+              1
+            ],
+            [
+              162,
+              0
+            ]
+          ],
+          "alt": 1.0,
+          "duty": [
+            0.4294117647058823,
+            0.4470588235294118
+          ],
+          "double": 0.0058823529411764705,
+          "F1": [
+            0.9324324324324325,
+            0.9271523178807947
+          ],
+          "leg": 0.07519624843461784,
+          "drift_cm": [
+            0.2368378375028645,
+            0.8650029673188122
+          ],
+          "ref_drift_cm": [
+            0.5859809754702422,
+            0.587248346364654
+          ],
+          "v_min": 0.6000345458126912,
+          "v_max": 1.0470677133961024,
+          "v_mean": 0.7343076714439396,
+          "ref_min": 1.5799959897994995,
+          "ref_max": 1.580004334449768,
+          "bad_windows": 0
+        }
+      },
+      "gates": {
+        "no_fall": true,
+        "complete": true,
+        "ordinary": true,
+        "diamond": true,
+        "00_run/R1": true,
+        "00_run/R2": true,
+        "00_run/R3": true,
+        "00_run/R5": true,
+        "00_run/R6": true,
+        "00_run/R7": true,
+        "00_run/R8": false,
+        "00_run/R9": false,
+        "00_run/speed": true
+      },
+      "passed": false,
+      "fraction": 0.8461538461538461,
+      "group": "val",
+      "reference": "v3b/data/val/run_da67c5aa2aa115dc5d0d.npz",
+      "ref_sha": "20c597d3a626e47c57fffb61bfc9f91b84552aa87cd2461c8651abc3ba26808d",
+      "trace_sha": "3401c30d18e0b7d8a847db0871adfb66287797adbbdedd01bcdab24c7ee82d6c"
+    },
+    {
+      "id": "run_aa6acc76503513b201ed",
+      "sim": {
+        "source_fps": 50.0,
+        "source_frames": 170,
+        "frames_total": 170,
+        "end_s": 3.38,
+        "fell_at": null,
+        "fell_at_s": null,
+        "observation_history": 10,
+        "attempted_frame": 169,
+        "stage": "inference",
+        "ms_frame": 1.5217492651358686,
+        "complete": true,
+        "frames_played": 170,
+        "ordinary": {
+          "min": 0.04572896101333346,
+          "count": 0,
+          "first_s": null,
+          "per_axis": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "diamond": {
+          "min": 0.02588503939414344,
+          "count": 0,
+          "first_s": null,
+          "per_axis": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "reference_ankle_margin": {
+          "min": 0.09084399193525317,
+          "count": 0
+        },
+        "target_ankle_margin": {
+          "min": -1.0404494792198142,
+          "count": 126
+        },
+        "mae": 0.044169567776971265,
+        "root_error": 0.2623769027199735,
+        "peak_tilt": 0.09235719579967339
+      },
+      "metrics": {
+        "00_run": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 170,
+            "frames_total": 170,
+            "min_base_z": 0.5369648811640853,
+            "max_tilt_rad": 0.09235719579967339,
+            "body_err_local_m": 0.018631142894335168,
+            "joint_err_rad": 0.044169567776971265
+          },
+          "knee": [
+            1.3646994675480875,
+            1.3454015801099772
+          ],
+          "hip": 0.9090877549453827,
+          "events": [
+            13,
+            31,
+            48,
+            65,
+            82,
+            100,
+            116,
+            133,
+            150,
+            168
+          ],
+          "ref_events": [
+            13,
+            30,
+            47,
+            64,
+            81,
+            98,
+            115,
+            132,
+            149,
+            166
+          ],
+          "cadence": 2.903225806451613,
+          "ref_cadence": 2.9411764705882355,
+          "loads": [
+            [
+              1,
+              0
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              25,
+              0
+            ],
+            [
+              44,
+              1
+            ],
+            [
+              61,
+              0
+            ],
+            [
+              78,
+              1
+            ],
+            [
+              95,
+              0
+            ],
+            [
+              107,
+              0
+            ],
+            [
+              113,
+              1
+            ],
+            [
+              129,
+              0
+            ],
+            [
+              147,
+              1
+            ],
+            [
+              163,
+              0
+            ]
+          ],
+          "alt": 0.9090909090909091,
+          "duty": [
+            0.4117647058823529,
+            0.35294117647058826
+          ],
+          "double": 0.0,
+          "F1": [
+            0.9,
+            0.8740740740740741
+          ],
+          "leg": 0.047517491862876626,
+          "drift_cm": [
+            0.22380698646195926,
+            0.42973666248054515
+          ],
+          "ref_drift_cm": [
+            0.5873448053846783,
+            0.5873924886922866
+          ],
+          "v_min": 1.1821609399015116,
+          "v_max": 1.4133280667980208,
+          "v_mean": 1.2981666111984513,
+          "ref_min": 1.5799959897994995,
+          "ref_max": 1.580004334449768,
+          "bad_windows": 0
+        }
+      },
+      "gates": {
+        "no_fall": true,
+        "complete": true,
+        "ordinary": true,
+        "diamond": true,
+        "00_run/R1": true,
+        "00_run/R2": true,
+        "00_run/R3": true,
+        "00_run/R5": true,
+        "00_run/R6": true,
+        "00_run/R7": true,
+        "00_run/R8": true,
+        "00_run/R9": true,
+        "00_run/speed": true
+      },
+      "passed": true,
+      "fraction": 1.0,
+      "group": "run",
+      "reference": "v3b/data/train/run_aa6acc76503513b201ed.npz",
+      "ref_sha": "020f2e44d20039289ac15433c5b0b4d4361ff50ebad48e0d2d010d1763b17c28",
+      "trace_sha": "3580f04da790864eda0f1d8fed871dc6b9e97d012fda40b91f70cb47a52f156e"
+    },
+    {
+      "id": "m16",
+      "sim": {
+        "source_fps": 50.0,
+        "source_frames": 1016,
+        "frames_total": 1016,
+        "end_s": 20.3,
+        "fell_at": null,
+        "fell_at_s": null,
+        "observation_history": 10,
+        "attempted_frame": 1015,
+        "stage": "inference",
+        "ms_frame": 1.4430317420679268,
+        "complete": true,
+        "frames_played": 1016,
+        "ordinary": {
+          "min": 0.02050503793024991,
+          "count": 0,
+          "first_s": null,
+          "per_axis": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "diamond": {
+          "min": 0.02179574122466532,
+          "count": 0,
+          "first_s": null,
+          "per_axis": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "reference_ankle_margin": {
+          "min": 0.030999978035688436,
+          "count": 0
+        },
+        "target_ankle_margin": {
+          "min": -0.6280874351402124,
+          "count": 289
+        },
+        "mae": 0.027061424065530474,
+        "root_error": 0.06580138731465782,
+        "peak_tilt": 0.397416417763068
+      },
+      "metrics": {
+        "00_charleston": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 1016,
+            "frames_total": 1016,
+            "min_base_z": 0.49361584184090723,
+            "max_tilt_rad": 0.397416417763068,
+            "body_err_local_m": 0.009493718351759025,
+            "joint_err_rad": 0.027061424065530474
+          }
+        }
+      },
+      "gates": {
+        "no_fall": true,
+        "complete": true,
+        "ordinary": true,
+        "diamond": true,
+        "00_charleston/A1": true,
+        "00_charleston/A2": true,
+        "00_charleston/A3": true,
+        "00_charleston/A4": false,
+        "00_charleston/A5": true
+      },
+      "passed": false,
+      "fraction": 0.8888888888888888,
+      "group": "charleston",
+      "reference": "work/d2/m16/charleston.npz",
+      "ref_sha": "91cd352ca8ff65d327e5e0bcad53ab54ffc3f835e26ba18f390adb53c879d7fa",
+      "trace_sha": "749a652e1a306e0f3c4815299f214c27eeccaa27961fa6e5cafdf13b34b86e92"
+    },
+    {
+      "id": "session",
+      "sim": {
+        "source_fps": 50.0,
+        "source_frames": 3537,
+        "frames_total": 3537,
+        "end_s": 70.72,
+        "fell_at": null,
+        "fell_at_s": null,
+        "observation_history": 10,
+        "attempted_frame": 3536,
+        "stage": "inference",
+        "ms_frame": 1.4449835193491176,
+        "complete": true,
+        "frames_played": 3537,
+        "ordinary": {
+          "min": -0.006908131113933513,
+          "count": 8,
+          "first_s": 31.15,
+          "per_axis": [
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "diamond": {
+          "min": -0.013330854269867354,
+          "count": 15,
+          "first_s": 31.135,
+          "per_axis": [
+            0,
+            15,
+            0,
+            0
+          ]
+        },
+        "reference_ankle_margin": {
+          "min": 0.030999970510601993,
+          "count": 0
+        },
+        "target_ankle_margin": {
+          "min": -1.0272035542373856,
+          "count": 1220
+        },
+        "mae": 0.028332676986783947,
+        "root_error": 1.0429999457854449,
+        "peak_tilt": 0.39929946793209437
+      },
+      "metrics": {
+        "00_walk": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 175,
+            "frames_total": 175,
+            "min_base_z": 0.5478446436706673,
+            "max_tilt_rad": 0.03727258233977483,
+            "body_err_local_m": 0.010862298642745455,
+            "joint_err_rad": 0.02198722332451405
+          },
+          "v_min": 0.6543955625354309,
+          "v_max": 0.7207541468346972,
+          "v_mean": 0.6855919062391564,
+          "ref_min": 0.6894481182098389,
+          "ref_max": 0.6905344724655151,
+          "bad_windows": 0,
+          "cmd": 0.69,
+          "ref_error": 0.0005518794059753418,
+          "robot_error": 0.035604437464569094
+        },
+        "01_ramp": {
+          "ramp_max": 0.06054822551800643
+        },
+        "02_walk": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 175,
+            "frames_total": 175,
+            "min_base_z": 0.5477138382120527,
+            "max_tilt_rad": 0.020409377327183224,
+            "body_err_local_m": 0.008024731190034738,
+            "joint_err_rad": 0.018226877299818436
+          },
+          "v_min": 0.7807224839831677,
+          "v_max": 0.8473020681719591,
+          "v_mean": 0.8085201411118877,
+          "ref_min": 0.829030454158783,
+          "ref_max": 0.8308928608894348,
+          "bad_windows": 0,
+          "cmd": 0.83,
+          "ref_error": 0.0009695291519165039,
+          "robot_error": 0.04927751601683228
+        },
+        "03_ramp": {
+          "ramp_max": 0.046196082948223596
+        },
+        "04_walk": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 175,
+            "frames_total": 175,
+            "min_base_z": 0.5479834171354854,
+            "max_tilt_rad": 0.026280490651769402,
+            "body_err_local_m": 0.009585837066225372,
+            "joint_err_rad": 0.019863825045987587
+          },
+          "v_min": 0.7064512829485855,
+          "v_max": 0.7723184605386247,
+          "v_mean": 0.730803403543886,
+          "ref_min": 0.7396241426467896,
+          "ref_max": 0.7403668165206909,
+          "bad_windows": 0,
+          "cmd": 0.74,
+          "ref_error": 0.0003758668899536133,
+          "robot_error": 0.03354871705141449
+        },
+        "05_bridge": {
+          "peak": 0.24663077281253387,
+          "delay_s": 0.0
+        },
+        "06_run": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 175,
+            "frames_total": 175,
+            "min_base_z": 0.5396380030030552,
+            "max_tilt_rad": 0.0975494164288589,
+            "body_err_local_m": 0.018266931419141593,
+            "joint_err_rad": 0.04286068637712716
+          },
+          "knee": [
+            1.3685611245986007,
+            1.3383440012457106
+          ],
+          "hip": 0.9264312650945011,
+          "events": [
+            16,
+            34,
+            51,
+            68,
+            85,
+            103,
+            119,
+            138,
+            154,
+            172
+          ],
+          "ref_events": [
+            16,
+            33,
+            50,
+            68,
+            85,
+            102,
+            119,
+            137,
+            154,
+            171
+          ],
+          "cadence": 2.8846153846153846,
+          "ref_cadence": 2.903225806451613,
+          "loads": [
+            [
+              0,
+              0
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              29,
+              0
+            ],
+            [
+              47,
+              1
+            ],
+            [
+              64,
+              0
+            ],
+            [
+              81,
+              1
+            ],
+            [
+              99,
+              0
+            ],
+            [
+              109,
+              0
+            ],
+            [
+              117,
+              1
+            ],
+            [
+              133,
+              0
+            ],
+            [
+              143,
+              0
+            ],
+            [
+              151,
+              1
+            ],
+            [
+              168,
+              0
+            ]
+          ],
+          "alt": 0.8333333333333334,
+          "duty": [
+            0.4057142857142857,
+            0.3485714285714286
+          ],
+          "double": 0.0,
+          "F1": [
+            0.9452054794520548,
+            0.8888888888888888
+          ],
+          "leg": 0.047530533550033734,
+          "drift_cm": [
+            0.33334802069024294,
+            0.419448326254076
+          ],
+          "ref_drift_cm": [
+            0.5184576585148071,
+            0.5745073667027497
+          ],
+          "v_min": 1.1921230976232922,
+          "v_max": 1.403185467970711,
+          "v_mean": 1.311984253461338,
+          "ref_min": 1.5499920845031738,
+          "ref_max": 1.5500082969665527,
+          "bad_windows": 0,
+          "cmd": 1.55,
+          "ref_error": 8.344650268554688e-06,
+          "robot_error": 0.3578769023767079
+        },
+        "07_bridge": {
+          "peak": 0.25414341476565294,
+          "delay_s": 0.58
+        },
+        "08_walk": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 175,
+            "frames_total": 175,
+            "min_base_z": 0.5402270998450609,
+            "max_tilt_rad": 0.060258852045764276,
+            "body_err_local_m": 0.01106357243377116,
+            "joint_err_rad": 0.02313022064140487
+          },
+          "v_min": 0.6975685027345616,
+          "v_max": 0.7850163246396512,
+          "v_mean": 0.7334375795568293,
+          "ref_min": 0.7392334938049316,
+          "ref_max": 0.7407277822494507,
+          "bad_windows": 0,
+          "cmd": 0.74,
+          "ref_error": 0.0007665157318115234,
+          "robot_error": 0.04501632463965122
+        },
+        "09_bridge": {
+          "peak": 0.18735808210480254,
+          "delay_s": 0.0
+        },
+        "10_charleston": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 1016,
+            "frames_total": 1016,
+            "min_base_z": 0.49475880605686146,
+            "max_tilt_rad": 0.39929946793209437,
+            "body_err_local_m": 0.009591097332859042,
+            "joint_err_rad": 0.026849615912573288
+          }
+        },
+        "11_bridge": {
+          "peak": 0.48805987792366706,
+          "delay_s": 0.0
+        },
+        "12_run": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 175,
+            "frames_total": 175,
+            "min_base_z": 0.5394608050434798,
+            "max_tilt_rad": 0.0922996941827969,
+            "body_err_local_m": 0.01868489198737472,
+            "joint_err_rad": 0.045854311199318765
+          },
+          "knee": [
+            1.3637363899236428,
+            1.33716889840407
+          ],
+          "hip": 0.9366207012379316,
+          "events": [
+            15,
+            31,
+            49,
+            65,
+            83,
+            100,
+            118,
+            135,
+            153,
+            169
+          ],
+          "ref_events": [
+            13,
+            30,
+            48,
+            65,
+            82,
+            100,
+            117,
+            134,
+            152,
+            169
+          ],
+          "cadence": 2.9220779220779223,
+          "ref_cadence": 2.8846153846153846,
+          "loads": [
+            [
+              0,
+              1
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              28,
+              1
+            ],
+            [
+              45,
+              0
+            ],
+            [
+              62,
+              1
+            ],
+            [
+              78,
+              0
+            ],
+            [
+              96,
+              1
+            ],
+            [
+              113,
+              0
+            ],
+            [
+              132,
+              1
+            ],
+            [
+              148,
+              0
+            ],
+            [
+              160,
+              0
+            ],
+            [
+              167,
+              1
+            ]
+          ],
+          "alt": 0.9090909090909091,
+          "duty": [
+            0.4114285714285714,
+            0.35428571428571426
+          ],
+          "double": 0.0,
+          "F1": [
+            0.9379310344827586,
+            0.8905109489051095
+          ],
+          "leg": 0.05343070197920083,
+          "drift_cm": [
+            0.3851029069121583,
+            0.5666707089943971
+          ],
+          "ref_drift_cm": [
+            0.5195026234071064,
+            0.576543089692568
+          ],
+          "v_min": 1.208070740848783,
+          "v_max": 1.545465390146164,
+          "v_mean": 1.3404346372348643,
+          "ref_min": 1.5499951839447021,
+          "ref_max": 1.5500071048736572,
+          "bad_windows": 0,
+          "cmd": 1.55,
+          "ref_error": 7.152557373046875e-06,
+          "robot_error": 0.3419292591512171
+        },
+        "13_bridge": {
+          "peak": 0.22961484990211373,
+          "delay_s": 0.76
+        },
+        "14_charleston": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 1016,
+            "frames_total": 1016,
+            "min_base_z": 0.4945050957722588,
+            "max_tilt_rad": 0.3975368628773092,
+            "body_err_local_m": 0.009698925350734628,
+            "joint_err_rad": 0.02687275519942204
+          }
+        },
+        "15_bridge": {
+          "peak": 0.3627695056455949,
+          "delay_s": 0.0
+        },
+        "16_walk": {
+          "pose": {
+            "complete": true,
+            "success": true,
+            "fell_at": null,
+            "frames_played": 175,
+            "frames_total": 175,
+            "min_base_z": 0.5396886368051759,
+            "max_tilt_rad": 0.09019349866648498,
+            "body_err_local_m": 0.015428306610126195,
+            "joint_err_rad": 0.027796653294547474
+          },
+          "v_min": 0.6499809815641687,
+          "v_max": 0.7147092892045296,
+          "v_mean": 0.6781817602183529,
+          "ref_min": 0.6896750330924988,
+          "ref_max": 0.6903194785118103,
+          "bad_windows": 0,
+          "cmd": 0.69,
+          "ref_error": 0.0003249645233154297,
+          "robot_error": 0.04001901843583122
+        }
+      },
+      "gates": {
+        "no_fall": true,
+        "complete": true,
+        "ordinary": false,
+        "diamond": false,
+        "tilt": true,
+        "00_walk/W1": true,
+        "00_walk/W2": true,
+        "00_walk/W3": true,
+        "00_walk/W4": true,
+        "00_walk/W5": true,
+        "00_walk/W6": true,
+        "00_walk/W7": true,
+        "00_walk/W8": true,
+        "00_walk/W9": true,
+        "00_walk/speed": true,
+        "00_walk/cmd": true,
+        "00_walk/ref": true,
+        "01_ramp/ramp": true,
+        "02_walk/W1": true,
+        "02_walk/W2": true,
+        "02_walk/W3": true,
+        "02_walk/W4": true,
+        "02_walk/W5": true,
+        "02_walk/W6": true,
+        "02_walk/W7": true,
+        "02_walk/W8": true,
+        "02_walk/W9": true,
+        "02_walk/speed": true,
+        "02_walk/cmd": true,
+        "02_walk/ref": true,
+        "03_ramp/ramp": true,
+        "04_walk/W1": true,
+        "04_walk/W2": true,
+        "04_walk/W3": true,
+        "04_walk/W4": true,
+        "04_walk/W5": true,
+        "04_walk/W6": true,
+        "04_walk/W7": true,
+        "04_walk/W8": true,
+        "04_walk/W9": true,
+        "04_walk/speed": true,
+        "04_walk/cmd": true,
+        "04_walk/ref": true,
+        "05_bridge/peak": true,
+        "05_bridge/settle": true,
+        "06_run/R1": true,
+        "06_run/R2": true,
+        "06_run/R3": true,
+        "06_run/R5": true,
+        "06_run/R6": true,
+        "06_run/R7": true,
+        "06_run/R8": true,
+        "06_run/R9": true,
+        "06_run/speed": true,
+        "06_run/cmd": false,
+        "06_run/ref": true,
+        "07_bridge/peak": true,
+        "07_bridge/settle": true,
+        "08_walk/W1": true,
+        "08_walk/W2": true,
+        "08_walk/W3": true,
+        "08_walk/W4": true,
+        "08_walk/W5": true,
+        "08_walk/W6": true,
+        "08_walk/W7": true,
+        "08_walk/W8": true,
+        "08_walk/W9": true,
+        "08_walk/speed": true,
+        "08_walk/cmd": true,
+        "08_walk/ref": true,
+        "09_bridge/peak": true,
+        "09_bridge/settle": true,
+        "10_charleston/A1": true,
+        "10_charleston/A2": true,
+        "10_charleston/A3": true,
+        "10_charleston/A4": false,
+        "10_charleston/A5": true,
+        "10_charleston/joint_err_rad": true,
+        "10_charleston/body_err_local_m": true,
+        "10_charleston/max_tilt_rad": true,
+        "11_bridge/peak": true,
+        "11_bridge/settle": true,
+        "12_run/R1": true,
+        "12_run/R2": true,
+        "12_run/R3": true,
+        "12_run/R5": true,
+        "12_run/R6": true,
+        "12_run/R7": true,
+        "12_run/R8": true,
+        "12_run/R9": true,
+        "12_run/speed": true,
+        "12_run/cmd": false,
+        "12_run/ref": true,
+        "13_bridge/peak": true,
+        "13_bridge/settle": true,
+        "14_charleston/A1": true,
+        "14_charleston/A2": true,
+        "14_charleston/A3": true,
+        "14_charleston/A4": false,
+        "14_charleston/A5": true,
+        "14_charleston/joint_err_rad": true,
+        "14_charleston/body_err_local_m": true,
+        "14_charleston/max_tilt_rad": true,
+        "15_bridge/peak": true,
+        "15_bridge/settle": true,
+        "16_walk/W1": true,
+        "16_walk/W2": true,
+        "16_walk/W3": true,
+        "16_walk/W4": true,
+        "16_walk/W5": false,
+        "16_walk/W6": true,
+        "16_walk/W7": true,
+        "16_walk/W8": true,
+        "16_walk/W9": true,
+        "16_walk/speed": true,
+        "16_walk/cmd": true,
+        "16_walk/ref": true,
+        "quick": false
+      },
+      "passed": false,
+      "fraction": 0.9322033898305084,
+      "group": "session",
+      "reference": "v3b/eval/b10/session.npz",
+      "ref_sha": "d2e6cbdb5fcf36b85f0a10c7a255cd23de4b623c0ff3fa2931f9238cf8d89f64",
+      "trace_sha": "038b682cfe17070a89f3e262b794f9607e9ac0fbbc02c08d6a7892194bdc3e45"
+    }
+  ]
+}

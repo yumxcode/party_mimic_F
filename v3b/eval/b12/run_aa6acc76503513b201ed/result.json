@@ -1,0 +1,213 @@
+{
+  "id": "run_aa6acc76503513b201ed",
+  "sim": {
+    "source_fps": 50.0,
+    "source_frames": 170,
+    "frames_total": 170,
+    "end_s": 3.38,
+    "fell_at": null,
+    "fell_at_s": null,
+    "observation_history": 10,
+    "attempted_frame": 169,
+    "stage": "inference",
+    "ms_frame": 1.5262404415646897,
+    "complete": true,
+    "frames_played": 170,
+    "ordinary": {
+      "min": 0.04813937104453525,
+      "count": 0,
+      "first_s": null,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "diamond": {
+      "min": 0.028082408153508154,
+      "count": 0,
+      "first_s": null,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "reference_ankle_margin": {
+      "min": 0.09084399193525317,
+      "count": 0
+    },
+    "target_ankle_margin": {
+      "min": -0.6289201933421193,
+      "count": 118
+    },
+    "mae": 0.029607594671608752,
+    "root_error": 0.06632972514637465,
+    "peak_tilt": 0.041223020359112406
+  },
+  "metrics": {
+    "00_run": {
+      "pose": {
+        "complete": true,
+        "success": true,
+        "fell_at": null,
+        "frames_played": 170,
+        "frames_total": 170,
+        "min_base_z": 0.538545451129578,
+        "max_tilt_rad": 0.041223020359112406,
+        "body_err_local_m": 0.01068296413177107,
+        "joint_err_rad": 0.029607594671608752
+      },
+      "knee": [
+        1.3389189889748325,
+        1.3277670179745311
+      ],
+      "hip": 0.8738034003746585,
+      "events": [
+        14,
+        31,
+        48,
+        65,
+        82,
+        99,
+        116,
+        133,
+        150,
+        168
+      ],
+      "ref_events": [
+        13,
+        30,
+        47,
+        64,
+        81,
+        98,
+        115,
+        132,
+        149,
+        166
+      ],
+      "cadence": 2.9220779220779223,
+      "ref_cadence": 2.9411764705882355,
+      "loads": [
+        [
+          1,
+          0
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          25,
+          0
+        ],
+        [
+          43,
+          1
+        ],
+        [
+          60,
+          0
+        ],
+        [
+          77,
+          1
+        ],
+        [
+          94,
+          0
+        ],
+        [
+          111,
+          1
+        ],
+        [
+          128,
+          0
+        ],
+        [
+          145,
+          1
+        ],
+        [
+          162,
+          0
+        ]
+      ],
+      "alt": 1.0,
+      "duty": [
+        0.4176470588235294,
+        0.40588235294117647
+      ],
+      "double": 0.0,
+      "F1": [
+        0.851063829787234,
+        0.8888888888888888
+      ],
+      "leg": 0.03762504647845135,
+      "drift_cm": [
+        0.16017105516483193,
+        0.22476000376263564
+      ],
+      "ref_drift_cm": [
+        0.5873448053846783,
+        0.5873924886922866
+      ],
+      "v_min": 1.4531478640190323,
+      "v_max": 1.5875406978390374,
+      "v_mean": 1.539387206876699,
+      "ref_min": 1.5799959897994995,
+      "ref_max": 1.580004334449768,
+      "bad_windows": 0
+    }
+  },
+  "gates": {
+    "no_fall": true,
+    "complete": true,
+    "ordinary": true,
+    "diamond": true,
+    "00_run/R1": true,
+    "00_run/R2": true,
+    "00_run/R3": true,
+    "00_run/R5": true,
+    "00_run/R6": true,
+    "00_run/R7": true,
+    "00_run/R8": true,
+    "00_run/R9": true,
+    "00_run/speed": true
+  },
+  "passed": true,
+  "fraction": 1.0,
+  "group": "run",
+  "reference": "v3b/data/train/run_aa6acc76503513b201ed.npz",
+  "ref_sha": "020f2e44d20039289ac15433c5b0b4d4361ff50ebad48e0d2d010d1763b17c28",
+  "trace_sha": "fe6ac790f6b4600393feb0123ff9ad5308b54d6dfd8b0727cc93818d0d4ba8a0"
+}

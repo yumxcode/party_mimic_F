@@ -1,0 +1,106 @@
+{
+  "id": "charleston_charleston",
+  "sim": {
+    "source_fps": 50.0,
+    "source_frames": 1016,
+    "frames_total": 1016,
+    "end_s": 20.3,
+    "fell_at": null,
+    "fell_at_s": null,
+    "observation_history": 10,
+    "attempted_frame": 1015,
+    "stage": "inference",
+    "ms_frame": 1.4455017223990867,
+    "complete": true,
+    "frames_played": 1016,
+    "ordinary": {
+      "min": -0.00991337783113333,
+      "count": 7,
+      "first_s": 9.78,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "diamond": {
+      "min": -0.014516147197706664,
+      "count": 11,
+      "first_s": 9.77,
+      "per_axis": [
+        0,
+        11,
+        0,
+        0
+      ]
+    },
+    "reference_ankle_margin": {
+      "min": 0.030999970510601993,
+      "count": 0
+    },
+    "target_ankle_margin": {
+      "min": -0.6394243414893745,
+      "count": 283
+    },
+    "mae": 0.026881769215995572,
+    "root_error": 0.06008682569770249
+  },
+  "metrics": {
+    "00_charleston": {
+      "pose": {
+        "complete": true,
+        "success": true,
+        "fell_at": null,
+        "frames_played": 1016,
+        "frames_total": 1016,
+        "min_base_z": 0.4949692154916919,
+        "max_tilt_rad": 0.38433699265477816,
+        "body_err_local_m": 0.00910418728482922,
+        "joint_err_rad": 0.026881769215995572
+      }
+    }
+  },
+  "gates": {
+    "no_fall": true,
+    "complete": true,
+    "ordinary": false,
+    "diamond": false,
+    "00_charleston/A1": true,
+    "00_charleston/A2": true,
+    "00_charleston/A3": true,
+    "00_charleston/A4": false,
+    "00_charleston/A5": true
+  },
+  "passed": false,
+  "fraction": 0.6666666666666666,
+  "group": "charleston",
+  "reference": "v3/data/train/charleston_charleston.npz",
+  "ref_sha": "55e01e0b133c2931d2bd55b211b80d85145d826b6dda83ea6ec64d7868b94ca7",
+  "trace_sha": "3b8357c07b6e65fa24457aecd0f2a4fc3b24ee743b8e959f3e44941e49575d61"
+}

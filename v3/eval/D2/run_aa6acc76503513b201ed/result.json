@@ -1,0 +1,235 @@
+{
+  "id": "run_aa6acc76503513b201ed",
+  "sim": {
+    "source_fps": 50.0,
+    "source_frames": 150,
+    "frames_total": 150,
+    "end_s": 2.98,
+    "fell_at": null,
+    "fell_at_s": null,
+    "observation_history": 10,
+    "attempted_frame": 149,
+    "stage": "inference",
+    "ms_frame": 1.4920391670117776,
+    "complete": true,
+    "frames_played": 150,
+    "ordinary": {
+      "min": -0.006292064966965494,
+      "count": 63,
+      "first_s": 0.37,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        63,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "diamond": {
+      "min": -0.054416030755293665,
+      "count": 8,
+      "first_s": 0.685,
+      "per_axis": [
+        0,
+        0,
+        0,
+        8
+      ]
+    },
+    "reference_ankle_margin": {
+      "min": 0.06154622882604599,
+      "count": 0
+    },
+    "target_ankle_margin": {
+      "min": -0.8221711790926756,
+      "count": 80
+    },
+    "mae": 0.10091148960524227,
+    "root_error": 2.9781061633615997
+  },
+  "metrics": {
+    "00_run": {
+      "pose": {
+        "complete": true,
+        "success": true,
+        "fell_at": null,
+        "frames_played": 150,
+        "frames_total": 150,
+        "min_base_z": 0.518467904818421,
+        "max_tilt_rad": 0.39777258466043236,
+        "body_err_local_m": 0.0827320347193976,
+        "joint_err_rad": 0.10091148960524227
+      },
+      "knee": [
+        1.1809222073381929,
+        1.2422290582218416
+      ],
+      "hip": 0.5652339850335162,
+      "events": [
+        8,
+        26,
+        53,
+        66,
+        89,
+        107,
+        132
+      ],
+      "ref_events": [
+        8,
+        28,
+        48,
+        66,
+        87,
+        105,
+        127,
+        146
+      ],
+      "cadence": 2.4193548387096775,
+      "ref_cadence": 2.536231884057971,
+      "loads": [
+        [
+          1,
+          1
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          34,
+          0
+        ],
+        [
+          35,
+          1
+        ],
+        [
+          43,
+          0
+        ],
+        [
+          49,
+          1
+        ],
+        [
+          57,
+          0
+        ],
+        [
+          64,
+          1
+        ],
+        [
+          76,
+          1
+        ],
+        [
+          83,
+          0
+        ],
+        [
+          87,
+          1
+        ],
+        [
+          97,
+          1
+        ],
+        [
+          105,
+          0
+        ],
+        [
+          112,
+          1
+        ],
+        [
+          118,
+          0
+        ],
+        [
+          123,
+          1
+        ],
+        [
+          133,
+          1
+        ],
+        [
+          141,
+          0
+        ]
+      ],
+      "alt": 0.7647058823529411,
+      "duty": [
+        0.46,
+        0.44666666666666666
+      ],
+      "double": 0.1,
+      "F1": [
+        0.6,
+        0.6666666666666666
+      ],
+      "leg": 0.14946909711829634,
+      "drift_cm": [
+        1.352261927633801,
+        2.660045519587967
+      ],
+      "ref_drift_cm": [
+        4.574470394700802,
+        5.9449371453556985
+      ],
+      "v_min": -1.3346894171810852,
+      "v_max": -0.14173765787167864,
+      "v_mean": -0.8155632790640792,
+      "ref_min": 2.190685987472534,
+      "ref_max": 2.481144666671753,
+      "bad_windows": 75
+    }
+  },
+  "gates": {
+    "no_fall": true,
+    "complete": true,
+    "ordinary": false,
+    "diamond": false,
+    "00_run/R1": true,
+    "00_run/R2": false,
+    "00_run/R3": true,
+    "00_run/R5": false,
+    "00_run/R6": true,
+    "00_run/R7": true,
+    "00_run/R8": false,
+    "00_run/R9": false,
+    "00_run/speed": false
+  },
+  "passed": false,
+  "fraction": 0.46153846153846156,
+  "group": "run",
+  "reference": "v3/data/train/run_aa6acc76503513b201ed.npz",
+  "ref_sha": "a702ce8606c03f6731750485eb834ab365a0ddea7d784d8a2e8a6eeeba87509c",
+  "trace_sha": "6382de6d25f3c289cdc0d3cd0d52ee8e71096a18e70c71d0751c498b146b619e"
+}

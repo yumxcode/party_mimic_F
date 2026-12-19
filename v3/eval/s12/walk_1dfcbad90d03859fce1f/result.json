@@ -1,0 +1,117 @@
+{
+  "id": "walk_1dfcbad90d03859fce1f",
+  "sim": {
+    "source_fps": 50.0,
+    "source_frames": 225,
+    "frames_total": 225,
+    "end_s": 4.48,
+    "fell_at": null,
+    "fell_at_s": null,
+    "observation_history": 10,
+    "attempted_frame": 224,
+    "stage": "inference",
+    "ms_frame": 1.477075742247204,
+    "complete": true,
+    "frames_played": 225,
+    "ordinary": {
+      "min": 0.05177218597608779,
+      "count": 0,
+      "first_s": null,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "diamond": {
+      "min": 0.17917986129456198,
+      "count": 0,
+      "first_s": null,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "reference_ankle_margin": {
+      "min": 0.2200047340989113,
+      "count": 0
+    },
+    "target_ankle_margin": {
+      "min": -0.35687486763646203,
+      "count": 21
+    },
+    "mae": 0.03100009154122501,
+    "root_error": 0.2286974530134509
+  },
+  "metrics": {
+    "00_walk": {
+      "pose": {
+        "complete": true,
+        "success": true,
+        "fell_at": null,
+        "frames_played": 225,
+        "frames_total": 225,
+        "min_base_z": 0.5852706625559595,
+        "max_tilt_rad": 0.20328998704717216,
+        "body_err_local_m": 0.0252787796842372,
+        "joint_err_rad": 0.03100009154122501
+      },
+      "v_min": 0.16210154971745896,
+      "v_max": 0.4094027121119333,
+      "v_mean": 0.2900618921771026,
+      "ref_min": 0.2340916395187378,
+      "ref_max": 0.5609155297279358,
+      "bad_windows": 140
+    }
+  },
+  "gates": {
+    "no_fall": true,
+    "complete": true,
+    "ordinary": true,
+    "diamond": true,
+    "00_walk/W1": true,
+    "00_walk/W2": true,
+    "00_walk/W3": true,
+    "00_walk/W4": true,
+    "00_walk/W5": true,
+    "00_walk/W6": false,
+    "00_walk/W7": false,
+    "00_walk/W8": true,
+    "00_walk/W9": true,
+    "00_walk/speed": false
+  },
+  "passed": false,
+  "fraction": 0.7857142857142857,
+  "group": "val",
+  "reference": "v3/data/val/walk_1dfcbad90d03859fce1f.npz",
+  "ref_sha": "1dff99092af1b5099a264c202e374f8b06564019a8d5538d83fd4b08d82ea92e",
+  "trace_sha": "04bab8416ed26f035fe3478bed644a74ae0d9aa474ad8e867b811f99de55c9f0"
+}

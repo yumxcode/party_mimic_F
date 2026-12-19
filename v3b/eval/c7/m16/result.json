@@ -1,0 +1,107 @@
+{
+  "id": "m16",
+  "sim": {
+    "source_fps": 50.0,
+    "source_frames": 1016,
+    "frames_total": 1016,
+    "end_s": 20.3,
+    "fell_at": null,
+    "fell_at_s": null,
+    "observation_history": 10,
+    "attempted_frame": 1015,
+    "stage": "inference",
+    "ms_frame": 1.5123682332639472,
+    "complete": true,
+    "frames_played": 1016,
+    "ordinary": {
+      "min": 0.011562763363359652,
+      "count": 0,
+      "first_s": null,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "diamond": {
+      "min": 0.02907834339576454,
+      "count": 0,
+      "first_s": null,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "reference_ankle_margin": {
+      "min": 0.030999978035688436,
+      "count": 0
+    },
+    "target_ankle_margin": {
+      "min": -0.7562690211127203,
+      "count": 375
+    },
+    "mae": 0.027418530732982165,
+    "root_error": 0.07492490920423968,
+    "peak_tilt": 0.40103877019776696
+  },
+  "metrics": {
+    "00_charleston": {
+      "pose": {
+        "complete": true,
+        "success": true,
+        "fell_at": null,
+        "frames_played": 1016,
+        "frames_total": 1016,
+        "min_base_z": 0.48976642467168696,
+        "max_tilt_rad": 0.40103877019776696,
+        "body_err_local_m": 0.011402516069826122,
+        "joint_err_rad": 0.027418530732982165
+      }
+    }
+  },
+  "gates": {
+    "no_fall": true,
+    "complete": true,
+    "ordinary": true,
+    "diamond": true,
+    "00_charleston/A1": true,
+    "00_charleston/A2": true,
+    "00_charleston/A3": true,
+    "00_charleston/A4": true,
+    "00_charleston/A5": true
+  },
+  "passed": true,
+  "fraction": 1.0,
+  "group": "charleston",
+  "reference": "work/d2/m16/charleston.npz",
+  "ref_sha": "91cd352ca8ff65d327e5e0bcad53ab54ffc3f835e26ba18f390adb53c879d7fa",
+  "trace_sha": "d57686f4027f9307dc08b7e0ba90dea469ebb3034a68851bd1e71fa0bc1e860e"
+}

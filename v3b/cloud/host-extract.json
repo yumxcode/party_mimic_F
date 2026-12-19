@@ -1,0 +1,54 @@
+{
+  "source": ".meta-agent/auto/wakes/auto-wake-008f4e0a336d.json",
+  "scheduler": {
+    "wakeId": "auto-wake-008f4e0a336d",
+    "sessionId": "e1c4d9d7-cc93-41af-acf8-1292706eaced",
+    "fireAt": 1797659323661,
+    "createdAt": 1797654093170,
+    "checkpoint": {
+      "job_id": "job-a2c457a2fc7d4a85",
+      "time": "04:21 UTC",
+      "base": "pm_v3b/v3_full",
+      "experiment": "exp_f912785c",
+      "waitCondition": {
+        "kind": "job",
+        "jobId": "job-a2c457a2fc7d4a85"
+      },
+      "waitTarget": "ucloud"
+    },
+    "attempts": 1,
+    "status": "claimed"
+  },
+  "claimedAt": 1797659324530,
+  "host": ".meta-agent/auto/checkpoints/e1c4d9d7-cc93-41af-acf8-1292706eaced.json",
+  "pendingWake": {
+    "wakeId": "auto-wake-008f4e0a336d",
+    "requestedAt": 1797654093170,
+    "fireAt": 1797661293170,
+    "reason": "V3b 训练持久 timer park；醒后记录退出码、计时和远程回执。 — waiting until job job-a2c457a2fc7d4a85 finishes",
+    "checkpoint": {
+      "job_id": "job-a2c457a2fc7d4a85",
+      "time": "04:21 UTC",
+      "base": "pm_v3b/v3_full",
+      "experiment": "exp_f912785c",
+      "waitCondition": {
+        "kind": "job",
+        "jobId": "job-a2c457a2fc7d4a85"
+      },
+      "waitTarget": "ucloud"
+    }
+  },
+  "executions": [
+    {
+      "id": "exec:209",
+      "seq": 209,
+      "at": 1797661165054,
+      "toolName": "bash",
+      "command": ".venv311/bin/python -B v3b/control3/run.py caudit .2 -.1 1.5 .8 1.5 .018 .1",
+      "cwd": "/Users/yumx/code/party_mimic_F",
+      "exitCode": 0,
+      "mutationSeq": 76,
+      "outputTail": "… is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-shm.\n2026-12-19 06:19:19.831 python[53316:8954357] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-wal.\n2026-12-19 06:19:21.667 python[53316:8954426] writeDBwithCachedResponse-ERROR: (_dbWriteConnection=0x91f22ea00) insert SQL stmnt. is nil for storage: /Users/yumx/Library/Caches/python"
+    }
+  ]
+}

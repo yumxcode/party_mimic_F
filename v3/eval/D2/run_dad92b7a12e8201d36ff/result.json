@@ -1,0 +1,230 @@
+{
+  "id": "run_dad92b7a12e8201d36ff",
+  "sim": {
+    "source_fps": 50.0,
+    "source_frames": 150,
+    "frames_total": 150,
+    "end_s": 2.98,
+    "fell_at": null,
+    "fell_at_s": null,
+    "observation_history": 10,
+    "attempted_frame": 149,
+    "stage": "inference",
+    "ms_frame": 1.4933736133389175,
+    "complete": true,
+    "frames_played": 150,
+    "ordinary": {
+      "min": -0.019401989190682423,
+      "count": 61,
+      "first_s": 0.205,
+      "per_axis": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        11,
+        0,
+        0,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        21,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        40
+      ]
+    },
+    "diamond": {
+      "min": -0.06279824137214962,
+      "count": 24,
+      "first_s": 0.55,
+      "per_axis": [
+        0,
+        0,
+        0,
+        24
+      ]
+    },
+    "reference_ankle_margin": {
+      "min": 0.044999983906745866,
+      "count": 0
+    },
+    "target_ankle_margin": {
+      "min": -1.3906497361342112,
+      "count": 93
+    },
+    "mae": 0.11633294031220622,
+    "root_error": 2.8171667618914342
+  },
+  "metrics": {
+    "00_run": {
+      "pose": {
+        "complete": true,
+        "success": true,
+        "fell_at": null,
+        "frames_played": 150,
+        "frames_total": 150,
+        "min_base_z": 0.504329997617017,
+        "max_tilt_rad": 0.29963297200032196,
+        "body_err_local_m": 0.09647929593689358,
+        "joint_err_rad": 0.11633294031220622
+      },
+      "knee": [
+        1.2598233468436761,
+        1.2857682034638376
+      ],
+      "hip": 0.559965170160791,
+      "events": [
+        20,
+        43,
+        59,
+        84,
+        98,
+        117,
+        140
+      ],
+      "ref_events": [
+        20,
+        40,
+        59,
+        79,
+        97,
+        117,
+        135
+      ],
+      "cadence": 2.5,
+      "ref_cadence": 2.608695652173913,
+      "loads": [
+        [
+          1,
+          1
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          28,
+          0
+        ],
+        [
+          30,
+          1
+        ],
+        [
+          41,
+          1
+        ],
+        [
+          51,
+          1
+        ],
+        [
+          59,
+          0
+        ],
+        [
+          64,
+          1
+        ],
+        [
+          76,
+          0
+        ],
+        [
+          85,
+          1
+        ],
+        [
+          92,
+          0
+        ],
+        [
+          99,
+          0
+        ],
+        [
+          108,
+          0
+        ],
+        [
+          117,
+          1
+        ],
+        [
+          122,
+          0
+        ],
+        [
+          132,
+          0
+        ],
+        [
+          142,
+          0
+        ]
+      ],
+      "alt": 0.5625,
+      "duty": [
+        0.44666666666666666,
+        0.32666666666666666
+      ],
+      "double": 0.03333333333333333,
+      "F1": [
+        0.5873015873015873,
+        0.5333333333333333
+      ],
+      "leg": 0.15349723126418063,
+      "drift_cm": [
+        1.1360942252551323,
+        2.0611935849723597
+      ],
+      "ref_drift_cm": [
+        2.0075750068918548,
+        3.9941792320557905
+      ],
+      "v_min": -0.9196676903477938,
+      "v_max": -0.7487791300762384,
+      "v_mean": -0.8353194980687881,
+      "ref_min": 1.20399808883667,
+      "ref_max": 2.042814016342163,
+      "bad_windows": 75
+    }
+  },
+  "gates": {
+    "no_fall": true,
+    "complete": true,
+    "ordinary": false,
+    "diamond": false,
+    "00_run/R1": true,
+    "00_run/R2": false,
+    "00_run/R3": true,
+    "00_run/R5": false,
+    "00_run/R6": true,
+    "00_run/R7": true,
+    "00_run/R8": false,
+    "00_run/R9": false,
+    "00_run/speed": false
+  },
+  "passed": false,
+  "fraction": 0.46153846153846156,
+  "group": "run",
+  "reference": "v3/data/train/run_dad92b7a12e8201d36ff.npz",
+  "ref_sha": "5470bcd8bd5675058aa0c7e722b48b4bff44c8d8c2a49ea153c8a3c7a706d49e",
+  "trace_sha": "710522fd6f00f638a6d0af88f8c58e369651ce47614475df8da07a4be50baa6b"
+}

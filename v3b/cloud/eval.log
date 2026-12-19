@@ -1,0 +1,262 @@
++ set -eu
+++ dirname v3b/eval/export.sh
++ cd v3b/eval/../..
++ (( 3 == 0 ))
++ unset PYTHONOPTIMIZE PYTHONPATH
++ export OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
++ OMP_NUM_THREADS=1
++ PYTHONDONTWRITEBYTECODE=1
++ py=.venv311/bin/python
++ d2=work/d2
++ for id in '"$@"'
++ [[ b8 =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]]
++ [[ -s v3b/models/b8.pt ]]
++ for path in '"v3b/eval/$id"' '"v3b/models/$id".{onnx,yaml,check.npz}'
++ [[ -e v3b/eval/b8 ]]
++ [[ -L v3b/eval/b8 ]]
++ for path in '"v3b/eval/$id"' '"v3b/models/$id".{onnx,yaml,check.npz}'
++ [[ -e v3b/models/b8.onnx ]]
++ [[ -L v3b/models/b8.onnx ]]
++ for path in '"v3b/eval/$id"' '"v3b/models/$id".{onnx,yaml,check.npz}'
++ [[ -e v3b/models/b8.yaml ]]
++ [[ -L v3b/models/b8.yaml ]]
++ for path in '"v3b/eval/$id"' '"v3b/models/$id".{onnx,yaml,check.npz}'
++ [[ -e v3b/models/b8.check.npz ]]
++ [[ -L v3b/models/b8.check.npz ]]
++ for id in '"$@"'
++ [[ b10 =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]]
++ [[ -s v3b/models/b10.pt ]]
++ for path in '"v3b/eval/$id"' '"v3b/models/$id".{onnx,yaml,check.npz}'
++ [[ -e v3b/eval/b10 ]]
++ [[ -L v3b/eval/b10 ]]
++ for path in '"v3b/eval/$id"' '"v3b/models/$id".{onnx,yaml,check.npz}'
++ [[ -e v3b/models/b10.onnx ]]
++ [[ -L v3b/models/b10.onnx ]]
++ for path in '"v3b/eval/$id"' '"v3b/models/$id".{onnx,yaml,check.npz}'
++ [[ -e v3b/models/b10.yaml ]]
++ [[ -L v3b/models/b10.yaml ]]
++ for path in '"v3b/eval/$id"' '"v3b/models/$id".{onnx,yaml,check.npz}'
++ [[ -e v3b/models/b10.check.npz ]]
++ [[ -L v3b/models/b10.check.npz ]]
++ for id in '"$@"'
++ [[ b12 =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]]
++ [[ -s v3b/models/b12.pt ]]
++ for path in '"v3b/eval/$id"' '"v3b/models/$id".{onnx,yaml,check.npz}'
++ [[ -e v3b/eval/b12 ]]
++ [[ -L v3b/eval/b12 ]]
++ for path in '"v3b/eval/$id"' '"v3b/models/$id".{onnx,yaml,check.npz}'
++ [[ -e v3b/models/b12.onnx ]]
++ [[ -L v3b/models/b12.onnx ]]
++ for path in '"v3b/eval/$id"' '"v3b/models/$id".{onnx,yaml,check.npz}'
++ [[ -e v3b/models/b12.yaml ]]
++ [[ -L v3b/models/b12.yaml ]]
++ for path in '"v3b/eval/$id"' '"v3b/models/$id".{onnx,yaml,check.npz}'
++ [[ -e v3b/models/b12.check.npz ]]
++ [[ -L v3b/models/b12.check.npz ]]
++ for id in '"$@"'
++ m=v3b/models/b8
++ echo '=== b8 ==='
+=== b8 ===
++ [[ ! -e v3b/models/b8.onnx ]]
++ native work/d2/pm/tools/export_deploy_onnx.py v3b/models/b8.pt v3b/models/b8.onnx
++ PYTHONPATH=/Users/yumx/code/party_mimic_F/work/d2/pm/src:/Users/yumx/code/party_mimic_F/work/d2/pm/tools:/Users/yumx/code/party_mimic_F/work/d2/tools
++ MOTION_DIR=/Users/yumx/code/party_mimic_F/v3b/data/train
++ PM_F1_DR_PROFILE=dr_v1_lite
++ PM_F1_ANKLE_SCALE_MULT=0.5
++ PM_F1_TILT_IN_OBS=1
++ .venv311/bin/python -B work/d2/cpu.py work/d2/pm/tools/export_deploy_onnx.py v3b/models/b8.pt v3b/models/b8.onnx
+[f1] DR_SUMMARY={'profile': 'dr_v1_lite', 'com_range': ((-0.025, 0.01), (-0.03, 0.03), (-0.03, 0.03)), 'ankle_scale_mult': 0.5, 'mass_scale': (0.95, 1.05), 'eccentric_dr': 'reduced; com_range x: +x = forward', 'root_xy_weight': 0.0, 'root_xy_std': 0.05, 'foot_slip_weight': 0.0, 'tilt_in_obs': True, 'ankle_diamond_lim': True, 'root_vxy_weight': 0.0, 'foot_slip_v0': 0.0}
+work/d2/pm/tools/export_deploy_onnx.py:293: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(dep, inputs, str(out), input_names=names, output_names=["action"], opset_version=17,
+{"onnx": "v3b/models/b8.onnx", "robot": "f1", "future": 10, "history": 10, "geometry_max_err": 9.685754776000977e-06, "obs_err": "none", "kp_err_max_err": 0.0, "policy_vs_training_max_err": 9.5367431640625e-07, "inputs": ["proprio", "root_quat_hist", "ref_joint_pos", "ref_root"]}
++ .venv311/bin/python -B v3b/eval/suite.py v3b/models/b8.onnx b8
+2026-12-19 05:49:30.081 python[50037:8931424] 2026-12-19 05:49:30.081210 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+walk_1dfcbad90d03859fce1f None 0 0 0.8571428571428571
+walk_ecf54e456b02c7cfb6c9 None 0 0 1.0
+/Users/yumx/code/party_mimic_F/work/d2/tools/f1_gait_metrics.py:128: RuntimeWarning: invalid value encountered in scalar divide
+  drifts.append(float(drift / ((b - 3) - (a + 2)) * fps))
+charleston_charleston None 3 8 0.6666666666666666
+run_da67c5aa2aa115dc5d0d None 258 70 0.7692307692307693
+run_aa6acc76503513b201ed None 0 0 1.0
+m16 None 0 0 1.0
+2026-12-19 05:49:39.107 python[50037:8931446] NetworkStorageDB:_openDBReadConnections: failed to open read connection to DB @ /Users/yumx/Library/Caches/python/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-19 05:49:39.107 python[50037:8931446] The read-connection to the DB=/Users/yumx/Library/Caches/python/Cache.db is NOT valid.  Unable to determine schema version.
+2026-12-19 05:49:39.107 python[50037:8931446] NetworkStorageDB:_openDBWriteConnections: failed to open write connection to DB @ /Users/yumx/Library/Caches/python/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-19 05:49:39.107 python[50037:8931446] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db.
+2026-12-19 05:49:39.107 python[50037:8931446] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-shm.
+2026-12-19 05:49:39.107 python[50037:8931446] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-wal.
+2026-12-19 05:49:41.758 python[50037:8931446] writeDBwithCachedResponse-ERROR: (_dbWriteConnection=0x7ac7c5c00) insert SQL stmnt. is nil for storage: /Users/yumx/Library/Caches/python
+session None 9 24 0.9322033898305084
++ .venv311/bin/python -B v3b/eval/check.py b8
+2026-12-19 05:49:43.985 python[50097:8931760] 2026-12-19 05:49:43.985467 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+{'frames': 6389, 'steps': 25528, 'peak': 0, 'fixture': 9.5367431640625e-07, 'rank': [False, 7, 4, 0.8131868131868132, 0.9157447072701309, -0.0358785785052972]}
++ .venv311/bin/python -B v3b/eval/audit.py b8
+2026-12-19 05:49:50.473 python[50180:8932072] 2026-12-19 05:49:50.473368 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+walk_1dfcbad90d03859fce1f 00_walk 165 0.779990191895472 0.7800097442159911 2.5 1.3541666666666667
+walk_ecf54e456b02c7cfb6c9 00_walk 165 0.779990191895472 0.7800097442159911 2.5 1.3541666666666667
+run_da67c5aa2aa115dc5d0d 00_run 95 1.5799960416361576 1.5800042768150275 2.9220779220779223 1.6176470588235294
+run_aa6acc76503513b201ed 00_run 95 1.5799960416361576 1.5800042768150275 2.9411764705882355 1.6176470588235294
+session 00_walk 100 0.68944812773264 0.6905344839728893 2.2222222222222223 1.2857142857142858
+01_ramp 26 3.944396972288543e-07
+session 02_walk 100 0.8290304899792851 0.8308929029750995 2.6666666666666665 1.4285714285714286
+03_ramp 26 8.102416991961903e-07
+session 04_walk 100 0.7396241509390785 0.7403668267766988 2.364864864864865 1.2857142857142858
+session 06_run 100 1.5499920210395675 1.5500083366569637 2.903225806451613 1.5714285714285714
+session 08_walk 100 0.739233563020639 0.740727854221205 2.380952380952381 1.2857142857142858
+session 12_run 100 1.5499951739512732 1.5500070847470013 2.8846153846153846 1.5714285714285714
+session 16_walk 100 0.6896749505293693 0.6903194225336153 2.20125786163522 1.2857142857142858
++ native v3b/eval/parity.py v3b/models/b8.pt b8
++ PYTHONPATH=/Users/yumx/code/party_mimic_F/work/d2/pm/src:/Users/yumx/code/party_mimic_F/work/d2/pm/tools:/Users/yumx/code/party_mimic_F/work/d2/tools
++ MOTION_DIR=/Users/yumx/code/party_mimic_F/v3b/data/train
++ PM_F1_DR_PROFILE=dr_v1_lite
++ PM_F1_ANKLE_SCALE_MULT=0.5
++ PM_F1_TILT_IN_OBS=1
++ .venv311/bin/python -B work/d2/cpu.py v3b/eval/parity.py v3b/models/b8.pt b8
+2026-12-19 05:49:51.218 python[50182:8932082] 2026-12-19 05:49:51.218661 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+[f1] DR_SUMMARY={'profile': 'dr_v1_lite', 'com_range': ((-0.025, 0.01), (-0.03, 0.03), (-0.03, 0.03)), 'ankle_scale_mult': 0.5, 'mass_scale': (0.95, 1.05), 'eccentric_dr': 'reduced; com_range x: +x = forward', 'root_xy_weight': 0.0, 'root_xy_std': 0.05, 'foot_slip_weight': 0.0, 'tilt_in_obs': True, 'ankle_diamond_lim': True, 'root_vxy_weight': 0.0, 'foot_slip_v0': 0.0}
+2026-12-19 05:50:00.244 python[50182:8932086] NetworkStorageDB:_openDBReadConnections: failed to open read connection to DB @ /Users/yumx/Library/Caches/python/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-19 05:50:00.244 python[50182:8932086] The read-connection to the DB=/Users/yumx/Library/Caches/python/Cache.db is NOT valid.  Unable to determine schema version.
+2026-12-19 05:50:00.244 python[50182:8932086] NetworkStorageDB:_openDBWriteConnections: failed to open write connection to DB @ /Users/yumx/Library/Caches/python/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-19 05:50:00.244 python[50182:8932086] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db.
+2026-12-19 05:50:00.244 python[50182:8932086] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-shm.
+2026-12-19 05:50:00.244 python[50182:8932086] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-wal.
+2026-12-19 05:50:02.239 python[50182:8932086] writeDBwithCachedResponse-ERROR: (_dbWriteConnection=0x91759b100) insert SQL stmnt. is nil for storage: /Users/yumx/Library/Caches/python
+{"pt": "v3b/models/b8.pt", "pt_sha256": "c1d29030a5f73bdef4abba9e8a3490f873b281c05b195e0384d04928f8f6021e", "onnx_sha256": "5b87497982a3b442c540522ab1714d15036e006c1598902d125f77b544ae3ad4", "atol": 0.0001, "rtol": 0.0001, "frames": 6389, "max_abs": 4.291534423828125e-06, "rows": [{"id": "walk_1dfcbad90d03859fce1f", "frames": 240, "max_abs": 1.430511474609375e-06, "mismatches": 0, "first_bad": []}, {"id": "walk_ecf54e456b02c7cfb6c9", "frames": 240, "max_abs": 1.6689300537109375e-06, "mismatches": 0, "first_bad": []}, {"id": "charleston_charleston", "frames": 1016, "max_abs": 4.291534423828125e-06, "mismatches": 0, "first_bad": []}, {"id": "run_da67c5aa2aa115dc5d0d", "frames": 170, "max_abs": 4.291534423828125e-06, "mismatches": 0, "first_bad": []}, {"id": "run_aa6acc76503513b201ed", "frames": 170, "max_abs": 2.6226043701171875e-06, "mismatches": 0, "first_bad": []}, {"id": "m16", "frames": 1016, "max_abs": 3.814697265625e-06, "mismatches": 0, "first_bad": []}, {"id": "session", "frames": 3537, "max_abs": 3.814697265625e-06, "mismatches": 0, "first_bad": []}], "passed": true}
++ for id in '"$@"'
++ m=v3b/models/b10
++ echo '=== b10 ==='
+=== b10 ===
++ [[ ! -e v3b/models/b10.onnx ]]
++ native work/d2/pm/tools/export_deploy_onnx.py v3b/models/b10.pt v3b/models/b10.onnx
++ PYTHONPATH=/Users/yumx/code/party_mimic_F/work/d2/pm/src:/Users/yumx/code/party_mimic_F/work/d2/pm/tools:/Users/yumx/code/party_mimic_F/work/d2/tools
++ MOTION_DIR=/Users/yumx/code/party_mimic_F/v3b/data/train
++ PM_F1_DR_PROFILE=dr_v1_lite
++ PM_F1_ANKLE_SCALE_MULT=0.5
++ PM_F1_TILT_IN_OBS=1
++ .venv311/bin/python -B work/d2/cpu.py work/d2/pm/tools/export_deploy_onnx.py v3b/models/b10.pt v3b/models/b10.onnx
+[f1] DR_SUMMARY={'profile': 'dr_v1_lite', 'com_range': ((-0.025, 0.01), (-0.03, 0.03), (-0.03, 0.03)), 'ankle_scale_mult': 0.5, 'mass_scale': (0.95, 1.05), 'eccentric_dr': 'reduced; com_range x: +x = forward', 'root_xy_weight': 0.0, 'root_xy_std': 0.05, 'foot_slip_weight': 0.0, 'tilt_in_obs': True, 'ankle_diamond_lim': True, 'root_vxy_weight': 0.0, 'foot_slip_v0': 0.0}
+work/d2/pm/tools/export_deploy_onnx.py:293: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(dep, inputs, str(out), input_names=names, output_names=["action"], opset_version=17,
+{"onnx": "v3b/models/b10.onnx", "robot": "f1", "future": 10, "history": 10, "geometry_max_err": 9.685754776000977e-06, "obs_err": "none", "kp_err_max_err": 0.0, "policy_vs_training_max_err": 9.5367431640625e-07, "inputs": ["proprio", "root_quat_hist", "ref_joint_pos", "ref_root"]}
++ .venv311/bin/python -B v3b/eval/suite.py v3b/models/b10.onnx b10
+2026-12-19 05:50:11.194 python[50220:8932301] 2026-12-19 05:50:11.194860 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+walk_1dfcbad90d03859fce1f None 0 0 0.9285714285714286
+walk_ecf54e456b02c7cfb6c9 None 0 0 1.0
+/Users/yumx/code/party_mimic_F/work/d2/tools/f1_gait_metrics.py:128: RuntimeWarning: invalid value encountered in scalar divide
+  drifts.append(float(drift / ((b - 3) - (a + 2)) * fps))
+charleston_charleston None 4 7 0.6666666666666666
+run_da67c5aa2aa115dc5d0d None 0 0 0.8461538461538461
+run_aa6acc76503513b201ed None 0 0 1.0
+m16 None 0 0 0.8888888888888888
+2026-12-19 05:50:20.220 python[50220:8932307] NetworkStorageDB:_openDBReadConnections: failed to open read connection to DB @ /Users/yumx/Library/Caches/python/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-19 05:50:20.220 python[50220:8932307] The read-connection to the DB=/Users/yumx/Library/Caches/python/Cache.db is NOT valid.  Unable to determine schema version.
+2026-12-19 05:50:20.220 python[50220:8932307] NetworkStorageDB:_openDBWriteConnections: failed to open write connection to DB @ /Users/yumx/Library/Caches/python/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-19 05:50:20.220 python[50220:8932307] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db.
+2026-12-19 05:50:20.220 python[50220:8932307] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-shm.
+2026-12-19 05:50:20.220 python[50220:8932307] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-wal.
+2026-12-19 05:50:21.200 python[50220:8932307] writeDBwithCachedResponse-ERROR: (_dbWriteConnection=0x9b3acca80) insert SQL stmnt. is nil for storage: /Users/yumx/Library/Caches/python
+session None 8 15 0.9322033898305084
++ .venv311/bin/python -B v3b/eval/check.py b10
+2026-12-19 05:50:25.129 python[50303:8932590] 2026-12-19 05:50:25.129376 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+{'frames': 6389, 'steps': 25528, 'peak': 0, 'fixture': 9.5367431640625e-07, 'rank': [False, 7, 5, 0.7777777777777777, 0.9194687609941846, -0.039143417474695456]}
++ .venv311/bin/python -B v3b/eval/audit.py b10
+2026-12-19 05:50:31.627 python[50325:8932673] 2026-12-19 05:50:31.627149 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+walk_1dfcbad90d03859fce1f 00_walk 165 0.779990191895472 0.7800097442159911 2.5 1.3541666666666667
+walk_ecf54e456b02c7cfb6c9 00_walk 165 0.779990191895472 0.7800097442159911 2.5 1.3541666666666667
+run_da67c5aa2aa115dc5d0d 00_run 95 1.5799960416361576 1.5800042768150275 2.9220779220779223 1.6176470588235294
+run_aa6acc76503513b201ed 00_run 95 1.5799960416361576 1.5800042768150275 2.9411764705882355 1.6176470588235294
+session 00_walk 100 0.68944812773264 0.6905344839728893 2.2222222222222223 1.2857142857142858
+01_ramp 26 3.944396972288543e-07
+session 02_walk 100 0.8290304899792851 0.8308929029750995 2.6666666666666665 1.4285714285714286
+03_ramp 26 8.102416991961903e-07
+session 04_walk 100 0.7396241509390785 0.7403668267766988 2.364864864864865 1.2857142857142858
+session 06_run 100 1.5499920210395675 1.5500083366569637 2.903225806451613 1.5714285714285714
+session 08_walk 100 0.739233563020639 0.740727854221205 2.380952380952381 1.2857142857142858
+session 12_run 100 1.5499951739512732 1.5500070847470013 2.8846153846153846 1.5714285714285714
+session 16_walk 100 0.6896749505293693 0.6903194225336153 2.20125786163522 1.2857142857142858
++ native v3b/eval/parity.py v3b/models/b10.pt b10
++ PYTHONPATH=/Users/yumx/code/party_mimic_F/work/d2/pm/src:/Users/yumx/code/party_mimic_F/work/d2/pm/tools:/Users/yumx/code/party_mimic_F/work/d2/tools
++ MOTION_DIR=/Users/yumx/code/party_mimic_F/v3b/data/train
++ PM_F1_DR_PROFILE=dr_v1_lite
++ PM_F1_ANKLE_SCALE_MULT=0.5
++ PM_F1_TILT_IN_OBS=1
++ .venv311/bin/python -B work/d2/cpu.py v3b/eval/parity.py v3b/models/b10.pt b10
+2026-12-19 05:50:32.393 python[50327:8932707] 2026-12-19 05:50:32.393035 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+[f1] DR_SUMMARY={'profile': 'dr_v1_lite', 'com_range': ((-0.025, 0.01), (-0.03, 0.03), (-0.03, 0.03)), 'ankle_scale_mult': 0.5, 'mass_scale': (0.95, 1.05), 'eccentric_dr': 'reduced; com_range x: +x = forward', 'root_xy_weight': 0.0, 'root_xy_std': 0.05, 'foot_slip_weight': 0.0, 'tilt_in_obs': True, 'ankle_diamond_lim': True, 'root_vxy_weight': 0.0, 'foot_slip_v0': 0.0}
+2026-12-19 05:50:41.419 python[50327:8932849] NetworkStorageDB:_openDBReadConnections: failed to open read connection to DB @ /Users/yumx/Library/Caches/python/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-19 05:50:41.419 python[50327:8932849] The read-connection to the DB=/Users/yumx/Library/Caches/python/Cache.db is NOT valid.  Unable to determine schema version.
+2026-12-19 05:50:41.419 python[50327:8932849] NetworkStorageDB:_openDBWriteConnections: failed to open write connection to DB @ /Users/yumx/Library/Caches/python/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-19 05:50:41.419 python[50327:8932849] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db.
+2026-12-19 05:50:41.419 python[50327:8932849] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-shm.
+2026-12-19 05:50:41.419 python[50327:8932849] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-wal.
+2026-12-19 05:50:43.458 python[50327:8932776] writeDBwithCachedResponse-ERROR: (_dbWriteConnection=0xa3688b100) insert SQL stmnt. is nil for storage: /Users/yumx/Library/Caches/python
+{"pt": "v3b/models/b10.pt", "pt_sha256": "bcf97f902efbff5f730d1610b5d5aa5d1c3205cf41c59af6ee06c96085f5b282", "onnx_sha256": "5960a35d0ed7fdad38937464dfb41a559eb3324342a595e4864fc1ae78cc8069", "atol": 0.0001, "rtol": 0.0001, "frames": 6389, "max_abs": 4.291534423828125e-06, "rows": [{"id": "walk_1dfcbad90d03859fce1f", "frames": 240, "max_abs": 2.1457672119140625e-06, "mismatches": 0, "first_bad": []}, {"id": "walk_ecf54e456b02c7cfb6c9", "frames": 240, "max_abs": 1.430511474609375e-06, "mismatches": 0, "first_bad": []}, {"id": "charleston_charleston", "frames": 1016, "max_abs": 3.814697265625e-06, "mismatches": 0, "first_bad": []}, {"id": "run_da67c5aa2aa115dc5d0d", "frames": 170, "max_abs": 2.384185791015625e-06, "mismatches": 0, "first_bad": []}, {"id": "run_aa6acc76503513b201ed", "frames": 170, "max_abs": 2.5033950805664062e-06, "mismatches": 0, "first_bad": []}, {"id": "m16", "frames": 1016, "max_abs": 4.291534423828125e-06, "mismatches": 0, "first_bad": []}, {"id": "session", "frames": 3537, "max_abs": 3.814697265625e-06, "mismatches": 0, "first_bad": []}], "passed": true}
++ for id in '"$@"'
++ m=v3b/models/b12
++ echo '=== b12 ==='
+=== b12 ===
++ [[ ! -e v3b/models/b12.onnx ]]
++ native work/d2/pm/tools/export_deploy_onnx.py v3b/models/b12.pt v3b/models/b12.onnx
++ PYTHONPATH=/Users/yumx/code/party_mimic_F/work/d2/pm/src:/Users/yumx/code/party_mimic_F/work/d2/pm/tools:/Users/yumx/code/party_mimic_F/work/d2/tools
++ MOTION_DIR=/Users/yumx/code/party_mimic_F/v3b/data/train
++ PM_F1_DR_PROFILE=dr_v1_lite
++ PM_F1_ANKLE_SCALE_MULT=0.5
++ PM_F1_TILT_IN_OBS=1
++ .venv311/bin/python -B work/d2/cpu.py work/d2/pm/tools/export_deploy_onnx.py v3b/models/b12.pt v3b/models/b12.onnx
+[f1] DR_SUMMARY={'profile': 'dr_v1_lite', 'com_range': ((-0.025, 0.01), (-0.03, 0.03), (-0.03, 0.03)), 'ankle_scale_mult': 0.5, 'mass_scale': (0.95, 1.05), 'eccentric_dr': 'reduced; com_range x: +x = forward', 'root_xy_weight': 0.0, 'root_xy_std': 0.05, 'foot_slip_weight': 0.0, 'tilt_in_obs': True, 'ankle_diamond_lim': True, 'root_vxy_weight': 0.0, 'foot_slip_v0': 0.0}
+work/d2/pm/tools/export_deploy_onnx.py:293: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(dep, inputs, str(out), input_names=names, output_names=["action"], opset_version=17,
+{"onnx": "v3b/models/b12.onnx", "robot": "f1", "future": 10, "history": 10, "geometry_max_err": 9.685754776000977e-06, "obs_err": "none", "kp_err_max_err": 0.0, "policy_vs_training_max_err": 9.5367431640625e-07, "inputs": ["proprio", "root_quat_hist", "ref_joint_pos", "ref_root"]}
++ .venv311/bin/python -B v3b/eval/suite.py v3b/models/b12.onnx b12
+2026-12-19 05:50:52.340 python[50370:8933074] 2026-12-19 05:50:52.340895 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+walk_1dfcbad90d03859fce1f None 0 0 1.0
+walk_ecf54e456b02c7cfb6c9 None 0 0 1.0
+/Users/yumx/code/party_mimic_F/work/d2/tools/f1_gait_metrics.py:128: RuntimeWarning: invalid value encountered in scalar divide
+  drifts.append(float(drift / ((b - 3) - (a + 2)) * fps))
+charleston_charleston None 0 5 0.7777777777777778
+run_da67c5aa2aa115dc5d0d None 157 0 0.8461538461538461
+run_aa6acc76503513b201ed None 0 0 1.0
+m16 None 0 0 0.8888888888888888
+2026-12-19 05:51:01.355 python[50370:8933134] NetworkStorageDB:_openDBReadConnections: failed to open read connection to DB @ /Users/yumx/Library/Caches/python/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-19 05:51:01.355 python[50370:8933134] The read-connection to the DB=/Users/yumx/Library/Caches/python/Cache.db is NOT valid.  Unable to determine schema version.
+2026-12-19 05:51:01.355 python[50370:8933134] NetworkStorageDB:_openDBWriteConnections: failed to open write connection to DB @ /Users/yumx/Library/Caches/python/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-19 05:51:01.356 python[50370:8933134] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db.
+2026-12-19 05:51:01.356 python[50370:8933134] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-shm.
+2026-12-19 05:51:01.356 python[50370:8933134] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-wal.
+2026-12-19 05:51:03.398 python[50370:8933134] writeDBwithCachedResponse-ERROR: (_dbWriteConnection=0xb1e5a1c00) insert SQL stmnt. is nil for storage: /Users/yumx/Library/Caches/python
+session None 0 21 0.9322033898305084
++ .venv311/bin/python -B v3b/eval/check.py b12
+2026-12-19 05:51:06.257 python[50402:8933203] 2026-12-19 05:51:06.257102 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+{'frames': 6389, 'steps': 25528, 'peak': 0, 'fixture': 9.5367431640625e-07, 'rank': [False, 7, 4, 0.8333333333333333, 0.937722729248153, -0.0346265630570153]}
++ .venv311/bin/python -B v3b/eval/audit.py b12
+2026-12-19 05:51:13.532 python[50418:8933264] 2026-12-19 05:51:13.532241 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+walk_1dfcbad90d03859fce1f 00_walk 165 0.779990191895472 0.7800097442159911 2.5 1.3541666666666667
+walk_ecf54e456b02c7cfb6c9 00_walk 165 0.779990191895472 0.7800097442159911 2.5 1.3541666666666667
+run_da67c5aa2aa115dc5d0d 00_run 95 1.5799960416361576 1.5800042768150275 2.9220779220779223 1.6176470588235294
+run_aa6acc76503513b201ed 00_run 95 1.5799960416361576 1.5800042768150275 2.9411764705882355 1.6176470588235294
+session 00_walk 100 0.68944812773264 0.6905344839728893 2.2222222222222223 1.2857142857142858
+01_ramp 26 3.944396972288543e-07
+session 02_walk 100 0.8290304899792851 0.8308929029750995 2.6666666666666665 1.4285714285714286
+03_ramp 26 8.102416991961903e-07
+session 04_walk 100 0.7396241509390785 0.7403668267766988 2.364864864864865 1.2857142857142858
+session 06_run 100 1.5499920210395675 1.5500083366569637 2.903225806451613 1.5714285714285714
+session 08_walk 100 0.739233563020639 0.740727854221205 2.380952380952381 1.2857142857142858
+session 12_run 100 1.5499951739512732 1.5500070847470013 2.8846153846153846 1.5714285714285714
+session 16_walk 100 0.6896749505293693 0.6903194225336153 2.20125786163522 1.2857142857142858
++ native v3b/eval/parity.py v3b/models/b12.pt b12
++ PYTHONPATH=/Users/yumx/code/party_mimic_F/work/d2/pm/src:/Users/yumx/code/party_mimic_F/work/d2/pm/tools:/Users/yumx/code/party_mimic_F/work/d2/tools
++ MOTION_DIR=/Users/yumx/code/party_mimic_F/v3b/data/train
++ PM_F1_DR_PROFILE=dr_v1_lite
++ PM_F1_ANKLE_SCALE_MULT=0.5
++ PM_F1_TILT_IN_OBS=1
++ .venv311/bin/python -B work/d2/cpu.py v3b/eval/parity.py v3b/models/b12.pt b12
+2026-12-19 05:51:14.555 python[50420:8933271] 2026-12-19 05:51:14.554996 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+[f1] DR_SUMMARY={'profile': 'dr_v1_lite', 'com_range': ((-0.025, 0.01), (-0.03, 0.03), (-0.03, 0.03)), 'ankle_scale_mult': 0.5, 'mass_scale': (0.95, 1.05), 'eccentric_dr': 'reduced; com_range x: +x = forward', 'root_xy_weight': 0.0, 'root_xy_std': 0.05, 'foot_slip_weight': 0.0, 'tilt_in_obs': True, 'ankle_diamond_lim': True, 'root_vxy_weight': 0.0, 'foot_slip_v0': 0.0}
+2026-12-19 05:51:23.584 python[50420:8933273] NetworkStorageDB:_openDBReadConnections: failed to open read connection to DB @ /Users/yumx/Library/Caches/python/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-19 05:51:23.584 python[50420:8933273] The read-connection to the DB=/Users/yumx/Library/Caches/python/Cache.db is NOT valid.  Unable to determine schema version.
+2026-12-19 05:51:23.584 python[50420:8933273] NetworkStorageDB:_openDBWriteConnections: failed to open write connection to DB @ /Users/yumx/Library/Caches/python/Cache.db.  Error=14. Cause=unable to open database file
+2026-12-19 05:51:23.584 python[50420:8933273] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db.
+2026-12-19 05:51:23.584 python[50420:8933273] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-shm.
+2026-12-19 05:51:23.584 python[50420:8933273] DEBUG: there is no SQL cache DB located at /Users/yumx/Library/Caches/python/Cache.db-wal.
+2026-12-19 05:51:26.818 python[50420:8933329] writeDBwithCachedResponse-ERROR: (_dbWriteConnection=0xbfa4f6680) insert SQL stmnt. is nil for storage: /Users/yumx/Library/Caches/python
+{"pt": "v3b/models/b12.pt", "pt_sha256": "fd5c0691b6b27eb8c9fbaf92e06ba1b1689490530cd5e9f917d0695c4a0513f6", "onnx_sha256": "451b86bd37cbbeff1339a19b8acd7221cf5cd21b391a25659cc15c625a0c9fb2", "atol": 0.0001, "rtol": 0.0001, "frames": 6389, "max_abs": 4.76837158203125e-06, "rows": [{"id": "walk_1dfcbad90d03859fce1f", "frames": 240, "max_abs": 1.9073486328125e-06, "mismatches": 0, "first_bad": []}, {"id": "walk_ecf54e456b02c7cfb6c9", "frames": 240, "max_abs": 1.430511474609375e-06, "mismatches": 0, "first_bad": []}, {"id": "charleston_charleston", "frames": 1016, "max_abs": 3.814697265625e-06, "mismatches": 0, "first_bad": []}, {"id": "run_da67c5aa2aa115dc5d0d", "frames": 170, "max_abs": 2.1457672119140625e-06, "mismatches": 0, "first_bad": []}, {"id": "run_aa6acc76503513b201ed", "frames": 170, "max_abs": 3.337860107421875e-06, "mismatches": 0, "first_bad": []}, {"id": "m16", "frames": 1016, "max_abs": 4.76837158203125e-06, "mismatches": 0, "first_bad": []}, {"id": "session", "frames": 3537, "max_abs": 4.291534423828125e-06, "mismatches": 0, "first_bad": []}], "passed": true}
